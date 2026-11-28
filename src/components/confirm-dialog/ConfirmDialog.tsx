@@ -8,6 +8,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { AppDialog } from "@/components/app-dialog/AppDialog";
+import { HiddenUsername } from "@/components/hidden-username/HiddenUsername";
 import { useI18n } from "@/i18n/provider";
 
 export type ConfirmTone = "default" | "warning" | "danger";
@@ -24,13 +25,17 @@ export interface ConfirmOptions {
   alternativeLabel?: string;
 }
 
-/** A dialog asking for one line of text. Confirming is only possible with non-blank text. */
+/** A dialog asking for one line of text (or a password). Confirming is only possible with non-blank text. */
 export interface PromptOptions extends Omit<ConfirmOptions, "alternativeLabel"> {
   label: string;
   initialValue?: string;
   maxLength?: number;
   /** Shown below the field while it is blank. */
   emptyHint?: string;
+  /** A password: hidden while typed and passed on as typed, not trimmed. */
+  secret?: boolean;
+  /** With `secret`: the account it belongs to, for browsers and password managers (see HiddenUsername). */
+  username?: string;
 }
 
 /** What the user chose. Escape and the backdrop count as "cancel". */
@@ -39,7 +44,7 @@ export type ConfirmChoice = "confirm" | "alternative" | "cancel";
 export interface ConfirmDialogProps extends ConfirmOptions {
   open: boolean;
   /** Adds a text field; onConfirm then receives its trimmed value. */
-  input?: Pick<PromptOptions, "label" | "initialValue" | "maxLength" | "emptyHint">;
+  input?: Pick<PromptOptions, "label" | "initialValue" | "maxLength" | "emptyHint" | "secret" | "username">;
   onConfirm: (value?: string) => void;
   onCancel: () => void;
   /** Required when `alternativeLabel` is set. */
@@ -75,7 +80,7 @@ export function ConfirmDialog({
   const blank = Boolean(input) && !value.trim();
   const submit = () => {
     if (blank) return;
-    onConfirm(input ? value.trim() : undefined);
+    onConfirm(input ? (input.secret ? value : value.trim()) : undefined);
   };
   return (
     <AppDialog
@@ -84,6 +89,15 @@ export function ConfirmDialog({
       title={title}
       icon={<Icon color={color} aria-hidden />}
       describedByContent
+      // With a text field it is a form: Enter submits it, and browsers expect a password field inside one.
+      onSubmit={
+        input
+          ? (event) => {
+              event.preventDefault();
+              submit();
+            }
+          : undefined
+      }
       actions={
         <>
           {alternativeLabel && onAlternative ? (
@@ -95,13 +109,14 @@ export function ConfirmDialog({
           <Button onClick={onCancel} autoFocus={!input}>
             {cancelLabel ?? t("confirm.cancel")}
           </Button>
-          <Button onClick={submit} disabled={blank} variant="contained" color={color}>
+          <Button {...(input ? { type: "submit" as const } : { onClick: submit })} disabled={blank} variant="contained" color={color}>
             {confirmLabel ?? t("confirm.ok")}
           </Button>
         </>
       }
     >
       {content}
+      {input?.secret && input.username !== undefined ? <HiddenUsername email={input.username} /> : null}
       {input ? (
         <TextField
           autoFocus
@@ -109,16 +124,13 @@ export function ConfirmDialog({
           size="small"
           margin="dense"
           label={input.label}
+          type={input.secret ? "password" : "text"}
+          autoComplete={input.secret ? "current-password" : undefined}
           value={value}
           error={blank}
           helperText={blank ? input.emptyHint : undefined}
           slotProps={{ htmlInput: { maxLength: input.maxLength } }}
           onChange={(event) => setValue(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            submit();
-          }}
         />
       ) : null}
     </AppDialog>
@@ -161,8 +173,8 @@ export function useConfirmDialog(): {
   const choose = useCallback((options: ConfirmOptions) => ask({ options }).then((answer) => answer.choice), [ask]);
   const confirm = useCallback((options: ConfirmOptions) => choose(options).then((choice) => choice === "confirm"), [choose]);
   const prompt = useCallback(
-    ({ label, initialValue, maxLength, emptyHint, ...options }: PromptOptions) =>
-      ask({ options, input: { label, initialValue, maxLength, emptyHint } }).then((answer) =>
+    ({ label, initialValue, maxLength, emptyHint, secret, username, ...options }: PromptOptions) =>
+      ask({ options, input: { label, initialValue, maxLength, emptyHint, secret, username } }).then((answer) =>
         answer.choice === "confirm" ? (answer.value ?? null) : null,
       ),
     [ask],

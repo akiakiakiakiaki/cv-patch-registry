@@ -25,6 +25,7 @@ const usersPage = async () => (await import("@/app/admin/users/page")).default()
 const samplesPage = async () => (await import("@/app/admin/samples/page")).default();
 const backupPage = async () => (await import("@/app/admin/backup/page")).default();
 const patchesPage = async () => (await import("@/app/admin/patches/page")).default();
+const activityPage = async () => (await import("@/app/admin/activity/page")).default();
 
 describe("admin area", () => {
   it.each([
@@ -39,18 +40,24 @@ describe("admin area", () => {
     await expect(samplesPage()).rejects.toThrow("NOT_FOUND");
     await expect(backupPage()).rejects.toThrow("NOT_FOUND");
     await expect(patchesPage()).rejects.toThrow("NOT_FOUND");
+    await expect(activityPage()).rejects.toThrow("NOT_FOUND");
   });
 
   it.each([
-    ["admins", { id: "a", role: "admin" }],
-    ["the owner", { id: "o", role: "owner" }],
-  ])("opens for %s, with the synth management first", async (_who, user) => {
+    ["admins", { id: "a", role: "admin" }, false],
+    ["the owner", { id: "o", role: "owner" }, true],
+  ])("opens for %s, with the synth management first", async (_who, user, backups) => {
     session.user = user;
     expect(isValidElement(await layout())).toBe(true);
     expect(isValidElement(await synthsPage())).toBe(true);
     expect(isValidElement(await usersPage())).toBe(true);
     expect(isValidElement(await samplesPage())).toBe(true);
-    expect(isValidElement(await backupPage())).toBe(true);
+    // Import/Export is for the owner only.
+    if (backups) expect(isValidElement(await backupPage())).toBe(true);
+    else await expect(backupPage()).rejects.toThrow("NOT_FOUND");
+    // So is the activity log.
+    if (backups) expect(isValidElement(await activityPage())).toBe(true);
+    else await expect(activityPage()).rejects.toThrow("NOT_FOUND");
     expect(isValidElement(await patchesPage())).toBe(true);
     await expect((async () => (await import("@/app/admin/page")).default())()).rejects.toThrow("REDIRECT /admin/synths");
   });

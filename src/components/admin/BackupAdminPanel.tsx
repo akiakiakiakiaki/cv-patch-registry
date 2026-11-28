@@ -11,6 +11,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import { useConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { BackupError, createBackupFile, readBackupFile, restoreBackup, type BackupProgress } from "@/components/admin/backup-client";
+import { obtainPasswordGrant, PasswordGrantError } from "@/lib/auth/password-grant-client";
 import { backupFileName, BACKUP_TABLES, type Backup } from "@/lib/backup/backup-format";
 import { formatTimestamp } from "@/lib/utils/date-format";
 import { downloadFile } from "@/lib/utils/download";
@@ -19,12 +20,13 @@ import { useI18n } from "@/i18n/provider";
 type Message = { severity: "success" | "error" | "info" | "warning"; text: string };
 
 /**
- * Import/Export: downloads a complete backup (data and files) to this computer, and restores one. Restoring first
- * downloads a backup of the current state, so a wrong file can be undone.
+ * Import/Export (owner only): downloads a complete backup (data and files) to this computer, and restores one.
+ * Both ask for the owner's password first. Restoring first downloads a backup of the current state, so a wrong file
+ * can be undone.
  */
-export function BackupAdminPanel() {
+export function BackupAdminPanel({ email }: { email: string }) {
   const { locale, t } = useI18n();
-  const { confirm, dialog } = useConfirmDialog();
+  const dialogs = useConfirmDialog();
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<BackupProgress | null>(null);
@@ -34,21 +36,36 @@ export function BackupAdminPanel() {
   const progressText = (value: BackupProgress) =>
     value.step === "files" ? t("admin.backup.progressFiles", { done: value.done, total: value.total }) : t(`admin.backup.progress.${value.step}`);
 
-  const errorText = (error: unknown) =>
-    error instanceof BackupError ? t(`admin.backup.error.${error.problem}`, { detail: error.detail ?? "" }) : t("admin.backup.error.restore-failed");
+  const errorText = (error: unknown) => {
+    if (error instanceof PasswordGrantError) return t(error.problem === "too-many-attempts" ? "password.tooMany" : error.problem === "wrong-password" ? "password.wrong" : "password.failed");
+    return error instanceof BackupError ? t(`admin.backup.error.${error.problem}`, { detail: error.detail ?? "" }) : t("admin.backup.error.restore-failed");
+  };
 
   /** Downloads a backup; resolves the files storage did not have (they are not in the backup). */
-  async function downloadBackup(): Promise<string[]> {
-    const file = await createBackupFile(setProgress);
+  async function downloadBackup(grant: string): Promise<string[]> {
+    const file = await createBackupFile(grant, setProgress);
     downloadFile(backupFileName(file.createdAt), file.bytes as BlobPart, "application/zip");
     return file.missingFiles;
   }
 
   async function exportNow() {
-    setBusy(true);
     setMessage(null);
+    let grant: string | null;
     try {
-      const missing = await downloadBackup();
+      grant = await obtainPasswordGrant(dialogs, {
+        title: t("password.confirmTitle"),
+        content: t("admin.backup.passwordText"),
+        label: t("password.label"),
+        username: email,
+        confirmLabel: t("admin.backup.export"),
+      });
+    } catch (error) {
+      return setMessage({ severity: "error", text: errorText(error) });
+    }
+    if (grant === null) return;
+    setBusy(true);
+    try {
+      const missing = await downloadBackup(grant);
       setMessage(
         missing.length
           ? { severity: "warning", text: t("admin.backup.exportedMissing", { count: missing.length, files: missing.join(", ") }) }
@@ -74,19 +91,30 @@ export function BackupAdminPanel() {
   }
 
   async function restoreNow(backup: Backup) {
-    const confirmed = await confirm({
-      tone: "danger",
-      title: t("admin.backup.restoreTitle"),
-      content: t("admin.backup.restoreText"),
-      confirmLabel: t("admin.backup.restoreConfirm"),
-    });
-    if (!confirmed) return;
-    setBusy(true);
     setMessage(null);
+    let grant: string | null;
+    try {
+      grant = await obtainPasswordGrant(
+        dialogs,
+        {
+          tone: "danger",
+          title: t("admin.backup.restoreTitle"),
+          content: t("admin.backup.restoreText"),
+          label: t("password.label"),
+          username: email,
+          confirmLabel: t("admin.backup.restoreConfirm"),
+        },
+        { confirmWhenKept: true },
+      );
+    } catch (error) {
+      return setMessage({ severity: "error", text: errorText(error) });
+    }
+    if (grant === null) return;
+    setBusy(true);
     try {
       // A backup of the current state first, so a wrong file can be undone.
-      await downloadBackup();
-      await restoreBackup(backup, setProgress);
+      await downloadBackup(grant);
+      await restoreBackup(backup, grant, setProgress);
       setChosen(null);
       setMessage({ severity: "success", text: t("admin.backup.restored") });
       // Every session ended with the restore: continue at the sign-in.
@@ -180,7 +208,7 @@ export function BackupAdminPanel() {
           </Stack>
         </CardContent>
       </Card>
-      {dialog}
+      {dialogs.dialog}
     </Stack>
   );
 }

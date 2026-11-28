@@ -64,6 +64,27 @@
       "when": 1795816341066,
       "tag": "0008_user-deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795882378248,
+      "tag": "0009_privacy-settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795883901172,
+      "tag": "0010_auth-rate-limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795884352223,
+      "tag": "0011_activity-log",
+      "breakpoints": true
     }
   ]
 }

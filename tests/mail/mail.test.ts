@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MailConfigError, readMailConfig } from "@/lib/mail/mail-config";
-import { emailVerificationMail, passwordResetMail, synthPendingMail } from "@/lib/mail/mail-templates";
+import { backupExportedMail, passwordLockedMail, backupRestoredMail, emailVerificationMail, passwordResetMail, synthPendingMail } from "@/lib/mail/mail-templates";
 import { translate } from "@/i18n/messages";
 import { MailDeliveryError } from "@/lib/mail/mail-types";
 import { createMailer } from "@/lib/mail/mailer";
@@ -92,12 +92,27 @@ describe("mail texts", () => {
   it("come from the language files with every placeholder filled", () => {
     for (const locale of ["de", "en"] as const) {
       const details = { synthName: "Proton", creatorName: "Ada", creatorEmail: "ada@example.test", reviewUrl: "https://x/admin" };
-      const mails = [emailVerificationMail(locale, "https://x"), passwordResetMail(locale, "https://x"), synthPendingMail(locale, details)];
+      const owner = { name: "Olli", email: "olli@example.test", at: new Date("2026-11-28T09:15:00Z") };
+      const mails = [
+        emailVerificationMail(locale, "https://x"),
+        passwordResetMail(locale, "https://x"),
+        synthPendingMail(locale, details),
+        backupExportedMail(locale, owner),
+        backupRestoredMail(locale, { ...owner, backupCreatedAt: "2026-11-27T10:00:00.000Z" }),
+        passwordLockedMail(locale, { ...owner, lockedUntil: new Date("2026-11-28T09:30:00Z") }),
+      ];
       for (const mail of mails) {
         expect(`${mail.subject}\n${mail.text}\n${mail.html}`).not.toMatch(/\{\w+\}|mail\.\w/);
       }
       expect(passwordResetMail(locale, "https://x").subject).toBe(translate(locale, "mail.reset.subject"));
       expect(synthPendingMail(locale, details).html).toContain(translate(locale, "brand.title"));
     }
+  });
+
+  it("tell owners who handled a backup and when, in UTC", () => {
+    const mail = backupRestoredMail("de", { name: "Olli", email: "olli@example.test", at: new Date("2026-11-28T09:15:00Z"), backupCreatedAt: "2026-11-27T10:00:00.000Z" });
+    expect(mail.subject).toBe("Ein Backup wurde eingespielt");
+    expect(mail.text).toContain("Olli (olli@example.test) hat am 2026-11-28 09:15 (UTC) das Backup vom 2026-11-27 10:00 eingespielt.");
+    expect(mail.text).toContain("Warst du das nicht?");
   });
 });

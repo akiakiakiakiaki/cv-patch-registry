@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Database } from "@/lib/db/client";
 import { user } from "@/lib/db/schema";
 import type { MemberRole } from "@/lib/auth/roles";
@@ -25,11 +25,55 @@ export async function updateUserAdminFields(
   return updated.length === 1;
 }
 
-/** Active admins and owners, except `exceptUserId`: who hears about synths waiting for approval. */
-export async function listActiveAdmins(db: Database, exceptUserId: string): Promise<Array<{ email: string; name: string }>> {
+/** Active (not deactivated, not deleted) accounts with one of `roles`, except `exceptUserId`: who hears about something. */
+export async function listActiveWithRoles(
+  db: Database,
+  roles: readonly MemberRole[],
+  exceptUserId?: string,
+): Promise<Array<{ email: string; name: string }>> {
   return db
     .select({ email: user.email, name: user.name })
     .from(user)
-    .where(and(inArray(user.role, ["admin", "owner"]), isNull(user.disabledAt), isNull(user.deletedAt), ne(user.id, exceptUserId)));
+    .where(and(inArray(user.role, [...roles]), isNull(user.disabledAt), isNull(user.deletedAt), exceptUserId ? ne(user.id, exceptUserId) : undefined));
 }
 
+/**
+ * The authors of public patches, by id: name, picture and deletion. Accounts that hide their name on public patches
+ * (privacy setting) are left out, so nothing about them is shown.
+ */
+export async function findPublicAuthors(db: Database, userIds: readonly string[]): Promise<Map<string, { name: string; image: string | null; deleted: boolean }>> {
+  if (userIds.length === 0) return new Map();
+  const rows = await db
+    .select({ id: user.id, name: user.name, image: user.image, deletedAt: user.deletedAt, shown: user.showNameOnPublicPatches })
+    .from(user)
+    .where(inArray(user.id, [...new Set(userIds)]));
+  return new Map(
+    rows
+      .filter((row) => row.shown || row.deletedAt)
+      .map((row) => [row.id, { name: row.name, image: row.deletedAt ? null : row.image, deleted: row.deletedAt !== null }]),
+  );
+}
+
+/** The account's privacy settings, as changed in the settings. */
+export async function updatePrivacySettings(db: Database, userId: string, change: { showNameOnPublicPatches: boolean }): Promise<void> {
+  await db.update(user).set({ ...change, updatedAt: new Date() }).where(eq(user.id, userId));
+}
+
+/**
+ * Whether another account (not `exceptUserId`, not deleted) already uses the display name. Names are compared
+ * without case and outer spaces, so "Ada" and " ada " count as the same.
+ */
+export async function isDisplayNameTaken(db: Database, name: string, exceptUserId?: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(
+      and(
+        sql`lower(trim(${user.name})) = ${name.trim().toLowerCase()}`,
+        isNull(user.deletedAt),
+        exceptUserId ? ne(user.id, exceptUserId) : undefined,
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}

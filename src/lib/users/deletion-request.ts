@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE } from "@/i18n/config";
+import { recordActivity } from "@/lib/activity/activity-log";
 import type { Database } from "@/lib/db/client";
 import { mailActiveAdmins } from "@/lib/mail/admin-mail";
 import { deletionRequestedMail } from "@/lib/mail/mail-templates";
@@ -25,5 +26,6 @@ export async function requestAccountDeletion(
   if (failed > 0) console.error(`[users] deletion request: ${failed} admin mail(s) failed`);
 
   await updateUserAdminFields(deps.db, userId, { disabledAt: new Date() });
+  await recordActivity(deps.db, { action: "account.deletion-request", actorId: userId });
   return { ok: true };
 }

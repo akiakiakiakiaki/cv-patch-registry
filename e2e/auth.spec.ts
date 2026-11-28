@@ -2,9 +2,12 @@ import { expect, test } from "./test";
 
 test.describe("accounts", () => {
   test("someone registers, is welcomed, and signs out through the user menu", async ({ page }) => {
-    const email = `new-${Date.now()}@e2e.test`;
+    const stamp = Date.now();
+    const email = `new-${stamp}@e2e.test`;
+    // Display names are unique, so each run registers its own.
+    const name = `Nora New ${stamp}`;
     await page.goto("/register");
-    await page.getByRole("textbox", { name: "Name" }).fill("Nora New");
+    await page.getByRole("textbox", { name: "Name" }).fill(name);
     await page.getByRole("textbox", { name: "Email" }).fill(email);
     await page.getByRole("textbox", { name: "Password" }).fill("nora-password-1");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -14,10 +17,10 @@ test.describe("accounts", () => {
     await welcome.getByRole("button", { name: "Get started" }).click();
     await expect(welcome).toBeHidden();
 
-    await page.getByRole("button", { name: "Nora New" }).hover();
+    await page.getByRole("button", { name }).hover();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Nora New" })).toBeHidden();
+    await expect(page.getByRole("button", { name })).toBeHidden();
   });
 
   test("a wrong password is refused with a message", async ({ page }) => {

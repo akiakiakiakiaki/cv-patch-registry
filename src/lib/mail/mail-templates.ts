@@ -93,3 +93,69 @@ export function deletionRequestedMail(locale: Locale, details: { name: string; e
     }),
   };
 }
+
+/** A moment in a mail to owners, in UTC: the server does not know the reader's time zone. */
+function utc(value: Date | string): string {
+  return new Date(value).toISOString().slice(0, 16).replace("T", " ");
+}
+
+export function backupExportedMail(locale: Locale, details: { name: string; email: string; at: Date }): MailContent {
+  const values = { name: details.name, email: details.email, time: utc(details.at) };
+  return {
+    subject: translate(locale, "mail.backupExported.subject"),
+    ...layout(locale, {
+      heading: translate(locale, "mail.backupExported.heading"),
+      paragraphs: [translate(locale, "mail.backupExported.body", values)],
+      note: translate(locale, "mail.backup.note"),
+    }),
+  };
+}
+
+export function backupRestoredMail(locale: Locale, details: { name: string; email: string; at: Date; backupCreatedAt: string }): MailContent {
+  const values = { name: details.name, email: details.email, time: utc(details.at), backupTime: utc(details.backupCreatedAt) };
+  return {
+    subject: translate(locale, "mail.backupRestored.subject"),
+    ...layout(locale, {
+      heading: translate(locale, "mail.backupRestored.heading"),
+      paragraphs: [translate(locale, "mail.backupRestored.body", values)],
+      note: translate(locale, "mail.backup.note"),
+    }),
+  };
+}
+
+export function passwordLockedMail(locale: Locale, details: { name: string; email: string; at: Date; lockedUntil: Date }): MailContent {
+  const values = { name: details.name, email: details.email, time: utc(details.at), until: utc(details.lockedUntil) };
+  return {
+    subject: translate(locale, "mail.passwordLocked.subject"),
+    ...layout(locale, {
+      heading: translate(locale, "mail.passwordLocked.heading"),
+      paragraphs: [translate(locale, "mail.passwordLocked.body", values)],
+      note: translate(locale, "mail.backup.note"),
+    }),
+  };
+}
+
+export function ownerNewDeviceMail(locale: Locale, details: { name: string; email: string; browser: string; os: string; at: Date }): MailContent {
+  const values = { name: details.name, email: details.email, browser: details.browser, os: details.os, time: utc(details.at) };
+  return {
+    subject: translate(locale, "mail.ownerNewDevice.subject"),
+    ...layout(locale, {
+      heading: translate(locale, "mail.ownerNewDevice.heading"),
+      paragraphs: [translate(locale, "mail.ownerNewDevice.body", values)],
+      note: translate(locale, "mail.backup.note"),
+    }),
+  };
+}
+
+export function ownerPasswordMail(locale: Locale, details: { name: string; email: string; kind: "change" | "reset"; at: Date }): MailContent {
+  const values = { name: details.name, email: details.email, time: utc(details.at) };
+  const key = details.kind === "change" ? "mail.ownerPasswordChanged" : "mail.ownerPasswordReset";
+  return {
+    subject: translate(locale, `${key}.subject`),
+    ...layout(locale, {
+      heading: translate(locale, `${key}.heading`),
+      paragraphs: [translate(locale, `${key}.body`, values)],
+      note: translate(locale, "mail.backup.note"),
+    }),
+  };
+}

@@ -65,3 +65,16 @@ export function canDeleteUser(actor: Actor | null, target: { id: string; role: s
 export function canChangeRole(actor: Actor | null, target: { id: string; role: string }): boolean {
   return actor?.role === "owner" && target.id !== actor.id && target.role !== "owner";
 }
+
+/**
+ * Only the owner makes and restores backups: a backup holds every account with its password hash, and a restore
+ * replaces every account, roles included, so an admin could otherwise make themselves owner.
+ */
+export function canManageBackups(actor: Actor | null): boolean {
+  return actor?.role === "owner";
+}
+
+/** Only the owner sees the activity log (see activity-log): it shows what every account did. */
+export function canViewActivity(actor: Actor | null): boolean {
+  return actor?.role === "owner";
+}

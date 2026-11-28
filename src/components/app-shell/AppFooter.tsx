@@ -3,6 +3,8 @@
 import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
+import NextLink from "next/link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { ColorModeSwitch } from "@/components/color-mode-switch/ColorModeSwitch";
@@ -51,6 +53,9 @@ export function AppFooter({ developmentMode = false }: { developmentMode?: boole
           ) : null}
         </Stack>
         <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+          <Link component={NextLink} href="/privacy" variant="caption" color="inherit" underline="hover" sx={{ mr: 1 }}>
+            {t("footer.privacy")}
+          </Link>
           <ButtonGroup size="small" aria-label={t("language.label")}>
             {(["de", "en"] as const).map((language) => (
               <Button

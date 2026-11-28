@@ -105,6 +105,45 @@ describe("AuthForm", () => {
     const register = renderWithLocale(<AuthForm mode="register" />);
     expect(await axe(register.container)).toHaveNoViolations();
   });
+
+  it("points to the privacy policy when registering, not when signing in", () => {
+    const login = renderWithLocale(<AuthForm mode="login" />);
+    expect(screen.queryByRole("link", { name: "privacy policy" })).not.toBeInTheDocument();
+    login.unmount();
+
+    renderWithLocale(<AuthForm mode="register" />);
+    const link = screen.getByRole("link", { name: "privacy policy" });
+    expect(link).toHaveAttribute("href", "/privacy");
+    expect(link.parentElement).toHaveTextContent("How we handle your data is explained in the privacy policy.");
+  });
+});
+
+describe("registering with a display name", () => {
+  it("says while typing that a name is taken and does not send the form", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify({ available: !String(url).endsWith("name=Uwe") }))));
+    renderWithLocale(<AuthForm mode="register" />);
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Uwe");
+    expect(await screen.findByText("This name is already taken. Please choose another one.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "2");
+    expect(await screen.findByText("This name is free.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create account" })).toBeEnabled();
+    vi.unstubAllGlobals();
+  });
+
+  it("explains a name that was taken meanwhile", async () => {
+    const user = userEvent.setup();
+    signUpEmail.mockResolvedValueOnce({ data: null, error: { code: "NAME_TAKEN" } });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ available: true }))));
+    renderWithLocale(<AuthForm mode="register" />);
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Nora");
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "nora@example.test");
+    await user.type(screen.getByLabelText(/Password/), "nora-password");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This name is already taken");
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("AccountLinks", () => {
@@ -114,21 +153,25 @@ describe("AccountLinks", () => {
     expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/register");
   });
 
-  it("shows the signed-in user with a menu that opens on hover and holds sign-out", async () => {
+  it("shows the signed-in user with a menu that opens on hover and holds settings and sign-out", async () => {
     const user = userEvent.setup();
     useSession.mockReturnValue({ data: { user: { name: "Player", email: "player@example.test", role: "user" } }, isPending: false });
     renderWithLocale(<AccountLinks />);
     expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+    // The admin area is in the menu now, not in the header.
+    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
 
     const account = screen.getByRole("button", { name: "Player" });
     await user.hover(account);
     expect(account).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("menuitem", { name: "Request deletion" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings");
+    expect(screen.queryByRole("menuitem", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Request deletion" })).not.toBeInTheDocument();
     await user.unhover(account);
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
 
     await user.click(account);
-    expect(await screen.findByRole("menuitem", { name: "Request deletion" })).toHaveFocus();
+    expect(await screen.findByRole("menuitem", { name: "Settings" })).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(account).toHaveFocus();
@@ -138,46 +181,20 @@ describe("AccountLinks", () => {
     await waitFor(() => expect(signOut).toHaveBeenCalled());
   });
 
-  it("lets a user ask for deletion: confirmed, sent, signed out", async () => {
+  it("offers admins the admin area in the menu", async () => {
     const user = userEvent.setup();
-    signOut.mockClear();
-    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
-    vi.stubGlobal("fetch", fetchMock);
-    useSession.mockReturnValue({ data: { user: { name: "Player", email: "player@example.test", role: "user" } }, isPending: false });
+    useSession.mockReturnValue({ data: { user: { name: "Ada", email: "ada@example.test", role: "admin" } }, isPending: false });
     renderWithLocale(<AccountLinks />);
-    await user.click(screen.getByRole("button", { name: "Player" }));
-    await user.click(screen.getByRole("menuitem", { name: "Request deletion" }));
-    const confirmDialog = await screen.findByRole("dialog", { name: "Request deletion of your account?" });
-    expect(confirmDialog).toHaveTextContent("deactivated right away");
-    await user.click(within(confirmDialog).getByRole("button", { name: "Request deletion" }));
-
-    expect(fetchMock).toHaveBeenCalledWith("/api/account/deletion-request", expect.objectContaining({ method: "POST" }));
-    expect(await screen.findByRole("dialog", { name: "Deletion requested" })).toHaveTextContent("you have been signed out");
-    expect(signOut).toHaveBeenCalled();
-    vi.unstubAllGlobals();
+    await user.click(screen.getByRole("button", { name: "Ada" }));
+    const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
+    expect(items).toEqual(["Admin", "Settings", "Sign out"]);
+    expect(screen.getByRole("menuitem", { name: "Admin" })).toHaveAttribute("href", "/admin");
   });
 
-  it("keeps the account signed in and says so when the request could not be sent", async () => {
-    const user = userEvent.setup();
-    signOut.mockClear();
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "mail-failed" }), { status: 502 })));
-    useSession.mockReturnValue({ data: { user: { name: "Player", email: "player@example.test", role: "user" } }, isPending: false });
-    renderWithLocale(<AccountLinks />);
-    await user.click(screen.getByRole("button", { name: "Player" }));
-    await user.click(screen.getByRole("menuitem", { name: "Request deletion" }));
-    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Request deletion" }));
-    expect(await screen.findByRole("dialog", { name: "Request not sent" })).toHaveTextContent("stays as it is");
-    expect(signOut).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
-  });
-
-  it("offers the owner no deletion request", async () => {
-    const user = userEvent.setup();
-    useSession.mockReturnValue({ data: { user: { name: "Olli", email: "owner@example.test", role: "owner" } }, isPending: false });
-    renderWithLocale(<AccountLinks />);
-    await user.click(screen.getByRole("button", { name: "Olli" }));
-    expect(screen.getByRole("menuitem", { name: "Sign out" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Request deletion" })).not.toBeInTheDocument();
+  it("shows the account's picture instead of the default icon", () => {
+    useSession.mockReturnValue({ data: { user: { name: "Pia", email: "pia@example.test", role: "user", image: "/api/users/pia/avatar?v=1" } }, isPending: false });
+    const { container } = renderWithLocale(<AccountLinks />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "/api/users/pia/avatar?v=1");
   });
 
   it("has no axe violations", async () => {

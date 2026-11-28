@@ -40,6 +40,11 @@ describe("login error messages", () => {
     expect(alert).toHaveTextContent("This account has been deactivated.");
   });
 
+  it("asks to wait when too many attempts were made", async () => {
+    const alert = await submitWith(async () => ({ error: { status: 429 } }));
+    expect(alert).toHaveTextContent("Too many attempts. Please wait a moment and try again.");
+  });
+
   it("does not blame the password for a server error", async () => {
     const alert = await submitWith(async () => ({ error: { status: 500 } }));
     expect(alert).toHaveTextContent("could not process the request");

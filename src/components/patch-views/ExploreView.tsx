@@ -8,12 +8,14 @@ import Typography from "@mui/material/Typography";
 import NextLink from "next/link";
 import { useI18n } from "@/i18n/provider";
 import { CURATED_TAGS } from "@/lib/domain/tags";
-import type { PatchSummary } from "@/lib/patches/patch-service";
+import type { PublicPatchSummary } from "@/lib/patches/patch-service";
+import { PersonAvatar } from "@/components/person-avatar/PersonAvatar";
+import { personName } from "@/lib/users/person";
 import { PAGE_GUTTER } from "@/components/app-shell/layout";
 import { synthName } from "@/lib/synths/synth-name";
 
 interface Props {
-  patches: readonly PatchSummary[];
+  patches: readonly PublicPatchSummary[];
   activeTag: string | null;
   activeSynth: string | null;
   synths: readonly { slug: string; displayName: string }[];
@@ -61,6 +63,15 @@ export function ExploreView({ patches, activeTag, activeSynth, synths }: Props) 
               </Link>
               <Typography variant="body2" color="text.secondary">{synthName(t, patch.synth)}</Typography>
               {patch.tags.map((tag, index) => <Chip key={tag} size="small" label={patch.tagLabels?.[index] ?? tag} />)}
+              {/* No author line at all when the author hides their name (privacy setting). */}
+              {patch.author ? (
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center", ml: "auto" }}>
+                  <PersonAvatar image={patch.author.image} size={24} />
+                  <Typography variant="body2" color="text.secondary" sx={{ fontStyle: patch.author.deleted ? "italic" : undefined }}>
+                    {personName(t, patch.author)}
+                  </Typography>
+                </Stack>
+              ) : null}
             </Box>
           ))}
         </Stack>

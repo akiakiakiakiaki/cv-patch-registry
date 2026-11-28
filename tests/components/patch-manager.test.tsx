@@ -199,6 +199,11 @@ describe("shared footer in development mode", () => {
     renderFooter();
     expect(screen.queryByText(/Development mode/)).not.toBeInTheDocument();
   });
+
+  it("links the privacy policy", () => {
+    renderFooter();
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+  });
 });
 
 describe("PatchManager synth action", () => {

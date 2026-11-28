@@ -9,6 +9,14 @@ export interface Person {
   deleted: boolean;
 }
 
+/** The author of a public patch as everyone may see it: no email address. */
+export interface PublicAuthor {
+  name: string;
+  /** Path of the picture (see avatarPath), or null for the default icon. */
+  image: string | null;
+  deleted: boolean;
+}
+
 /** The name the app shows for an account: a deleted one has none left (see deleteUserData), so it is named as such. */
 export function personName(t: Translate, person: Pick<Person, "name" | "deleted">): string {
   return person.deleted ? t("admin.deletedUser") : person.name;

@@ -99,6 +99,11 @@ export function PatchSheet() {
   const { confirm, choose, dialog: confirmDialog } = useConfirmDialog();
   const editorRef = useRef<SynthLayoutEditorHandle>(null);
   const editorOpen = sheetMode === "editingSynth" && view !== null && canEditView && !isBuiltIn;
+  const editingSlug = editorOpen ? view.slug : null;
+  // Opening the editor starts the activity entry its saves are collected into.
+  useEffect(() => {
+    if (editingSlug) void api.synths.startEditing(editingSlug);
+  }, [editingSlug]);
   // The mode actually shown: editing needs an editable synth, otherwise the sheet stays in patching.
   const modeLayout = sheetModeLayout(editorOpen ? "editingSynth" : "patching");
   // Wide screens show the app at window height in modes that ask for it (see .editor-full-height in globals.scss).

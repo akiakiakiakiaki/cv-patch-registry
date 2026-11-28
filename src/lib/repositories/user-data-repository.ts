@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNotNull, ne, notInArray, or, sql } from "drizzle-orm";
 import type { Database } from "@/lib/db/client";
-import { account, assets, patchSamples, patchTags, patches, session, synthRevisions, synths, tags, user, verification } from "@/lib/db/schema";
+import { account, activityLog, assets, patchSamples, patchTags, patches, session, synthRevisions, synths, tags, user, verification } from "@/lib/db/schema";
 
 /**
  * Everything stored about one account, for the copy it gets before it is deleted. Whole rows wherever they hold
@@ -21,13 +21,15 @@ export interface UserDataExport {
   synths: Array<typeof synths.$inferSelect & { revisions: Array<typeof synthRevisions.$inferSelect> }>;
   /** Uploaded files (panels, samples) as stored, without the files themselves. */
   uploads: Array<typeof assets.$inferSelect>;
+  /** The account's own entries in the activity log (what it did, see activity-log). */
+  activity: Array<typeof activityLog.$inferSelect>;
 }
 
 /** Null when the account does not exist. */
 export async function collectUserData(db: Database, userId: string): Promise<UserDataExport | null> {
   const [row] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
   if (!row) return null;
-  const [signInMethods, sessions, patchRows, synthRows, uploads] = await Promise.all([
+  const [signInMethods, sessions, patchRows, synthRows, uploads, activity] = await Promise.all([
     db.select({ providerId: account.providerId, createdAt: account.createdAt, updatedAt: account.updatedAt }).from(account).where(eq(account.userId, userId)),
     db
       .select({ createdAt: session.createdAt, expiresAt: session.expiresAt, ipAddress: session.ipAddress, userAgent: session.userAgent })
@@ -36,6 +38,7 @@ export async function collectUserData(db: Database, userId: string): Promise<Use
     db.select().from(patches).where(eq(patches.ownerId, userId)).orderBy(patches.createdAt),
     db.select().from(synths).where(eq(synths.ownerId, userId)).orderBy(synths.createdAt),
     db.select().from(assets).where(eq(assets.ownerId, userId)).orderBy(assets.createdAt),
+    db.select().from(activityLog).where(eq(activityLog.actorId, userId)).orderBy(activityLog.startedAt),
   ]);
   const patchIds = patchRows.map((patch) => patch.id);
   const synthIds = synthRows.map((synth) => synth.id);
@@ -76,6 +79,7 @@ export async function collectUserData(db: Database, userId: string): Promise<Use
     }),
     synths: synthRows.map((synth) => ({ ...synth, revisions: revisionRows.filter((revision) => revision.synthId === synth.id) })),
     uploads,
+    activity,
   };
 }
 
@@ -119,6 +123,8 @@ export async function deleteUserData(db: Database, userId: string): Promise<{ st
 
     await tx.delete(session).where(eq(session.userId, userId));
     await tx.delete(account).where(eq(account.userId, userId));
+    // The activity log keeps what happened, no longer by whom (its entries hold ids only).
+    await tx.update(activityLog).set({ actorId: null }).where(eq(activityLog.actorId, userId));
     // Pending links: email changes are keyed by address, password resets carry the user id as value.
     await tx.delete(verification).where(or(eq(verification.identifier, target.email), eq(verification.value, userId)));
 

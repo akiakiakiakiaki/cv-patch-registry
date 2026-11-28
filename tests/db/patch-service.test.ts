@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
@@ -73,6 +74,25 @@ describe("patch lifecycle", () => {
     expect(await getPatchView(env.db, null, created.id)).toMatchObject({ visibility: "public", revision: 2 });
     expect((await listPublicPatches(env.db, {})).map((patch) => patch.id)).toContain(created.id);
     expect((await listOwnPatches(env.db, env.owner)).map((patch) => patch.id)).toContain(created.id);
+    env.cleanup();
+  });
+
+  it("lists public patches with their author's name and picture, never the email address", async () => {
+    const env = await setup();
+    const created = await createPatch(env.db, env.owner, { synthSlug: PROTON, name: "Shared", visibility: "public" });
+    if (!created.ok) throw new Error("setup failed");
+    await env.db.update(user).set({ image: "/api/users/owner/avatar?v=1" }).where(eq(user.id, env.owner.id));
+    const [listed] = await listPublicPatches(env.db, {});
+    expect(listed!.author).toEqual({ name: "Owner", image: "/api/users/owner/avatar?v=1", deleted: false });
+    expect(JSON.stringify(listed)).not.toContain("@example.test");
+
+    // Hidden by the author's privacy setting: no author at all.
+    await env.db.update(user).set({ showNameOnPublicPatches: false }).where(eq(user.id, env.owner.id));
+    expect((await listPublicPatches(env.db, {}))[0]!.author).toBeNull();
+    await env.db.update(user).set({ showNameOnPublicPatches: true }).where(eq(user.id, env.owner.id));
+
+    await env.db.update(user).set({ name: "", deletedAt: new Date() }).where(eq(user.id, env.owner.id));
+    expect((await listPublicPatches(env.db, {}))[0]!.author).toEqual({ name: "", image: null, deleted: true });
     env.cleanup();
   });
 

@@ -13,8 +13,11 @@ import type { Database } from "@/lib/db/client";
 
 const MIGRATIONS_FOLDER = path.join(/* turbopackIgnore: true */ process.cwd(), "drizzle");
 
-/** Every table the migrations create; a restore drops and rebuilds all of them, also those not in the backup. */
-const APP_TABLES = [...BACKUP_TABLES, "session", "verification"] as const;
+/**
+ * Every table the migrations create; a restore drops and rebuilds all of them, also those not in the backup. Sign-ins,
+ * rate limits and the activity log are not part of backups (they would be wrong in another instance anyway).
+ */
+export const APP_TABLES = [...BACKUP_TABLES, "session", "verification", "rateLimit", "activity_log"] as const;
 
 type Executor = Pick<Database, "execute">;
 

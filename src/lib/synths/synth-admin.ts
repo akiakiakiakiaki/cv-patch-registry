@@ -1,4 +1,5 @@
 import type { Database } from "@/lib/db/client";
+import { recordActivity } from "@/lib/activity/activity-log";
 import { isAdmin, type Actor } from "@/lib/domain/policy";
 import {
   countRemovableRevisions,
@@ -79,6 +80,7 @@ export async function setApproval(
   const found = await managedSynth(db, actor, slug);
   if (!found.ok) return found;
   if (!(await setSynthApproval(db, found.synth.id, approved))) return { ok: false, error: "not-found" };
+  await recordActivity(db, { action: approved ? "synth.approve" : "synth.revoke", actorId: actor!.id, target: { type: "synth", id: found.synth.id } });
   return { ok: true, approved };
 }
 
@@ -94,6 +96,7 @@ export async function setDeleted(
   const changed = deleted ? await markSynthDeleted(db, found.synth.id, found.ownerId) : await restoreSynth(db, found.synth.id);
   // Already in the requested state counts as done.
   if (!changed && Boolean(found.synth.deletedAt) !== deleted) return { ok: false, error: "not-found" };
+  if (changed) await recordActivity(db, { action: deleted ? "synth.delete" : "synth.restore", actorId: actor!.id, target: { type: "synth", id: found.synth.id } });
   return { ok: true, deleted };
 }
 
@@ -113,6 +116,7 @@ export async function purgeSynth(
   const purged = await purgeDeletedSynth(deps.db, found.synth.id);
   if (!purged) return { ok: false, error: "not-found" };
   await Promise.all(purged.storageKeys.map((key) => deps.storage.remove(key).catch(() => undefined)));
+  await recordActivity(deps.db, { action: "synth.purge", actorId: actor!.id, target: { type: "synth", id: found.synth.id } });
   return { ok: true };
 }
 
@@ -129,6 +133,9 @@ export async function reduceRevisions(
   if (!found.ok) return found;
   const result = await removeUnusedRevisions(deps.db, found.synth.id);
   await Promise.all(result.storageKeys.map((key) => deps.storage.remove(key).catch(() => undefined)));
+  if (result.removed > 0) {
+    await recordActivity(deps.db, { action: "synth.reduce-revisions", actorId: actor!.id, target: { type: "synth", id: found.synth.id }, details: { removed: result.removed } });
+  }
   return { ok: true, removed: result.removed };
 }
 

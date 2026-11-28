@@ -1,10 +1,11 @@
-import { strToU8, zipSync } from "fflate";
 import type { Locale } from "@/i18n/config";
+import { recordActivity } from "@/lib/activity/activity-log";
 import type { Database } from "@/lib/db/client";
 import { canChangeRole, canDeleteUser, canManageUser, isAdmin, type Actor } from "@/lib/domain/policy";
 import { accountDeletedMail } from "@/lib/mail/mail-templates";
 import type { Mailer } from "@/lib/mail/mailer";
-import { collectUserData, deleteUserData } from "@/lib/repositories/user-data-repository";
+import { deleteUserData } from "@/lib/repositories/user-data-repository";
+import { buildUserDataArchive } from "@/lib/users/user-data-archive";
 import { findUserById, listUsers, updateUserAdminFields } from "@/lib/repositories/users-repository";
 import type { StorageProvider } from "@/lib/storage/storage-provider";
 
@@ -13,6 +14,8 @@ export interface UserAdminItem {
   id: string;
   name: string;
   email: string;
+  /** Path of the picture (see avatarPath), or null for the default icon. */
+  image: string | null;
   role: string;
   emailVerified: boolean;
   /** False once an admin deactivated the account. */
@@ -35,6 +38,7 @@ export async function listUsersForAdminArea(db: Database, actor: Actor | null): 
     role: row.role,
     emailVerified: row.emailVerified,
     active: row.disabledAt === null,
+    image: row.image ?? null,
     createdAt: row.createdAt.toISOString(),
     isSelf: row.id === actor.id,
     canManage: canManageUser(actor, row),
@@ -69,6 +73,8 @@ export async function changeUser(
   } else {
     await updateUserAdminFields(db, userId, { role: change.role });
   }
+  const action = "active" in change ? (change.active ? "user.activate" : "user.deactivate") : "emailVerified" in change ? "user.verify-email" : "user.role";
+  await recordActivity(db, { action, actorId: actor.id, target: { type: "user", id: userId }, details: { ...change } });
   return { ok: true, change };
 }
 
@@ -89,15 +95,10 @@ export async function deleteUserForGood(
   if (!canManageUser(actor, target)) return { ok: false, error: "forbidden" };
   if (!canDeleteUser(actor, target)) return { ok: false, error: "not-deactivated" };
 
-  const data = await collectUserData(deps.db, userId);
-  if (!data) return { ok: false, error: "not-found" };
-  const exportedAt = new Date();
-  const json = JSON.stringify({ format: "cv-patch-registry-user-data", version: 1, exportedAt, ...data }, null, 2);
-  const baseName = `cv-patch-registry-${exportedAt.toISOString().slice(0, 10)}`;
-  // Zipped: mail services refuse .json attachments (Brevo does), and it keeps the mail small.
-  const archive = zipSync({ [`${baseName}.json`]: strToU8(json) });
+  const archive = await buildUserDataArchive(deps.db, userId);
+  if (!archive) return { ok: false, error: "not-found" };
   try {
-    await deps.mailer.send({ email: target.email, name: target.name }, accountDeletedMail(locale, { name: `${baseName}.zip`, content: archive }));
+    await deps.mailer.send({ email: target.email, name: target.name }, accountDeletedMail(locale, archive));
   } catch (error) {
     console.error("[users] data export mail failed, account kept", error);
     return { ok: false, error: "mail-failed" };
@@ -105,6 +106,7 @@ export async function deleteUserForGood(
 
   const deleted = await deleteUserData(deps.db, userId);
   if (!deleted) return { ok: false, error: "not-found" };
+  await recordActivity(deps.db, { action: "user.delete", actorId: actor.id, target: { type: "user", id: userId } });
   await Promise.all(deleted.storageKeys.map((key) => deps.storage.remove(key).catch(() => undefined)));
   return { ok: true };
 }

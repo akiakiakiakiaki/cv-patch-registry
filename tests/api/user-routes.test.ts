@@ -21,11 +21,13 @@ beforeAll(async () => {
 });
 
 const route = () => import("@/app/api/admin/users/[id]/route");
-const patch = async (id: string, body: unknown, origin?: string) =>
+/** The header of a recent password check by the signed-in account (see password-grant). */
+const grantFor = async (userId: string) => ({ "x-password-grant": (await import("@/lib/auth/password-grant")).issuePasswordGrant(userId).grant });
+const patch = async (id: string, body: unknown, origin?: string, headers: Record<string, string> = {}) =>
   (await route()).PATCH(
     new Request(`http://localhost/api/admin/users/${id}`, {
       method: "PATCH",
-      headers: { "content-type": "application/json", ...(origin ? { origin } : {}) },
+      headers: { "content-type": "application/json", ...(origin ? { origin } : {}), ...headers },
       body: JSON.stringify(body),
     }),
     { params: Promise.resolve({ id }) },
@@ -55,6 +57,18 @@ describe("user management over HTTP", () => {
     expect((await patch(owner.id, { active: false })).status).toBe(403);
   });
 
+  it("changes a role only after a recent password check of the owner", async () => {
+    session.user = owner;
+    const without = await patch(member.id, { role: "admin" });
+    expect(without.status).toBe(403);
+    expect(await without.json()).toEqual({ error: "password-required" });
+    // Another account's grant does not count.
+    expect((await patch(member.id, { role: "admin" }, undefined, await grantFor(admin.id))).status).toBe(403);
+    const changed = await patch(member.id, { role: "admin" }, undefined, await grantFor(owner.id));
+    expect(await changed.json()).toEqual({ role: "admin" });
+    await patch(member.id, { role: "user" }, undefined, await grantFor(owner.id));
+  });
+
   it("refuses requests from other sites", async () => {
     session.user = owner;
     expect((await patch(member.id, { active: false }, "https://evil.example")).status).toBe(403);
@@ -62,11 +76,11 @@ describe("user management over HTTP", () => {
 });
 
 describe("deleting accounts over HTTP", () => {
-  const remove = async (id: string, origin?: string) =>
+  const remove = async (id: string, origin?: string, grant = true) =>
     (await route()).DELETE(
       new Request(`http://localhost/api/admin/users/${id}`, {
         method: "DELETE",
-        headers: { "accept-language": "de-DE,de;q=0.9", ...(origin ? { origin } : {}) },
+        headers: { "accept-language": "de-DE,de;q=0.9", ...(origin ? { origin } : {}), ...(grant && session.user ? await grantFor(session.user.id) : {}) },
       }),
       { params: Promise.resolve({ id }) },
     );
@@ -77,6 +91,9 @@ describe("deleting accounts over HTTP", () => {
     session.user = member;
     expect((await remove(leaver.id)).status).toBe(403);
     session.user = admin;
+    const without = await remove(leaver.id, undefined, false);
+    expect(without.status).toBe(403);
+    expect(await without.json()).toEqual({ error: "password-required" });
     expect((await remove(owner.id)).status).toBe(403);
     expect((await remove("nobody")).status).toBe(404);
     expect((await remove(leaver.id)).status).toBe(409);

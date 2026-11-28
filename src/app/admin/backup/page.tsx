@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { BackupAdminPanel } from "@/components/admin/BackupAdminPanel";
 import { requireUser } from "@/lib/auth/session";
-import { isAdmin } from "@/lib/domain/policy";
+import { canManageBackups } from "@/lib/domain/policy";
 
-/** Import/Export: complete backups of data and files (admins only, see the admin layout). */
+/** Import/Export: complete backups of data and files, for the owner only (see canManageBackups). */
 export default async function BackupAdminPage() {
-  if (!isAdmin(await requireUser())) notFound();
-  return <BackupAdminPanel />;
+  const user = await requireUser();
+  if (!user || !canManageBackups(user)) notFound();
+  return <BackupAdminPanel email={user.email} />;
 }

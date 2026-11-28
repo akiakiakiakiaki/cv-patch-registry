@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth/session";
-import { isAdmin } from "@/lib/domain/policy";
+import { authorizeBackupRequest } from "@/lib/http/password-grant-guard";
 import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
 import { readBodyLimited } from "@/lib/http/read-limited";
 import { getStorage } from "@/lib/storage";
@@ -15,15 +14,14 @@ type RouteContext = { params: Promise<{ key: string }> };
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
- * Admins only, local file storage only: stores one of a backup's files under its key. With Supabase the browser
+ * The owner after the password check, local file storage only: stores one of a backup's files under its key. With Supabase the browser
  * uploads straight to Supabase instead (see SupabaseStorage.uploadTarget).
  */
 export async function PUT(request: Request, { params }: RouteContext) {
   const originFailure = rejectCrossOriginMutation(request);
   if (originFailure) return originFailure;
-  const user = await requireUser();
-  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (!isAdmin(user)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const access = await authorizeBackupRequest(request);
+  if (!access.ok) return access.response;
   const storage = getStorage();
   if (!(storage instanceof LocalFsStorage)) return NextResponse.json({ error: "not-found" }, { status: 404 });
 

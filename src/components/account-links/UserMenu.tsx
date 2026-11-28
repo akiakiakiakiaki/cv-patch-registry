@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
@@ -11,28 +10,29 @@ import MenuItem from "@mui/material/MenuItem";
 import MenuList from "@mui/material/MenuList";
 import Paper from "@mui/material/Paper";
 import Popper from "@mui/material/Popper";
+import NextLink from "next/link";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import LogoutIcon from "@mui/icons-material/Logout";
-import PersonIcon from "@mui/icons-material/Person";
-import PersonRemoveIcon from "@mui/icons-material/PersonRemove";
+import SettingsIcon from "@mui/icons-material/Settings";
+import { PersonAvatar } from "@/components/person-avatar/PersonAvatar";
 import { useI18n } from "@/i18n/provider";
 
 /** How long the menu stays open after the pointer left it, so a slightly crooked path into it does not close it. */
 const HOVER_CLOSE_DELAY_MS = 200;
 
 /**
- * The signed-in user's name with a placeholder avatar; the account actions open below it on hover, and on click or
- * Enter for touch screens and keyboards.
+ * The signed-in user's name with their picture (or the default icon); the account navigation opens below it on hover,
+ * and on click or Enter for touch screens and keyboards: the admin area (admins only), settings, signing out.
  */
 export function UserMenu({
   name,
-  canRequestDeletion,
-  onRequestDeletion,
+  image,
+  showAdmin,
   onSignOut,
 }: {
   name: string;
-  /** The owner cannot ask for deletion (see requestAccountDeletion). */
-  canRequestDeletion: boolean;
-  onRequestDeletion: () => void;
+  image: string | null;
+  showAdmin: boolean;
   onSignOut: () => void;
 }) {
   const { t } = useI18n();
@@ -83,11 +83,7 @@ export function UserMenu({
           setFocusFirst(true);
           setOpen(true);
         }}
-        startIcon={
-          <Avatar sx={{ width: 24, height: 24, bgcolor: "primary.main", color: "primary.contrastText" }}>
-            <PersonIcon sx={{ fontSize: 18 }} aria-hidden />
-          </Avatar>
-        }
+        startIcon={<PersonAvatar image={image} />}
         sx={{ textTransform: "none", maxWidth: 220 }}
       >
         <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -116,15 +112,21 @@ export function UserMenu({
                   }
                 }}
               >
-                {canRequestDeletion ? (
-                  <MenuItem onClick={choose(onRequestDeletion)}>
+                {showAdmin ? (
+                  <MenuItem component={NextLink} href="/admin" onClick={() => close()}>
                     <ListItemIcon>
-                      <PersonRemoveIcon fontSize="small" />
+                      <AdminPanelSettingsIcon fontSize="small" />
                     </ListItemIcon>
-                    {t("account.requestDeletion")}
+                    {t("admin.nav")}
                   </MenuItem>
                 ) : null}
-                {canRequestDeletion ? <Divider /> : null}
+                <MenuItem component={NextLink} href="/settings" onClick={() => close()}>
+                  <ListItemIcon>
+                    <SettingsIcon fontSize="small" />
+                  </ListItemIcon>
+                  {t("settings.nav")}
+                </MenuItem>
+                <Divider />
                 <MenuItem onClick={choose(onSignOut)}>
                   <ListItemIcon>
                     <LogoutIcon fontSize="small" />

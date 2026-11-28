@@ -17,13 +17,15 @@ import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
-import { useConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
+import { useConfirmDialog, type PromptOptions } from "@/components/confirm-dialog/ConfirmDialog";
+import { obtainPasswordGrant, PasswordGrantError } from "@/lib/auth/password-grant-client";
 import { SavingSpinner } from "@/components/admin/SavingSpinner";
 import { SavingSwitch } from "@/components/admin/SavingSwitch";
 import { useSavedValue } from "@/components/admin/use-saved-value";
 import { api } from "@/lib/api/client";
 import type { UserAdminItem } from "@/lib/users/user-admin";
 import { formatTimestamp } from "@/lib/utils/date-format";
+import { PersonAvatar } from "@/components/person-avatar/PersonAvatar";
 import { useI18n } from "@/i18n/provider";
 
 type AssignableRole = "user" | "admin";
@@ -34,22 +36,37 @@ type Message = { severity: "success" | "error"; text: string };
  * What the viewing admin may change is decided by the server (canManage, canChangeRole, canDeleteUser); the owner
  * and the admin's own account are shown read-only.
  */
-export function UserAdminList({ items: initialItems }: { items: readonly UserAdminItem[] }) {
+export function UserAdminList({ items: initialItems, email }: { items: readonly UserAdminItem[]; /** The viewing admin's, for the password dialog. */ email: string }) {
   const { locale, t } = useI18n();
-  const { confirm, dialog } = useConfirmDialog();
+  const dialogs = useConfirmDialog();
   const [items, setItems] = useState(initialItems);
   const [message, setMessage] = useState<Message | null>(null);
   const fail = (name: string) => setMessage({ severity: "error", text: t("admin.users.saveFailed", { name }) });
 
+  /** The grant of a password check (asked for unless a recent one is kept); null when cancelled or refused. */
+  async function passwordGrant(options: Omit<PromptOptions, "secret" | "label" | "username">, confirmWhenKept = false): Promise<string | null> {
+    try {
+      return await obtainPasswordGrant(dialogs, { ...options, label: t("password.label"), username: email }, { confirmWhenKept });
+    } catch (error) {
+      const problem = error instanceof PasswordGrantError ? error.problem : "failed";
+      setMessage({ severity: "error", text: t(problem === "too-many-attempts" ? "password.tooMany" : problem === "wrong-password" ? "password.wrong" : "password.failed") });
+      return null;
+    }
+  }
+
   async function deleteForGood(item: UserAdminItem) {
-    const confirmed = await confirm({
-      tone: "danger",
-      title: t("admin.users.deleteTitle"),
-      content: t("admin.users.deleteText", { name: item.name, email: item.email }),
-      confirmLabel: t("admin.users.delete"),
-    });
-    if (!confirmed) return;
-    const response = await api.admin.deleteUser(item.id);
+    setMessage(null);
+    const grant = await passwordGrant(
+      {
+        tone: "danger",
+        title: t("admin.users.deleteTitle"),
+        content: t("admin.users.deleteText", { name: item.name, email: item.email }),
+        confirmLabel: t("admin.users.delete"),
+      },
+      true,
+    );
+    if (!grant) return;
+    const response = await api.admin.deleteUser(item.id, grant);
     if (!response.ok) {
       const key = response.error === "mail-failed" ? "admin.users.deleteMailFailed" : "admin.users.deleteFailed";
       return setMessage({ severity: "error", text: t(key, { name: item.name }) });
@@ -89,15 +106,25 @@ export function UserAdminList({ items: initialItems }: { items: readonly UserAdm
             {items.map((item) => (
               <TableRow key={item.id} data-user={item.id}>
                 <TableCell>
-                  {item.name}
-                  {item.isSelf ? <Chip size="small" label={t("admin.users.you")} sx={{ ml: 1 }} /> : null}
-                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                    {item.email}
-                  </Typography>
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                    <PersonAvatar image={item.image} size={32} />
+                    <div>
+                      {item.name}
+                      {item.isSelf ? <Chip size="small" label={t("admin.users.you")} sx={{ ml: 1 }} /> : null}
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                        {item.email}
+                      </Typography>
+                    </div>
+                  </Stack>
                 </TableCell>
                 <TableCell>
                   {item.canChangeRole && (item.role === "user" || item.role === "admin") ? (
-                    <RoleSelect item={item} role={item.role} onError={() => fail(item.name)} />
+                    <RoleSelect
+                      item={item}
+                      role={item.role}
+                      onError={() => fail(item.name)}
+                      passwordGrant={() => passwordGrant({ title: t("password.confirmTitle"), content: t("admin.users.rolePasswordText"), confirmLabel: t("confirm.ok") })}
+                    />
                   ) : (
                     t(`admin.users.roleName.${roleKey(item.role)}`)
                   )}
@@ -152,7 +179,7 @@ export function UserAdminList({ items: initialItems }: { items: readonly UserAdm
           </TableBody>
         </Table>
       </TableContainer>
-      {dialog}
+      {dialogs.dialog}
     </Stack>
   );
 }
@@ -162,12 +189,25 @@ function roleKey(role: string): "user" | "admin" | "owner" {
 }
 
 /** The role, changed like the switches: it takes the new role once the server confirms it. */
-function RoleSelect({ item, role, onError }: { item: UserAdminItem; role: AssignableRole; onError: () => void }) {
+function RoleSelect({
+  item,
+  role,
+  onError,
+  passwordGrant,
+}: {
+  item: UserAdminItem;
+  role: AssignableRole;
+  onError: () => void;
+  /** A role change needs a recent password check. */
+  passwordGrant: () => Promise<string | null>;
+}) {
   const { t } = useI18n();
   const { shown, saving, change } = useSavedValue<AssignableRole>(
     role,
     async (next) => {
-      const response = await api.admin.changeUser(item.id, { role: next });
+      const grant = await passwordGrant();
+      if (!grant) return role;
+      const response = await api.admin.changeUser(item.id, { role: next }, grant);
       return response.ok ? response.data.role : null;
     },
     { onError },

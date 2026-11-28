@@ -6,7 +6,8 @@ import { listUsersForAdminArea } from "@/lib/users/user-admin";
 
 /** User management: activate, confirm email, set roles (admins only, see the admin layout). */
 export default async function UserAdminPage() {
-  const items = await listUsersForAdminArea(await serverDatabase(), await requireUser());
-  if (!items) notFound();
-  return <UserAdminList items={items} />;
+  const user = await requireUser();
+  const items = await listUsersForAdminArea(await serverDatabase(), user);
+  if (!items || !user) notFound();
+  return <UserAdminList items={items} email={user.email} />;
 }

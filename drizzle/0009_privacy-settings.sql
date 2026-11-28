@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "showNameOnPublicPatches" boolean DEFAULT true NOT NULL;

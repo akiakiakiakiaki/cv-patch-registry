@@ -1,7 +1,7 @@
 // Better Auth core tables (user, session, account, verification) plus the app-owned user role.
 // Export names must match Better Auth model names because its Drizzle adapter looks tables up by them.
 import { relations, sql } from "drizzle-orm";
-import { boolean, check, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { MemberRole } from "@/lib/auth/roles";
 
 export const user = pgTable(
@@ -20,6 +20,8 @@ export const user = pgTable(
      * pointing at this row; everything personal in it is cleared (see deleteUserForGood).
      */
     deletedAt: timestamp("deletedAt"),
+    /** Privacy setting: false hides name and picture next to the account's public patches (see Explore). */
+    showNameOnPublicPatches: boolean("showNameOnPublicPatches").notNull().default(true),
     createdAt: timestamp("createdAt").notNull().defaultNow(),
     updatedAt: timestamp("updatedAt").notNull().defaultNow(),
   },
@@ -73,6 +75,17 @@ export const verification = pgTable(
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+/**
+ * Better Auth's rate limit counters (sign-in, sign-up, password reset, …) in the database: kept in memory, every
+ * serverless instance would count on its own and repeated password guesses would hardly be slowed down.
+ */
+export const rateLimit = pgTable("rateLimit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("lastRequest", { mode: "number" }).notNull(),
+});
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

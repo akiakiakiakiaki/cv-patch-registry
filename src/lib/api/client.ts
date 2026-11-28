@@ -1,3 +1,4 @@
+import type { ActivityItem } from "@/lib/activity/activity-log";
 import type { BackupManifest, BackupTables } from "@/lib/backup/backup-format";
 import type { PatchData, PatchRecord } from "@/lib/domain/types";
 import type { UploadTarget } from "@/lib/storage/storage-provider";
@@ -19,10 +20,15 @@ interface RequestOptions {
   json?: unknown;
   /** Sent as is (file uploads). */
   body?: BodyInit;
+  /** Extra request headers, e.g. the backup grant. */
+  headers?: Record<string, string>;
   signal?: AbortSignal;
 }
 
 const segment = encodeURIComponent;
+
+/** The header protected routes read the grant of a recent password check from (PASSWORD_GRANT_HEADER). */
+const passwordGrant = (grant: string) => ({ "x-password-grant": grant });
 
 /** Dispatched on window when the API refuses the session (401), e.g. because an admin deactivated the account. */
 export const UNAUTHORIZED_EVENT = "patch-sheet:unauthorized";
@@ -33,11 +39,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
   const init: RequestInit =
     method === "GET" ? { cache: "no-store" } : { method };
   if (options.json !== undefined) {
-    init.headers = { "content-type": "application/json" };
     init.body = JSON.stringify(options.json);
   } else if (options.body !== undefined) {
     init.body = options.body;
   }
+  const headers = { ...(options.json !== undefined ? { "content-type": "application/json" } : {}), ...options.headers };
+  if (Object.keys(headers).length) init.headers = headers;
   if (options.signal) init.signal = options.signal;
   let response: Response;
   try {
@@ -88,6 +95,8 @@ export const api = {
     list: () => request<{ synths: SynthCatalogItem[] }>("/api/synths"),
     get: (slug: string) => request<SynthView>(`/api/synths/${segment(slug)}`),
     create: (input: SynthRevisionInput) => request<{ slug: string }>("/api/synths", { method: "POST", json: input }),
+    /** The editor was opened (for the activity log). */
+    startEditing: (slug: string) => request<unknown>(`/api/synths/${segment(slug)}/editing`, { method: "POST" }),
     saveRevision: (slug: string, input: SynthRevisionInput) =>
       request<{ revision?: number }>(`/api/synths/${segment(slug)}/revisions`, { method: "POST", json: input }),
     remove: (slug: string) => request<unknown>(`/api/synths/${segment(slug)}`, { method: "DELETE" }),
@@ -109,9 +118,22 @@ export const api = {
   },
   account: {
     /** Asks for the own account to be deleted; deactivates it right away. 502 "mail-failed" changes nothing. */
+    /** The password again before protected actions; answers the grant they need (see password-grant). */
+    confirmPassword: (password: string) => request<{ grant: string; expiresAt: number }>("/api/account/confirm-password", { method: "POST", json: { password } }),
     requestDeletion: () => request<unknown>("/api/account/deletion-request", { method: "POST" }),
+    /** Whether a display name is free (the own current one counts as free); asked while typing. */
+    nameAvailable: (name: string, signal?: AbortSignal) =>
+      request<{ available: boolean; reason?: "invalid" }>(`/api/account/name-available?${new URLSearchParams({ name }).toString()}`, { signal }),
+    /** The cropped square picture (see AvatarCropDialog); answers the new image path. */
+    uploadAvatar: (picture: Blob) => request<{ image: string }>("/api/account/avatar", { method: "POST", body: picture }),
+    removeAvatar: () => request<unknown>("/api/account/avatar", { method: "DELETE" }),
+    setPrivacy: (settings: { showNameOnPublicPatches: boolean }) =>
+      request<{ showNameOnPublicPatches: boolean }>("/api/account/privacy", { method: "PATCH", json: settings }),
   },
   admin: {
+    /** The owner's activity log (see listActivity), newest first; `before` loads older entries. */
+    activity: (filter: { category?: string; actor?: string; before?: string }) =>
+      request<{ items: ActivityItem[] }>(`/api/admin/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))).toString()}`),
     setSynthApproval: (slug: string, approved: boolean) =>
       request<{ ok: true; approved: boolean }>(`/api/admin/synths/${segment(slug)}`, { method: "PATCH", json: { approved } }),
     /** Soft delete (restorable) or restore. */
@@ -120,16 +142,22 @@ export const api = {
     /** Removes a soft-deleted synth for good. */
     purgeSynth: (slug: string) => request<unknown>(`/api/admin/synths/${segment(slug)}`, { method: "DELETE" }),
     /** One change per call: { active } | { emailVerified } | { role }; answers the applied change. */
-    changeUser: <Change extends { active: boolean } | { emailVerified: boolean } | { role: "user" | "admin" }>(id: string, change: Change) =>
-      request<Change>(`/api/admin/users/${segment(id)}`, { method: "PATCH", json: change }),
-    /** Deletes a deactivated account for good, after mailing the user their data; 502 "mail-failed" deletes nothing. */
-    deleteUser: (id: string) => request<unknown>(`/api/admin/users/${segment(id)}`, { method: "DELETE" }),
+    /** A role change needs the grant of a recent password check. */
+    changeUser: <Change extends { active: boolean } | { emailVerified: boolean } | { role: "user" | "admin" }>(id: string, change: Change, grant?: string) =>
+      request<Change>(`/api/admin/users/${segment(id)}`, { method: "PATCH", json: change, headers: grant ? passwordGrant(grant) : undefined }),
+    /**
+     * Deletes a deactivated account for good, after mailing the user their data; 502 "mail-failed" deletes nothing.
+     * Needs the grant of a recent password check.
+     */
+    deleteUser: (id: string, grant: string) =>
+      request<unknown>(`/api/admin/users/${segment(id)}`, { method: "DELETE", headers: passwordGrant(grant) }),
     /** The database part of a backup and where to fetch each file (see the backup admin section). */
-    backupData: () => request<{ manifest: BackupManifest; tables: BackupTables; fileUrls: Record<string, string> }>("/api/admin/backup"),
-    backupUploadTargets: (keys: readonly string[]) =>
-      request<{ targets: Record<string, UploadTarget> }>("/api/admin/backup/upload-targets", { method: "POST", json: { keys } }),
-    restoreBackup: (backup: { manifest: BackupManifest; tables: BackupTables }) =>
-      request<{ ok: true }>("/api/admin/backup/restore", { method: "POST", json: backup }),
+    backupData: (grant: string) =>
+      request<{ manifest: BackupManifest; tables: BackupTables; fileUrls: Record<string, string> }>("/api/admin/backup", { headers: passwordGrant(grant) }),
+    backupUploadTargets: (keys: readonly string[], grant: string) =>
+      request<{ targets: Record<string, UploadTarget> }>("/api/admin/backup/upload-targets", { method: "POST", json: { keys }, headers: passwordGrant(grant) }),
+    restoreBackup: (backup: { manifest: BackupManifest; tables: BackupTables }, grant: string) =>
+      request<{ ok: true }>("/api/admin/backup/restore", { method: "POST", json: backup, headers: passwordGrant(grant) }),
     reduceRevisions: (slug: string) => request<{ ok: true; removed: number }>(`/api/admin/synths/${segment(slug)}/revisions`, { method: "DELETE" }),
   },
   tags: {

@@ -17,10 +17,11 @@ const TARGET_BATCH = 100;
  * listed in the manifest (`missingFiles`) instead of failing the whole backup.
  */
 export async function createBackupFile(
+  grant: string,
   onProgress: (progress: BackupProgress) => void,
 ): Promise<{ bytes: Uint8Array; createdAt: string; missingFiles: string[] }> {
   onProgress({ step: "data" });
-  const data = await api.admin.backupData();
+  const data = await api.admin.backupData(grant);
   if (!data.ok) throw new BackupError("export-failed");
   const files = new Map<string, Uint8Array>();
   const missingFiles: string[] = [];
@@ -46,12 +47,12 @@ export async function readBackupFile(file: Blob): Promise<Backup> {
  * Restores a backup: uploads its files straight to storage first, then replaces the database. Throws a
  * BackupError when a step fails; a backup from a newer app ("newer-backup") changes nothing.
  */
-export async function restoreBackup(backup: Backup, onProgress: (progress: BackupProgress) => void): Promise<void> {
+export async function restoreBackup(backup: Backup, grant: string, onProgress: (progress: BackupProgress) => void): Promise<void> {
   const keys = [...backup.files.keys()];
   let done = 0;
   for (let start = 0; start < keys.length; start += TARGET_BATCH) {
     const batch = keys.slice(start, start + TARGET_BATCH);
-    const targets = await api.admin.backupUploadTargets(batch);
+    const targets = await api.admin.backupUploadTargets(batch, grant);
     if (!targets.ok) throw new BackupError("upload-failed");
     for (const key of batch) {
       onProgress({ step: "files", done, total: keys.length });
@@ -63,7 +64,7 @@ export async function restoreBackup(backup: Backup, onProgress: (progress: Backu
     }
   }
   onProgress({ step: "restore" });
-  const restored = await api.admin.restoreBackup({ manifest: backup.manifest, tables: backup.tables });
+  const restored = await api.admin.restoreBackup({ manifest: backup.manifest, tables: backup.tables }, grant);
   if (!restored.ok) throw new BackupError(restored.error === "newer-backup" ? "newer-backup" : "restore-failed");
 }
 

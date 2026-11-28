@@ -16,10 +16,27 @@ import { useI18n } from "@/i18n/provider";
 import { markGuestTransferPending } from "@/lib/storage/guest-transfer";
 import { WELCOME_PATH } from "@/components/welcome/WelcomeNotice";
 import { VerificationSent } from "@/components/auth-forms/VerificationSent";
+import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
+import { MAX_NAME_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
 
 export type AuthMode = "login" | "register";
 
 const REQUIRE_EMAIL_VERIFICATION = process.env.NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION === "true";
+
+/** Below the sign-up button: where the privacy policy is (a notice, no consent asked). */
+function PrivacyNotice() {
+  const { t } = useI18n();
+  const [before, after] = t("auth.privacyNotice").split("{link}");
+  return (
+    <Typography variant="caption" color="text.secondary" align="center">
+      {before}
+      <Link component={NextLink} href="/privacy" underline="hover">
+        {t("auth.privacyLink")}
+      </Link>
+      {after}
+    </Typography>
+  );
+}
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { t } = useI18n();
@@ -28,6 +45,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   /** Where the confirmation mail went; the form gives way to VerificationSent then. */
   const [mailSentTo, setMailSentTo] = useState<string | null>(null);
+  // Registering: the name is checked while typing, so a taken one shows before sending.
+  const [name, setName] = useState("");
+  const availability = useNameAvailability(mode === "register" ? name : "");
+  const availabilityHint = nameAvailabilityHint(availability);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,11 +59,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     setError(null);
 
     if (mode === "register") {
-      const name = String(form.get("name") ?? "");
-      const { error: signUpError } = await authClient.signUp.email({ name, email, password, callbackURL: WELCOME_PATH });
+      const { error: signUpError } = await authClient.signUp.email({ name: name.trim(), email, password, callbackURL: WELCOME_PATH });
       setPending(false);
       if (signUpError) {
-        setError(t("auth.registerError"));
+        setError(t(signUpError.code === NAME_TAKEN ? "account.nameTaken" : "auth.registerError"));
         return;
       }
       // This browser's guest patches move into the new account at its first sign-in here.
@@ -67,6 +87,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       if (signInError.code === "ACCOUNT_DISABLED") setError(t("auth.accountDisabled"));
       else if (signInError.status === 401) setError(t("auth.invalidCredentials"));
       else if (signInError.status === 403) setError(t("auth.notVerified"));
+      else if (signInError.status === 429) setError(t("auth.tooManyAttempts"));
       else setError(t("auth.serverError"));
       return;
     }
@@ -94,7 +115,18 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         ) : (
           <>
             {mode === "register" && (
-              <TextField name="name" label={t("auth.name")} autoComplete="name" required fullWidth />
+              <TextField
+                name="name"
+                label={t("auth.name")}
+                autoComplete="name"
+                required
+                fullWidth
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                error={availabilityHint?.error}
+                helperText={availabilityHint ? t(availabilityHint.key) : undefined}
+                slotProps={{ htmlInput: { maxLength: MAX_NAME_LENGTH } }}
+              />
             )}
             <TextField name="email" type="email" label={t("auth.email")} autoComplete="email" required fullWidth />
             <TextField
@@ -107,9 +139,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               fullWidth
             />
             {error && <Alert severity="error" role="alert">{error}</Alert>}
-            <Button type="submit" variant="contained" size="large" disabled={pending}>
+            <Button type="submit" variant="contained" size="large" disabled={pending || availability === "taken"}>
               {mode === "register" ? t("auth.registerSubmit") : t("auth.loginSubmit")}
             </Button>
+            {mode === "register" ? <PrivacyNotice /> : null}
           </>
         )}
         {mode === "login" ? (

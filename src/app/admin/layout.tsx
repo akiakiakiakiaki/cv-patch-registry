@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 /** Admins only; everyone else gets "not found", so the area does not reveal itself. */
 export default async function Layout({ children }: { children: ReactNode }) {
-  if (!isAdmin(await requireUser())) notFound();
-  return <AdminLayout>{children}</AdminLayout>;
+  const user = await requireUser();
+  if (!isAdmin(user)) notFound();
+  return <AdminLayout isOwner={user?.role === "owner"}>{children}</AdminLayout>;
 }

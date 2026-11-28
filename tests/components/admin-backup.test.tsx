@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackupAdminPanel } from "@/components/admin/BackupAdminPanel";
+import { forgetPasswordGrant } from "@/lib/auth/password-grant-client";
 import { I18nProvider } from "@/i18n/provider";
 import { BACKUP_FORMAT, BACKUP_TABLES, packBackup, type BackupManifest, type BackupTables } from "@/lib/backup/backup-format";
 
@@ -18,11 +19,15 @@ const manifest: BackupManifest = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
-let calls: Array<{ url: string; method: string }>;
+const PASSWORD = "owner password ";
+const GRANT = "grant-1";
+
+let calls: Array<{ url: string; method: string; grant: string | null }>;
 let restoreAnswer: Response;
 let downloads: string[];
 
 beforeEach(() => {
+  forgetPasswordGrant();
   calls = [];
   downloads = [];
   restoreAnswer = json({ ok: true });
@@ -30,10 +35,16 @@ beforeEach(() => {
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      calls.push({ url, method: init?.method ?? "GET" });
+      const headers = new Headers(init?.headers);
+      calls.push({ url, method: init?.method ?? "GET", grant: headers.get("x-password-grant") });
+      if (url === "/api/account/confirm-password") {
+        const { password } = JSON.parse(String(init?.body)) as { password: string };
+        if (password === "locked") return json({ error: "too-many-attempts", retryAt: "2026-11-28T10:00:00.000Z" }, 429);
+        return password === PASSWORD ? json({ grant: GRANT, expiresAt: 1 }) : json({ error: "wrong-password" }, 403);
+      }
       if (url === "/api/admin/backup") return json({ manifest, tables, fileUrls: { [KEY]: `/assets/uploads/${KEY}` } });
       if (url === `/assets/uploads/${KEY}`) return new Response(new Uint8Array([1, 2, 3]));
-      if (url === "/api/admin/backup/upload-targets") return json({ targets: { [KEY]: { url: `/api/admin/backup/files/${KEY}`, method: "PUT", headers: {} } } });
+      if (url === "/api/admin/backup/upload-targets") return json({ targets: { [KEY]: { url: `/api/admin/backup/files/${KEY}`, method: "PUT", headers: { "x-password-grant": GRANT } } } });
       if (url === `/api/admin/backup/files/${KEY}`) return new Response(null, { status: 204 });
       if (url === "/api/admin/backup/restore") return restoreAnswer;
       return json({}, 404);
@@ -54,13 +65,21 @@ afterEach(() => {
 function renderPanel() {
   return render(
     <I18nProvider locale="en">
-      <BackupAdminPanel />
+      <BackupAdminPanel email="owner@example.test" />
     </I18nProvider>,
   );
 }
 
 const backupFile = (changes: Partial<BackupManifest> = {}) =>
   new File([packBackup({ manifest: { ...manifest, ...changes }, tables, files: new Map([[KEY, new Uint8Array([1, 2, 3])]]) }) as BlobPart], "backup.zip", { type: "application/zip" });
+
+/** Starts a download and confirms it with the password in the dialog that asks for it. */
+async function download(user: ReturnType<typeof userEvent.setup>, password = PASSWORD) {
+  await user.click(screen.getByRole("button", { name: "Download backup" }));
+  const dialog = await screen.findByRole("dialog", { name: "Confirm with your password" });
+  await user.type(within(dialog).getByLabelText(/Your password/), password);
+  await user.click(within(dialog).getByRole("button", { name: "Download backup" }));
+}
 
 async function chooseFile(file: File) {
   fireEvent.change(screen.getByLabelText("Choose backup file"), { target: { files: [file] } });
@@ -70,10 +89,43 @@ describe("Import/Export", () => {
   it("downloads a backup with the data and every file", async () => {
     const user = userEvent.setup();
     renderPanel();
-    await user.click(screen.getByRole("button", { name: "Download backup" }));
+    await download(user);
     expect(await screen.findByText("The backup has been downloaded.")).toBeInTheDocument();
     expect(downloads).toEqual(["cv-patch-registry-backup-2026-11-27T10-00-00-000Z.zip"]);
-    expect(calls.map((call) => call.url)).toEqual(["/api/admin/backup", `/assets/uploads/${KEY}`]);
+    expect(calls.map((call) => [call.url, call.grant])).toEqual([
+      ["/api/account/confirm-password", null],
+      ["/api/admin/backup", GRANT],
+      // Files come straight from storage, without the grant.
+      [`/assets/uploads/${KEY}`, null],
+    ]);
+  });
+
+  it("asks for the password first and downloads nothing with a wrong one", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(screen.getByRole("button", { name: "Download backup" }));
+    const dialog = await screen.findByRole("dialog", { name: "Confirm with your password" });
+    const field = within(dialog).getByLabelText(/Your password/);
+    expect(field).toHaveAttribute("type", "password");
+    // In a form with the account's name, as browsers and password managers expect.
+    expect(field.closest("form")).not.toBeNull();
+    expect(field.closest("form")!.querySelector('input[autocomplete="username"]')).toHaveValue("owner@example.test");
+    expect(within(dialog).getByRole("button", { name: "Download backup" })).toBeDisabled();
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(calls).toEqual([]);
+
+    await download(user, "wrong");
+    expect(await screen.findByText("The password is not correct. Nothing has been changed.")).toBeInTheDocument();
+    expect(calls.map((call) => call.url)).toEqual(["/api/account/confirm-password"]);
+    expect(downloads).toEqual([]);
+  });
+
+  it("says when backups are locked after too many wrong passwords", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await download(user, "locked");
+    expect(await screen.findByText(/Too many wrong passwords\. Protected actions are locked for 15 minutes/)).toBeInTheDocument();
+    expect(downloads).toEqual([]);
   });
 
   it("still downloads the backup when storage lost a file, and lists it", async () => {
@@ -89,7 +141,7 @@ describe("Import/Export", () => {
       return "blob:backup";
     });
     renderPanel();
-    await user.click(screen.getByRole("button", { name: "Download backup" }));
+    await download(user);
     expect(await screen.findByText(new RegExp(`1 file\\(s\\) the database refers to were missing in storage and are not in it: ${KEY}`))).toBeInTheDocument();
     expect(downloads).toHaveLength(1);
     const { unpackBackup } = await import("@/lib/backup/backup-format");
@@ -102,7 +154,7 @@ describe("Import/Export", () => {
     const base = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (input, init) => (String(input) === `/assets/uploads/${KEY}` ? new Response("down", { status: 503 }) : base(input, init)));
     renderPanel();
-    await user.click(screen.getByRole("button", { name: "Download backup" }));
+    await download(user);
     expect(await screen.findByText(`A file could not be loaded: ${KEY}`)).toBeInTheDocument();
     expect(downloads).toEqual([]);
   });
@@ -122,7 +174,7 @@ describe("Import/Export", () => {
     expect(screen.queryByRole("button", { name: "Restore this backup" })).not.toBeInTheDocument();
   });
 
-  it("restores after a warning: safety backup first, then the files, then the data", async () => {
+  it("restores after a warning and the password: safety backup first, then the files, then the data", async () => {
     const user = userEvent.setup();
     renderPanel();
     await chooseFile(backupFile());
@@ -131,16 +183,18 @@ describe("Import/Export", () => {
     await user.click(screen.getByRole("button", { name: "Restore this backup" }));
     const dialog = await screen.findByRole("dialog", { name: "Replace all data?" });
     expect(dialog).toHaveTextContent("everyone, you included, has to sign in again");
+    await user.type(within(dialog).getByLabelText(/Your password/), PASSWORD);
     await user.click(within(dialog).getByRole("button", { name: "Replace all data" }));
 
     expect(await screen.findByText(/The backup has been restored/)).toBeInTheDocument();
     expect(downloads).toHaveLength(1);
-    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
-      "GET /api/admin/backup",
-      `GET /assets/uploads/${KEY}`,
-      "POST /api/admin/backup/upload-targets",
-      `PUT /api/admin/backup/files/${KEY}`,
-      "POST /api/admin/backup/restore",
+    expect(calls.map((call) => `${call.method} ${call.url} ${call.grant ?? "-"}`)).toEqual([
+      "POST /api/account/confirm-password -",
+      `GET /api/admin/backup ${GRANT}`,
+      `GET /assets/uploads/${KEY} -`,
+      `POST /api/admin/backup/upload-targets ${GRANT}`,
+      `PUT /api/admin/backup/files/${KEY} ${GRANT}`,
+      `POST /api/admin/backup/restore ${GRANT}`,
     ]);
   });
 
@@ -154,7 +208,9 @@ describe("Import/Export", () => {
 
     restoreAnswer = json({ ok: false, error: "newer-backup" }, 409);
     await user.click(screen.getByRole("button", { name: "Restore this backup" }));
-    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Replace all data" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/Your password/), PASSWORD);
+    await user.click(within(dialog).getByRole("button", { name: "Replace all data" }));
     await waitFor(() => expect(screen.getByText(/from a newer version of the app/)).toBeInTheDocument());
   });
 });

@@ -4,7 +4,7 @@ import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { BACKUP_TABLES, packBackup, unpackBackup } from "@/lib/backup/backup-format";
-import { exportBackupData, restoreBackupData } from "@/lib/backup/backup-service";
+import { APP_TABLES, exportBackupData, restoreBackupData } from "@/lib/backup/backup-service";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { session, synths, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
@@ -37,6 +37,17 @@ function olderMigrations(count: number): string {
   writeFileSync(journalPath, JSON.stringify(journal));
   return folder;
 }
+
+describe("the tables a restore rebuilds", () => {
+  it("are every table the migrations create, so a new table cannot break restoring", async () => {
+    const handle = await database();
+    const result = (await handle.db.execute(sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`)) as unknown as {
+      rows: Array<{ table_name: string }>;
+    };
+    expect(result.rows.map((row) => row.table_name).sort()).toEqual([...APP_TABLES].sort());
+    await handle.client.close();
+  });
+});
 
 describe("backup export", () => {
   it("contains every backup table as stored, the migration count and the file list, but no sessions", async () => {

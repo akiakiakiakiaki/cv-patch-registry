@@ -4,7 +4,6 @@ import { axe } from "jest-axe";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { SynthAdminList } from "@/components/admin/SynthAdminList";
-import { AccountLinks } from "@/components/account-links/AccountLinks";
 import { SynthApprovalStatus } from "@/components/patch-sheet/SynthApprovalStatus";
 import { SynthVisibilityChip } from "@/components/patch-sheet/SynthVisibilityChip";
 import { I18nProvider } from "@/i18n/provider";
@@ -86,25 +85,6 @@ describe("synth management list", () => {
 });
 
 describe("admin navigation", () => {
-  it("offers the admin area in the header to admins only", () => {
-    session.user = { id: "u", role: "user" };
-    const { unmount } = render(
-      <I18nProvider locale="en">
-        <AccountLinks />
-      </I18nProvider>,
-    );
-    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
-    unmount();
-    session.user = { id: "a", role: "admin" };
-    render(
-      <I18nProvider locale="en">
-        <AccountLinks />
-      </I18nProvider>,
-    );
-    expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
-    session.user = null;
-  });
-
   it("lists the sections in a side pane and marks the current one", () => {
     render(
       <I18nProvider locale="en">
@@ -118,6 +98,20 @@ describe("admin navigation", () => {
     expect(within(nav).getByRole("link", { name: "Users" })).toHaveAttribute("href", "/admin/users");
     expect(within(nav).getByRole("link", { name: "Users" })).not.toHaveAttribute("aria-current");
     expect(screen.getByText("Section content")).toBeInTheDocument();
+    // Import/Export is for the owner only.
+    expect(within(nav).queryByRole("link", { name: "Import/Export" })).not.toBeInTheDocument();
+  });
+
+  it("lists Import/Export for the owner", () => {
+    render(
+      <I18nProvider locale="en">
+        <AdminLayout isOwner>
+          <p>Section content</p>
+        </AdminLayout>
+      </I18nProvider>,
+    );
+    const nav = screen.getByRole("navigation", { name: "Administration" });
+    expect(within(nav).getByRole("link", { name: "Import/Export" })).toHaveAttribute("href", "/admin/backup");
   });
 });
 

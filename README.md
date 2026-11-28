@@ -2,7 +2,7 @@
 
 CV Patch Registry is a browser-based tool for documenting patches of analog and semi-modular synthesizers, so they can be remembered, rebuilt and shared. Add a synthesizer from a photo or drawing of its panel and place its knobs, switches, LEDs and patch points on it. Then record patches on that panel: turn knobs, toggle switches and LEDs, and draw cables between outputs and inputs. Keep patches private or share them with everyone.
 
-Visitors can try everything without an account; their patches stay in the browser. With an account, patches and synthesizers are saved on the server. Admins approve new synthesizers, look after accounts and make backups.
+Visitors can try everything without an account; their patches stay in the browser. With an account, patches and synthesizers are saved on the server. Admins approve new synthesizers and look after accounts; the owner also makes backups.
 
 ## Features
 
@@ -12,7 +12,7 @@ Visitors can try everything without an account; their patches stay in the browse
 - Create, rename, select and delete patches. Each patch has a last changed timestamp. Changes are saved automatically: in the browser for visitors, in the account for signed-in users.
 - Turn knobs by dragging or with the arrow keys, toggle switches and LEDs by clicking.
 - Draw patch cables by dragging between an input and an output in either direction. Each endpoint takes one cable at a time. Clicking an endpoint changes the cable's color; dragging an end to another port reroutes it, dragging it away from all ports removes the cable.
-- Patches are private or public. Public patches are listed under **Explore** and readable without signing in. Only their owner can edit them.
+- Patches are private or public. Public patches are listed under **Explore** with their author's name and picture (unless the author hides them), and readable without signing in. Only their owner can edit them.
 - Tags are entered as chips: typing suggests existing tags (curated ones, tags of public patches and your own), Enter or a comma adds the typed text. Tags start with an uppercase letter; an existing tag keeps its spelling.
 - Signed-in users can download a synth's patch library as a versioned JSON file, or import and merge one, both from the patch list. Imports are checked for synth ID and data version; differing local and imported patches can be resolved during import.
 - When a visitor creates an account, the patches kept in the browser for every synth move into the account at the first sign-in there; the browser copy is removed afterwards.
@@ -32,10 +32,16 @@ Visitors can try everything without an account; their patches stay in the browse
 
 ### Accounts
 
-- Register and sign in with email and password. The login page links to a password reset form.
+- Register and sign in with email and password. The login page links to a password reset form. Sign-in, registration and password reset are rate limited per address; the counters live in the database, so the limits hold across all server instances.
 - With email verification switched on (`AUTH_REQUIRE_EMAIL_VERIFICATION` and `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION`), the form shows where the mail went after registering and offers to send it again once a minute. The link in the mail signs the new account in and welcomes it.
-- Signed-in users find their name at the top right. Its menu (on hover, click or keyboard) signs out and requests the deletion of the own account: the admins get a mail and the account is deactivated right away, until an admin deletes it.
-- Each account has 50 MB of storage, shared by panel images and audio samples, and at most 50 panels. Uploaded panels that no synth uses are removed after 24 hours, at the owner's next panel upload.
+- Display names are unique, without regard to case and outer spaces. The registration form and the settings check while typing whether a name is free; saving checks again.
+- Signed-in users find their name and picture at the top right. Its menu (on hover, click or keyboard) leads to the admin area (admins only) and the settings, and signs out.
+- **Settings** change the display name and the password (other devices signed in to the account are signed out then), and upload a picture: choose the part to show in a round frame by dragging and zooming. The picture is stored as a small square image and shown instead of the default icon at the top right, in the admin's user list and next to the account's public patches.
+- **Privacy** in the settings: hide the own name and picture next to public patches (Explore then shows them without any author), and download everything stored about the account as a ZIP file at any time.
+- **Signed-in devices** in the settings lists where the account is signed in (browser, system, time, IP address), with signing out one device or all others.
+- A **privacy policy** at `/privacy` is linked in the footer and below the registration form. It names the controller from `PRIVACY_CONTACT_NAME` and `PRIVACY_CONTACT_EMAIL`.
+- Settings also request the deletion of the own account: the admins get a mail and the account is deactivated right away, until an admin deletes it (not available to the owner).
+- Each account has 50 MB of storage, shared by panel images, audio samples and the picture, and at most 50 panels. Uploaded panels that no synth uses are removed after 24 hours, at the owner's next panel upload.
 
 ### Roles and administration
 
@@ -45,7 +51,10 @@ Visitors can try everything without an account; their patches stay in the browse
 - **Admin → Users** deactivates and reactivates accounts (a deactivated account cannot sign in or use the app; a user who is still signed in is told to contact an admin and signed out), confirms email addresses by hand and, for the owner, changes roles. Nobody changes their own account or the owner's.
 - A deactivated account can be deleted for good. Its owner first gets an email with everything stored about them (account, patches, synths, uploads) as a JSON file in a ZIP archive; nothing is deleted if that mail cannot be sent. Then its private patches, samples, unused uploads and sign-in data are removed. Public patches and its synths stay and show “Deleted user”.
 - **Admin → Patches** lists every patch by synth (owner, visibility, tags, sample, dates, revisions). **Admin → Samples** lists every sample file by synth and marks the files no patch uses anymore.
-- **Admin → Import/Export** downloads a complete backup (data and files, as a ZIP to this computer) or restores one, also from another instance or an older app version. A backup of the current state is downloaded first, and everyone signs in again afterwards. See [Backups](#backups) for the command-line version.
+- **Protected actions** ask for the password again: backups, changing roles and deleting an account for good. One check holds for 15 minutes, so several actions in a row ask once. After five wrong passwords, protected actions are locked for that account for 15 minutes, and every owner gets an email.
+- Every owner gets an email when an owner account signs in with a browser and system not used for it before, and when an owner password is changed or reset.
+- **Admin → Activity** (owner only) lists what accounts did: sign-ins and sign-outs, wrong passwords (collected per account), password and profile changes, deletion requests, backups, admin actions on accounts and synths, and creating, editing, publishing and deleting patches and synths. Editing the same patch or synth is collected in one entry with the last state of each changed element; an entry ends after 30 minutes without changes, after two hours or after 500 changes. Entries hold ids only, never names, email or IP addresses; names are looked up when shown. Content entries are kept in detail for 30 days, then as one summary per account and day for 90 days; admin and security entries for 180 days. Deleting an account removes its name from its entries, and the own entries are part of the data download. The log is not part of backups.
+- **Admin → Import/Export** (owner only) downloads a complete backup (data and files, as a ZIP to this computer) or restores one, also from another instance or an older app version. Both ask for the owner's password again; a session alone is not enough. Every owner gets an email about each backup and restore. Before a restore, a backup of the current state is downloaded, and everyone signs in again afterwards. See [Backups](#backups) for the command-line version.
 
 ### Mail
 
@@ -123,6 +132,7 @@ With nvm installed, the hooks use the Node version from `.nvmrc`, also when star
 | `BREVO_API_KEY`                               | Server-only API key for `MAIL_PROVIDER=brevo`.                                                                                       |
 | `FEATURE_AUDIO` / `NEXT_PUBLIC_FEATURE_AUDIO` | Enables sample upload and playback.                                                                                                  |
 | `DEVELOPMENT`                                 | `true` shows "Development mode · dev database" in the footer. `false` or unset in production.                                     |
+| `PRIVACY_CONTACT_NAME` / `PRIVACY_CONTACT_EMAIL` | Controller named in the privacy policy (`/privacy`). Without both, the policy has no contact block. Set them in production.     |
 | `PATCH_DB_PROVIDER`                           | `pglite` (default) or `postgres`. Supabase also uses `postgres` here.                                                                |
 | `PATCH_DB_DIR`                                | Optional database directory. Defaults to `.data/pglite`.                                                                             |
 | `DATABASE_URL`                                | PostgreSQL connection string. Required with `PATCH_DB_PROVIDER=postgres`; use the Supabase database connection string if applicable. |
@@ -138,8 +148,9 @@ Without further settings, data lives in an embedded Postgres (PGlite) in `.data/
 
 ## Backups
 
-- Admin → Import/Export makes and restores backups in the browser. Without the app (e.g. when it is down), `npm run backup:export -- [--out backups]` saves the same backup file from the database and storage of `.env.development.local`, and `npm run backup:restore -- <file.zip>` shows what it would restore; add `--apply` to replace all data. `npm run backup:export:prod` and `npm run backup:restore:prod -- <file.zip> [--apply]` do the same with the settings of `.env.prod-scripts.local`. For any other environment run the scripts with its env file: `node --env-file=<file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts <file.zip>`.
+- Admin → Import/Export makes and restores backups in the browser, for the owner only. Without the app (e.g. when it is down), `npm run backup:export -- [--out backups]` saves the same backup file from the database and storage of `.env.development.local`, and `npm run backup:restore -- <file.zip>` shows what it would restore; add `--apply` to replace all data. `npm run backup:export:prod` and `npm run backup:restore:prod -- <file.zip> [--apply]` do the same with the settings of `.env.prod-scripts.local`. For any other environment run the scripts with its env file: `node --env-file=<file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts <file.zip>`.
 - Backups contain every account (with password hashes) and email address. Keep them on your own machine; `backups/` is ignored by git.
+- The command-line scripts work directly with the database and storage of the given env file, without the app's sign-in. Whoever has those credentials has full access, so keep the env files on your own machine as well.
 
 ## Hosting notes
 

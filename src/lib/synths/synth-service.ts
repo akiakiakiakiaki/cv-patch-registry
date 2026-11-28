@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { recordActivity, recordEditActivity } from "@/lib/activity/activity-log";
+import { layoutChanges } from "@/lib/activity/activity-changes";
 import { draftToLayout, parseSynthDraft, parseSynthLayout } from "@/lib/adapters/synth-layout-adapter";
 import type { Database } from "@/lib/db/client";
 import { canEditSynth, type Actor } from "@/lib/domain/policy";
@@ -73,6 +75,7 @@ export async function createSynth(db: Database, actor: Actor, input: unknown): P
     },
   });
   if (!created) return { ok: false, error: "slug-taken" };
+  await recordActivity(db, { action: "synth.create", actorId: actor.id, target: { type: "synth", id: synthId } });
   return { ok: true, slug: draft.slug, revision: 1 };
 }
 
@@ -123,7 +126,26 @@ export async function createSynthRevision(
     },
   });
   if (!advanced) return { ok: false, error: "conflict" };
+  const previousLayout = parseSynthLayout(current.layout);
+  if (previousLayout) {
+    const changes = layoutChanges(
+      { layout: previousLayout, name: synth.displayName, panelAssetId: current.panelAssetId },
+      { layout: built.layout, name: draft.displayName, panelAssetId: panel.assetId },
+    );
+    await recordEditActivity(db, { action: "synth.edit", actorId: actor.id, target: { type: "synth", id: synth.id }, details: { ...changes, revision: nextNumber } });
+  }
   return { ok: true, slug, revision: nextNumber };
+}
+
+/**
+ * Opening the synth editor starts the entry for editing this synth (see recordEditActivity); its saves are collected
+ * into it. Only for who may edit the synth.
+ */
+export async function startSynthEditing(db: Database, actor: Actor, slug: string): Promise<boolean> {
+  const synth = await findActiveSynthBySlug(db, slug, actor);
+  if (!synth || !synth.ownerId || !canEditSynth(actor, synth)) return false;
+  await recordEditActivity(db, { action: "synth.edit", actorId: actor.id, target: { type: "synth", id: synth.id }, countsAsChange: false });
+  return true;
 }
 
 /** New panel from the request, or the panel the current revision already uses. */

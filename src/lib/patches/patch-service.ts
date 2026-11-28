@@ -1,3 +1,7 @@
+import type { PublicAuthor } from "@/lib/users/person";
+import { recordActivity, recordEditActivity } from "@/lib/activity/activity-log";
+import { patchChanges } from "@/lib/activity/activity-changes";
+import { findPublicAuthors } from "@/lib/repositories/users-repository";
 import { randomUUID } from "node:crypto";
 import { parseSynthLayout } from "@/lib/adapters/synth-layout-adapter";
 import {
@@ -58,6 +62,11 @@ export interface PatchSummary {
   tags: string[];
   /** Tag labels in the same order, for display. */
   tagLabels: string[];
+}
+
+/** A public patch in Explore, with its author's name and picture; null when the author hides them. */
+export interface PublicPatchSummary extends PatchSummary {
+  author: PublicAuthor | null;
 }
 
 export interface PatchView {
@@ -144,6 +153,7 @@ export async function createPatch(
     data: encodePatchDocument(normalizeSubmittedData(body.data ?? {}, layout), layout),
   });
   await replacePatchTags(db, id, await ensureTagIds(db, tags.entries));
+  await recordActivity(db, { action: "patch.create", actorId: actor.id, target: { type: "patch", id }, details: { visibility: body.visibility ?? "private" } });
   return { ok: true, id, revision: 1 };
 }
 
@@ -197,7 +207,43 @@ export async function updatePatch(
   });
   if (!advanced) return { ok: false, error: "conflict" };
   await replacePatchTags(db, patchId, await ensureTagIds(db, tags.entries));
+  await recordPatchSave(db, actor, patchId, {
+    before: {
+      data: decodePatchDocument(existing.patch.data, storedLayout) ?? EMPTY_PATCH_DATA,
+      name: existing.patch.name,
+      description: existing.patch.description,
+      tags: currentTags,
+      visibility: existing.patch.visibility,
+    },
+    after: {
+      data,
+      name: body.name,
+      description: body.description || null,
+      tags: tags.entries.map((entry) => entry.slug),
+      visibility: body.visibility ?? existing.patch.visibility,
+    },
+  });
   return { ok: true, revision: body.expectedRevision + 1 };
+}
+
+const EMPTY_PATCH_DATA: PatchData = { knobs: {}, switches: {}, leds: {}, cables: [] };
+
+/**
+ * The activity of one save: publishing or withdrawing as its own entry, everything else collected into the entry for
+ * editing this patch (see recordEditActivity). A save without changes records nothing.
+ */
+async function recordPatchSave(
+  db: Database,
+  actor: Actor,
+  patchId: string,
+  save: Record<"before" | "after", Parameters<typeof patchChanges>[0] & { visibility: Visibility }>,
+): Promise<void> {
+  const target = { type: "patch" as const, id: patchId };
+  if (save.before.visibility !== save.after.visibility) {
+    await recordActivity(db, { action: save.after.visibility === "public" ? "patch.publish" : "patch.unpublish", actorId: actor.id, target });
+  }
+  const changes = patchChanges(save.before, save.after);
+  if (Object.keys(changes).length > 0) await recordEditActivity(db, { action: "patch.edit", actorId: actor.id, target, details: changes });
 }
 
 /** The synth's current revision with its parsed layout; falls back to the patch's own revision. */
@@ -217,7 +263,9 @@ async function currentRevisionFor(
 
 export async function deletePatch(db: Database, actor: Actor, patchId: string): Promise<{ ok: true } | PatchFailure> {
   const deleted = await deletePatchOwned(db, patchId, actor.id);
-  return deleted ? { ok: true } : { ok: false, error: "not-found" };
+  if (!deleted) return { ok: false, error: "not-found" };
+  await recordActivity(db, { action: "patch.delete", actorId: actor.id, target: { type: "patch", id: patchId } });
+  return { ok: true };
 }
 
 /** Private patches answer null for everyone but their owner, so their existence is not revealed. */
@@ -306,9 +354,14 @@ export async function listOwnPatches(db: Database, actor: Actor): Promise<PatchS
 export async function listPublicPatches(
   db: Database,
   filter: { synthSlug?: string; tagSlug?: string },
-): Promise<PatchSummary[]> {
+): Promise<PublicPatchSummary[]> {
   // Public lists are the same for everyone: only patches of approved synths.
-  return summaries(db, await listPatchesWithSynth(db, { ...filter, visibility: "public", viewer: null }));
+  const rows = await listPatchesWithSynth(db, { ...filter, visibility: "public", viewer: null });
+  const [list, authors] = await Promise.all([summaries(db, rows), findPublicAuthors(db, rows.map((row) => row.patch.ownerId))]);
+  return list.map((summary, index) => ({
+    ...summary,
+    author: authors.get(rows[index]!.patch.ownerId) ?? null,
+  }));
 }
 
 /** Copies a browser-side library into the account. Imported patches start private. */
@@ -345,5 +398,6 @@ export async function importLocalPatches(
     }
     created += 1;
   }
+  if (created > 0) await recordActivity(db, { action: "patch.import", actorId: actor.id, details: { synth: synth.id, patches: created } });
   return { ok: true, created };
 }
