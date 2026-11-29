@@ -16,7 +16,9 @@ beforeAll(async () => {
   await serverDatabase();
   const db = getDatabase().db;
   await db.insert(user).values([owner, admin].map((entry) => ({ ...entry, role: entry.role as "admin" | "owner", name: entry.id, email: `${entry.id}@example.test`, emailVerified: true })));
-  await recordActivity(db, { action: "auth.sign-in", actorId: admin.id, details: { browser: "Firefox", os: "Linux" } });
+  // A minute apart, so the order does not depend on both landing in different milliseconds.
+  const signedInAt = new Date(Date.now() - 60_000);
+  await recordActivity(db, { action: "auth.sign-in", actorId: admin.id, details: { browser: "Firefox", os: "Linux" } }, signedInAt);
   await recordActivity(db, { action: "user.deactivate", actorId: owner.id, target: { type: "user", id: admin.id } });
 });
 

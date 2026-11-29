@@ -219,7 +219,8 @@ export async function listActivity(
     .leftJoin(synths, and(eq(activityLog.targetType, "synth"), eq(synths.id, activityLog.targetId)))
     .leftJoin(targetUser, and(eq(activityLog.targetType, "user"), eq(targetUser.id, activityLog.targetId)))
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(desc(activityLog.lastAt))
+    // The id settles entries from the same moment, so the order does not change between requests.
+    .orderBy(desc(activityLog.lastAt), desc(activityLog.id))
     .limit(filter.limit ?? ACTIVITY_PAGE_SIZE);
   return rows.map(({ entry, ...row }) => ({
     id: entry.id,
