@@ -96,10 +96,10 @@ Test files use the `*.test.ts` or `*.test.tsx` suffix under `tests/unit/`, `test
 
 ### Browser tests
 
-Browser tests in `e2e/` (Playwright, Chromium) use the app like a person does: signing up and in, turning knobs, plugging cables, the admin area. They run against the production build on their own throw-away PGlite database (`.data/e2e-pglite`, recreated on every run) with local file storage and mails in the log, so they never touch development or production data. Install the browser once, then build and run:
+Browser tests in `e2e/` (Playwright) use the app like a person does: signing up and in, turning knobs, plugging cables, the admin area. Every test runs in Chromium and in WebKit (the engine of Safari). They run against the production build on their own throw-away PGlite database (`.data/e2e-pglite`, recreated on every run) with local file storage and mails in the log, so they never touch development or production data. Install the browsers once, then build and run:
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run build
 npm run test:e2e
 ```

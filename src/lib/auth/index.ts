@@ -41,6 +41,14 @@ async function checkDisplayName(ctx: AuthContext): Promise<void> {
   }
 }
 
+/**
+ * Secure cookies in production, unless the app is explicitly served over plain http (the browser tests on
+ * localhost): Safari and other WebKit browsers drop secure cookies there, Chromium does not.
+ */
+export function secureCookiesFor(nodeEnv: string | undefined, baseUrl: string | undefined): boolean {
+  return nodeEnv === "production" && !baseUrl?.startsWith("http://");
+}
+
 function createAuth() {
   const requireEmailVerification = process.env.AUTH_REQUIRE_EMAIL_VERIFICATION === "true";
   const previewBaseUrl = process.env.VERCEL === "1"
@@ -53,7 +61,7 @@ function createAuth() {
     database: drizzleAdapter(getDatabase().db, { provider: "pg", schema: authSchema }),
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: previewBaseUrl ?? process.env.BETTER_AUTH_URL,
-    advanced: { useSecureCookies: process.env.NODE_ENV === "production" },
+    advanced: { useSecureCookies: secureCookiesFor(process.env.NODE_ENV, previewBaseUrl ?? process.env.BETTER_AUTH_URL) },
     user: {
       additionalFields: {
         role: {

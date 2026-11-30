@@ -25,6 +25,8 @@ export default defineConfig({
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+    // Safari's engine: same tests, run after Chromium on the same database.
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, dependencies: ["setup"] },
   ],
   webServer: {
     command: `node node_modules/.bin/tsx --tsconfig tsconfig.json scripts/e2e-prepare.mts && node node_modules/.bin/next start --port ${PORT}`,

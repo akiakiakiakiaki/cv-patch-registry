@@ -8,7 +8,8 @@ test.describe("sign-in limits", () => {
       await page.getByRole("textbox", { name: "Email" }).fill("member@e2e.test");
       await page.getByRole("textbox", { name: "Password" }).fill(`wrong-${attempt}`);
       await page.getByRole("button", { name: "Sign in" }).click();
-      await expect(page.getByRole("alert")).toBeVisible();
+      // The form's message; Next.js's empty route announcer is an alert too.
+      await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
     }
     await expect(page.getByText("Too many attempts. Please wait a moment and try again.")).toBeVisible();
   });
