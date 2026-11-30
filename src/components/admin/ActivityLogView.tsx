@@ -64,13 +64,13 @@ export function ActivityLogView({ initialItems, accounts }: { initialItems: read
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
 
-  async function load(filter: { category: ActivityCategory | ""; actor: string }, before?: string) {
+  async function load(filter: { category: ActivityCategory | ""; actor: string }, last?: ActivityItem) {
     setLoading(true);
     setFailed(false);
-    const answer = await api.admin.activity({ category: filter.category, actor: filter.actor, before });
+    const answer = await api.admin.activity({ category: filter.category, actor: filter.actor, before: last?.lastAt, beforeId: last?.id });
     setLoading(false);
     if (!answer.ok) return setFailed(true);
-    setItems((current) => (before ? [...current, ...answer.data.items] : answer.data.items));
+    setItems((current) => (last ? [...current, ...answer.data.items] : answer.data.items));
     setHasMore(answer.data.items.length >= PAGE_SIZE);
   }
 
@@ -218,7 +218,7 @@ export function ActivityLogView({ initialItems, accounts }: { initialItems: read
         </TableContainer>
       )}
       {hasMore ? (
-        <Button variant="outlined" disabled={loading} sx={{ alignSelf: "flex-start" }} onClick={() => void load({ category, actor }, items.at(-1)?.lastAt)}>
+        <Button variant="outlined" disabled={loading} sx={{ alignSelf: "flex-start" }} onClick={() => void load({ category, actor }, items.at(-1))}>
           {t("admin.activity.loadMore")}
         </Button>
       ) : null}

@@ -131,8 +131,8 @@ export const api = {
       request<{ showNameOnPublicPatches: boolean }>("/api/account/privacy", { method: "PATCH", json: settings }),
   },
   admin: {
-    /** The owner's activity log (see listActivity), newest first; `before` loads older entries. */
-    activity: (filter: { category?: string; actor?: string; before?: string }) =>
+    /** The owner's activity log (see listActivity), newest first; `before` and `beforeId` (the last entry shown) load older ones. */
+    activity: (filter: { category?: string; actor?: string; before?: string; beforeId?: string }) =>
       request<{ items: ActivityItem[] }>(`/api/admin/activity?${new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))).toString()}`),
     setSynthApproval: (slug: string, approved: boolean) =>
       request<{ ok: true; approved: boolean }>(`/api/admin/synths/${segment(slug)}`, { method: "PATCH", json: { approved } }),

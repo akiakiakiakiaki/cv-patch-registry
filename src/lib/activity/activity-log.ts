@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { aliasedTable, and, desc, eq, gt, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { aliasedTable, and, desc, eq, gt, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { ACTIVITY_ACTIONS, type ActivityAction, type ActivityCategory } from "@/lib/activity/activity-actions";
 import { mergeChanges, type Changes } from "@/lib/activity/activity-changes";
 import type { Database } from "@/lib/db/client";
@@ -192,16 +192,25 @@ export interface ActivityItem {
 
 export const ACTIVITY_PAGE_SIZE = 50;
 
-/** The newest entries first, optionally of one category or account, older than `before` (to load more). */
+/**
+ * The newest entries first, optionally of one category or account. `before` (with `beforeId`) loads more: entries
+ * after the last one shown, in the same order; the id settles entries from the same moment, so none is skipped.
+ */
 export async function listActivity(
   db: Database,
-  filter: { category?: ActivityCategory; actorId?: string; before?: Date; limit?: number } = {},
+  filter: { category?: ActivityCategory; actorId?: string; before?: Date; beforeId?: string; limit?: number } = {},
 ): Promise<ActivityItem[]> {
   const targetUser = aliasedTable(user, "target_user");
   const conditions: SQL[] = [];
   if (filter.category) conditions.push(eq(activityLog.category, filter.category));
   if (filter.actorId) conditions.push(eq(activityLog.actorId, filter.actorId));
-  if (filter.before) conditions.push(lt(activityLog.lastAt, filter.before));
+  if (filter.before) {
+    conditions.push(
+      filter.beforeId
+        ? or(lt(activityLog.lastAt, filter.before), and(eq(activityLog.lastAt, filter.before), lt(activityLog.id, filter.beforeId)))!
+        : lt(activityLog.lastAt, filter.before),
+    );
+  }
   const rows = await db
     .select({
       entry: activityLog,

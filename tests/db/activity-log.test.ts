@@ -77,6 +77,17 @@ describe("the activity log", () => {
     await cleanup();
   });
 
+  it("loads older entries without skipping any from the same moment", async () => {
+    const { db, cleanup } = await setup();
+    for (let index = 0; index < 3; index += 1) await recordActivity(db, { action: "auth.sign-in", actorId: "pia" }, T0);
+    const first = await listActivity(db, { limit: 2 });
+    const last = first.at(-1)!;
+    const next = await listActivity(db, { before: new Date(last.lastAt), beforeId: last.id, limit: 2 });
+    expect(next).toHaveLength(1);
+    expect(new Set([...first, ...next].map((entry) => entry.id)).size).toBe(3);
+    await cleanup();
+  });
+
   it("condenses old content into one summary per account and day, and drops what is too old", async () => {
     const { db, cleanup } = await setup();
     const now = new Date("2026-11-28T12:00:00Z");

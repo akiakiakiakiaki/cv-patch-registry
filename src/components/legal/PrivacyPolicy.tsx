@@ -15,7 +15,10 @@ export type ShownPrivacyContact = { name: string; obscuredEmail: string };
 type PolicyBlock = { text: MessageKey } | { items: readonly MessageKey[] };
 type PolicySection = { title: MessageKey; blocks: readonly PolicyBlock[] };
 
-const SECTIONS: readonly PolicySection[] = [
+/** Where the controller appears: right before the rights, which refer to them. */
+const CONTROLLER = "controller";
+
+const SECTIONS: ReadonlyArray<PolicySection | typeof CONTROLLER> = [
   { title: "privacy.overview.title", blocks: [{ text: "privacy.overview.p1" }, { text: "privacy.overview.p2" }] },
   {
     title: "privacy.visit.title",
@@ -50,6 +53,7 @@ const SECTIONS: readonly PolicySection[] = [
   },
   { title: "privacy.backups.title", blocks: [{ text: "privacy.backups.p1" }] },
   { title: "privacy.deletion.title", blocks: [{ text: "privacy.deletion.p1" }] },
+  CONTROLLER,
   { title: "privacy.rights.title", blocks: [{ text: "privacy.rights.p1" }, { text: "privacy.rights.p2" }, { text: "privacy.rights.p3" }] },
 ];
 
@@ -67,43 +71,52 @@ export function PrivacyPolicy({ contact }: { contact: ShownPrivacyContact | null
             {t("privacy.updated")}
           </Typography>
         </div>
-        {contact ? (
-          <section aria-labelledby="privacy-controller">
-            <Typography id="privacy-controller" variant="h6" component="h2" gutterBottom>
-              {t("privacy.controller.title")}
-            </Typography>
-            <Typography variant="body1">{t("privacy.controller.p1")}</Typography>
-            <Stack component="address" direction="row" spacing={2} sx={{ fontStyle: "normal", mt: 1, alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
-              <Typography variant="body1">{contact.name}</Typography>
-              <ObscuredEmailButton obscured={contact.obscuredEmail} label={t("privacy.controller.writeMail")} />
-            </Stack>
-          </section>
-        ) : null}
-        {SECTIONS.map((section) => (
-          <section key={section.title} aria-labelledby={section.title}>
-            <Typography id={section.title} variant="h6" component="h2" gutterBottom>
-              {t(section.title)}
-            </Typography>
-            <Stack spacing={1.5}>
-              {section.blocks.map((block) =>
-                "text" in block ? (
-                  <Typography key={block.text} variant="body1">
-                    {t(block.text)}
-                  </Typography>
-                ) : (
-                  <Box key={block.items[0]} component="ul" sx={{ m: 0, pl: 3 }}>
-                    {block.items.map((item) => (
-                      <Typography key={item} component="li" variant="body1" sx={{ mb: 0.5 }}>
-                        {t(item)}
-                      </Typography>
-                    ))}
-                  </Box>
-                ),
-              )}
-            </Stack>
-          </section>
-        ))}
+        {SECTIONS.map((section) =>
+          section === CONTROLLER ? (
+            contact ? <ControllerSection key={CONTROLLER} contact={contact} /> : null
+          ) : (
+            <section key={section.title} aria-labelledby={section.title}>
+              <Typography id={section.title} variant="h6" component="h2" gutterBottom>
+                {t(section.title)}
+              </Typography>
+              <Stack spacing={1.5}>
+                {section.blocks.map((block) =>
+                  "text" in block ? (
+                    <Typography key={block.text} variant="body1">
+                      {t(block.text)}
+                    </Typography>
+                  ) : (
+                    <Box key={block.items[0]} component="ul" sx={{ m: 0, pl: 3 }}>
+                      {block.items.map((item) => (
+                        <Typography key={item} component="li" variant="body1" sx={{ mb: 0.5 }}>
+                          {t(item)}
+                        </Typography>
+                      ))}
+                    </Box>
+                  ),
+                )}
+              </Stack>
+            </section>
+          ),
+        )}
       </Stack>
     </Box>
+  );
+}
+
+/** Who is responsible, with a button that reveals the address only on click. */
+function ControllerSection({ contact }: { contact: ShownPrivacyContact }) {
+  const { t } = useI18n();
+  return (
+    <section aria-labelledby="privacy-controller">
+      <Typography id="privacy-controller" variant="h6" component="h2" gutterBottom>
+        {t("privacy.controller.title")}
+      </Typography>
+      <Typography variant="body1">{t("privacy.controller.p1")}</Typography>
+      <Stack component="address" direction="row" spacing={2} sx={{ fontStyle: "normal", mt: 1, alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
+        <Typography variant="body1">{contact.name}</Typography>
+        <ObscuredEmailButton obscured={contact.obscuredEmail} label={t("privacy.controller.writeMail")} />
+      </Stack>
+    </section>
   );
 }

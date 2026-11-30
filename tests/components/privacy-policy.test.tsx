@@ -47,6 +47,13 @@ describe("PrivacyPolicy", () => {
     expect(html).not.toContain("mailto:");
   });
 
+  it("names the controller right before the rights that refer to them", () => {
+    renderPolicy(CONTACT);
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+    expect(headings.at(-2)).toBe("Controller");
+    expect(headings.at(-1)).toBe("Your rights");
+  });
+
   it("leaves the contact block out without one", () => {
     renderPolicy(null);
     expect(screen.queryByRole("heading", { name: "Controller" })).not.toBeInTheDocument();

@@ -83,7 +83,7 @@ describe("activity log", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderView(Array.from({ length: 50 }, (_, index) => item({ id: `e${index}`, lastAt: `2026-11-28T09:${String(59 - index).padStart(2, "0")}:00.000Z` })));
     await user.click(screen.getByRole("button", { name: "Load older entries" }));
-    expect(fetchMock).toHaveBeenCalledWith(`/api/admin/activity?before=${encodeURIComponent("2026-11-28T09:10:00.000Z")}`, expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith(`/api/admin/activity?before=${encodeURIComponent("2026-11-28T09:10:00.000Z")}&beforeId=e49`, expect.anything());
     expect(await screen.findByText("Patch created")).toBeInTheDocument();
     expect(within(screen.getAllByRole("row").at(-1)!).getByText("Patch created")).toBeInTheDocument();
   });
