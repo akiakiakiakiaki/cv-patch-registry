@@ -130,6 +130,13 @@ export const api = {
     setPrivacy: (settings: { showNameOnPublicPatches: boolean }) =>
       request<{ showNameOnPublicPatches: boolean }>("/api/account/privacy", { method: "PATCH", json: settings }),
   },
+  /** The first-run setup (see setup-service): only while the instance has no account. */
+  setup: {
+    checkToken: (token: string) => request<{ ok: true }>("/api/setup/token", { method: "POST", json: { token } }),
+    /** Creates the owner, optionally with the starter pack, and signs them in (`signedIn` false: sign in by hand). */
+    createOwner: (input: { token: string; name: string; email: string; password: string; starterPack: boolean }) =>
+      request<{ ok: true; signedIn: boolean; starterPack: "none" | "installed" | "failed" }>("/api/setup", { method: "POST", json: input }),
+  },
   admin: {
     /** The owner's activity log (see listActivity), newest first; `before` and `beforeId` (the last entry shown) load older ones. */
     activity: (filter: { category?: string; actor?: string; before?: string; beforeId?: string }) =>

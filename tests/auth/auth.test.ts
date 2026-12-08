@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { setUpInstance } from "../helpers/set-up-instance";
 
 let currentRequestHeaders = new Headers();
 vi.mock("next/headers", () => ({
@@ -27,6 +28,7 @@ async function loadAuth(requireVerification: boolean): Promise<AuthModule> {
   authModule = await import("@/lib/auth");
   dbModule = await import("@/lib/db/client");
   await dbModule.ensureDatabase();
+  await setUpInstance(dbModule.getDatabase().db);
   return authModule;
 }
 

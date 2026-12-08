@@ -8,6 +8,7 @@ export const ACTIVITY_ACTIONS = {
   "auth.password-change": "security",
   "auth.password-reset": "security",
   "auth.password-locked": "security",
+  "auth.setup": "security",
   "account.profile": "security",
   "account.picture": "security",
   "account.privacy": "security",

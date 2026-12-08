@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { setUpInstance } from "../helpers/set-up-instance";
 
 const PASSWORD = "correct-horse-battery";
 const NEW_PASSWORD = "new-horse-battery-2";
@@ -18,6 +19,7 @@ describe("password reset", () => {
     const { ensureDatabase, getDatabase } = await import("@/lib/db/client");
     const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
     await ensureDatabase(getDatabase());
+    await setUpInstance(getDatabase().db);
     const auth = getAuth();
     await auth.api.signUpEmail({ body: { name: "Reset", email: EMAIL, password: PASSWORD } });
 

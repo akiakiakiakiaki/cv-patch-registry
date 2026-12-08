@@ -1,0 +1,90 @@
+{
+  "name": "Misty",
+  "tags": [],
+  "data": {
+    "knobs": {
+      "knob-01c20bad": 7,
+      "knob-040de8c8": 33,
+      "knob-070ded81": 67,
+      "knob-094a07c0": 76,
+      "knob-1538af3c": 39,
+      "knob-1838b3f5": 20,
+      "knob-19238648": 61,
+      "knob-1c238b01": 52,
+      "knob-328c0060": 67,
+      "knob-358c0519": 0,
+      "knob-39f8940c": 48,
+      "knob-3cf898c5": 0,
+      "knob-5490391b": 127,
+      "knob-55903aae": 127,
+      "knob-55a415c7": 33,
+      "knob-56a4175a": 48,
+      "knob-5b9f99e8": 46,
+      "knob-5ca480bc": 28,
+      "knob-5e9f9ea1": 61,
+      "knob-5fa48575": 49,
+      "knob-6198695f": 0,
+      "knob-6b3d2c67": 108,
+      "knob-6c3d2dfa": 127,
+      "knob-7d0ee533": 18,
+      "knob-7e0ee6c6": 32,
+      "knob-90ba16c0": 127,
+      "knob-a9fbe03f": 50,
+      "knob-ad203ced": 69,
+      "knob-ad649060": 3,
+      "knob-b0649519": 13,
+      "knob-bec619d6": 127,
+      "knob-c08e28d4": 119,
+      "knob-c38e2d8d": 77,
+      "knob-c5392f59": 127,
+      "knob-ce91678b": 47,
+      "knob-cf91691e": 0,
+      "knob-d937a580": 0
+    },
+    "switches": {
+      "switch-df349a2c::cat-00000001": false,
+      "switch-eab4b4bf::cat-00000001": false
+    },
+    "leds": {
+      "led-06676f70": true,
+      "led-2f87c610": true,
+      "led-4a793406": true,
+      "led-4f430aec": true,
+      "led-7e6255ef": true,
+      "led-807c61f8": true,
+      "led-a1e4de3c": false,
+      "led-b81c5745": false,
+      "led-c98a145b": true,
+      "led-ca8a15ee": true,
+      "led-cb8a1781": true,
+      "led-cc8a1914": true,
+      "led-cd8a1aa7": true,
+      "led-d777eccc": true,
+      "led-d9752619": true,
+      "led-dc1df9fb": true,
+      "led-fc7714fe": true
+    },
+    "cables": [
+      {
+        "from": "out-849db786",
+        "to": "in-3f08c1b4",
+        "colorId": "white"
+      },
+      {
+        "from": "out-179acd58",
+        "to": "in-4ac1306b",
+        "colorId": "black"
+      },
+      {
+        "from": "out-169acbc5",
+        "to": "in-4108c4da",
+        "colorId": "yellow"
+      },
+      {
+        "from": "out-1d9ad6ca",
+        "to": "in-3e08c021",
+        "colorId": "black"
+      }
+    ]
+  }
+}

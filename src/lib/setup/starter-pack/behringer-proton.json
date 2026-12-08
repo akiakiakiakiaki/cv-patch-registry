@@ -1,0 +1,1333 @@
+{
+  "displayName": "Behringer Proton",
+  "slug": "behringer-proton-v2",
+  "manufacturer": "Behringer",
+  "categories": [
+    {
+      "id": "cat-00000001",
+      "name": "Red",
+      "color": "#f0443e"
+    },
+    {
+      "id": "cat-00000002",
+      "name": "Blue",
+      "color": "#82d8ff"
+    }
+  ],
+  "controls": [
+    {
+      "id": "knob-c08e28d4",
+      "kind": "knob",
+      "label": "Tune 1",
+      "x": 112,
+      "y": 174.5
+    },
+    {
+      "id": "knob-c38e2d8d",
+      "kind": "knob",
+      "label": "Tune 2",
+      "x": 324.5,
+      "y": 174
+    },
+    {
+      "id": "knob-3cf898c5",
+      "kind": "knob",
+      "label": "Shape 1",
+      "x": 113,
+      "y": 362.5
+    },
+    {
+      "id": "knob-39f8940c",
+      "kind": "knob",
+      "label": "Shape 2",
+      "x": 325.5,
+      "y": 362.5
+    },
+    {
+      "id": "knob-094a07c0",
+      "kind": "knob",
+      "label": "Width 1",
+      "x": 112,
+      "y": 452.5
+    },
+    {
+      "id": "knob-0c4a0c79",
+      "kind": "knob",
+      "label": "Width 2",
+      "x": 325,
+      "y": 451.5
+    },
+    {
+      "id": "knob-cd55cdd8",
+      "kind": "knob",
+      "label": "Sub mix 1",
+      "x": 113,
+      "y": 541.5
+    },
+    {
+      "id": "knob-480573de",
+      "kind": "knob",
+      "label": "Osc mix",
+      "x": 220,
+      "y": 540.5
+    },
+    {
+      "id": "knob-d055d291",
+      "kind": "knob",
+      "label": "Sub mix 2",
+      "x": 325.5,
+      "y": 541.5
+    },
+    {
+      "id": "knob-19238648",
+      "kind": "knob",
+      "label": "Freq 1",
+      "x": 470.5,
+      "y": 95.5
+    },
+    {
+      "id": "knob-5e9f9ea1",
+      "kind": "knob",
+      "label": "Reso 1",
+      "x": 623.5,
+      "y": 94.5
+    },
+    {
+      "id": "knob-1c238b01",
+      "kind": "knob",
+      "label": "Freq 2",
+      "x": 469.5,
+      "y": 184
+    },
+    {
+      "id": "knob-5b9f99e8",
+      "kind": "knob",
+      "label": "Reso 2",
+      "x": 624,
+      "y": 184
+    },
+    {
+      "id": "knob-5fa48575",
+      "kind": "knob",
+      "label": "Mod depth 1",
+      "x": 765,
+      "y": 94.5
+    },
+    {
+      "id": "knob-5ca480bc",
+      "kind": "knob",
+      "label": "Mod depth 2",
+      "x": 765.5,
+      "y": 184
+    },
+    {
+      "id": "knob-56a4175a",
+      "kind": "knob",
+      "label": "Env depth 1",
+      "x": 907,
+      "y": 94.5
+    },
+    {
+      "id": "knob-55a415c7",
+      "kind": "knob",
+      "label": "Env depth 2",
+      "x": 907,
+      "y": 184
+    },
+    {
+      "id": "knob-f2478587",
+      "kind": "knob",
+      "label": "FLT mix",
+      "x": 1061,
+      "y": 94.5
+    },
+    {
+      "id": "knob-01c20bad",
+      "kind": "knob",
+      "label": "Noise",
+      "x": 1061,
+      "y": 184
+    },
+    {
+      "id": "knob-503587f0",
+      "kind": "knob",
+      "label": "Sym",
+      "x": 470.5,
+      "y": 273
+    },
+    {
+      "id": "knob-a9fbe03f",
+      "kind": "knob",
+      "label": "Folds",
+      "x": 470.5,
+      "y": 362.5
+    },
+    {
+      "id": "knob-cf91691e",
+      "kind": "knob",
+      "label": "Attack 1",
+      "x": 624,
+      "y": 273
+    },
+    {
+      "id": "knob-ce91678b",
+      "kind": "knob",
+      "label": "Attack 2",
+      "x": 624,
+      "y": 362.5
+    },
+    {
+      "id": "knob-7e0ee6c6",
+      "kind": "knob",
+      "label": "Decay 1",
+      "x": 765.5,
+      "y": 273
+    },
+    {
+      "id": "knob-7d0ee533",
+      "kind": "knob",
+      "label": "Decay 2",
+      "x": 765.5,
+      "y": 361.5
+    },
+    {
+      "id": "knob-b0649519",
+      "kind": "knob",
+      "label": "Sustain 1",
+      "x": 907,
+      "y": 273
+    },
+    {
+      "id": "knob-ad649060",
+      "kind": "knob",
+      "label": "Sustain 2",
+      "x": 907,
+      "y": 362
+    },
+    {
+      "id": "knob-1838b3f5",
+      "kind": "knob",
+      "label": "Release 1",
+      "x": 1061,
+      "y": 273
+    },
+    {
+      "id": "knob-1538af3c",
+      "kind": "knob",
+      "label": "Release 2",
+      "x": 1061,
+      "y": 362.5
+    },
+    {
+      "id": "knob-040de8c8",
+      "kind": "knob",
+      "label": "Rate 1",
+      "x": 470.5,
+      "y": 452.5
+    },
+    {
+      "id": "knob-93ba1b79",
+      "kind": "knob",
+      "label": "Depth 1",
+      "x": 469.5,
+      "y": 541.5
+    },
+    {
+      "id": "knob-070ded81",
+      "kind": "knob",
+      "label": "Rate 2",
+      "x": 1061,
+      "y": 451.5
+    },
+    {
+      "id": "knob-90ba16c0",
+      "kind": "knob",
+      "label": "Depth 2",
+      "x": 1060.5,
+      "y": 541.5
+    },
+    {
+      "id": "knob-6198695f",
+      "kind": "knob",
+      "label": "VCA 1 bias",
+      "x": 1169,
+      "y": 94.5
+    },
+    {
+      "id": "knob-d937a580",
+      "kind": "knob",
+      "label": "VCA 2 bias",
+      "x": 1169,
+      "y": 184
+    },
+    {
+      "id": "knob-ad203ced",
+      "kind": "knob",
+      "label": "Main vol",
+      "x": 1277,
+      "y": 93.5
+    },
+    {
+      "id": "knob-715b47be",
+      "kind": "knob",
+      "label": "Ext level",
+      "x": 1276,
+      "y": 184
+    },
+    {
+      "id": "knob-bec619d6",
+      "kind": "knob",
+      "label": "CV mix",
+      "x": 1385,
+      "y": 272
+    },
+    {
+      "id": "knob-c5392f59",
+      "kind": "knob",
+      "label": "Porta",
+      "x": 1384,
+      "y": 362.5
+    },
+    {
+      "id": "knob-328c0060",
+      "kind": "knob",
+      "label": "Atten 1",
+      "x": 1384,
+      "y": 451.5
+    },
+    {
+      "id": "knob-358c0519",
+      "kind": "knob",
+      "label": "Atten 2",
+      "x": 1384,
+      "y": 541.5
+    },
+    {
+      "id": "knob-6c3d2dfa",
+      "kind": "knob",
+      "label": "Atk 1",
+      "x": 1169,
+      "y": 273
+    },
+    {
+      "id": "knob-5490391b",
+      "kind": "knob",
+      "label": "Rel 1",
+      "x": 1168.5,
+      "y": 362.5
+    },
+    {
+      "id": "knob-6b3d2c67",
+      "kind": "knob",
+      "label": "Atk 2",
+      "x": 1276.5,
+      "y": 273
+    },
+    {
+      "id": "knob-55903aae",
+      "kind": "knob",
+      "label": "Rel 2",
+      "x": 1276.5,
+      "y": 362.5
+    },
+    {
+      "id": "switch-123e50d1",
+      "kind": "switch",
+      "label": "Range 1",
+      "x": 113,
+      "y": 274
+    },
+    {
+      "id": "switch-ebf56417",
+      "kind": "switch",
+      "label": "Para",
+      "x": 184,
+      "y": 274
+    },
+    {
+      "id": "switch-95583f0e",
+      "kind": "switch",
+      "label": "Sync",
+      "x": 254.5,
+      "y": 274
+    },
+    {
+      "id": "switch-0f3e4c18",
+      "kind": "switch",
+      "label": "Range 2",
+      "x": 325.5,
+      "y": 274
+    },
+    {
+      "id": "switch-500da801",
+      "kind": "switch",
+      "label": "Mode 1",
+      "x": 547,
+      "y": 94.5
+    },
+    {
+      "id": "switch-4d0da348",
+      "kind": "switch",
+      "label": "Mode 2",
+      "x": 547,
+      "y": 185
+    },
+    {
+      "id": "switch-71103105",
+      "kind": "switch",
+      "label": "Link",
+      "x": 695.5,
+      "y": 140.5
+    },
+    {
+      "id": "switch-2140a7f9",
+      "kind": "switch",
+      "label": "Soft",
+      "x": 836,
+      "y": 140.5
+    },
+    {
+      "id": "switch-6f4f5038",
+      "kind": "switch",
+      "label": "Key",
+      "x": 985,
+      "y": 140.5
+    },
+    {
+      "id": "switch-b2ff57db",
+      "kind": "switch",
+      "label": "Wave mode",
+      "x": 547,
+      "y": 319
+    },
+    {
+      "id": "switch-5a1062c7",
+      "kind": "switch",
+      "label": "F/S",
+      "x": 695.5,
+      "y": 319
+    },
+    {
+      "id": "switch-e405a0fd",
+      "kind": "switch",
+      "label": "Retrig env",
+      "x": 985,
+      "y": 320
+    },
+    {
+      "id": "switch-ee219820",
+      "kind": "switch",
+      "label": "1 shot",
+      "x": 548,
+      "y": 451.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-ab6ecbc9",
+      "kind": "switch",
+      "label": "Sync LFO",
+      "x": 548,
+      "y": 539.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-7250c739",
+      "kind": "switch",
+      "label": "Retrig LFO",
+      "x": 985,
+      "y": 452.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-edd8471b",
+      "kind": "switch",
+      "label": "Shift",
+      "x": 985,
+      "y": 541.5,
+      "selects": [
+        "cat-00000001",
+        "cat-00000002"
+      ]
+    },
+    {
+      "id": "switch-eab4b4bf",
+      "kind": "switch",
+      "label": "Loop",
+      "x": 1154,
+      "y": 452.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-01c5c289",
+      "kind": "switch",
+      "label": "Bounce",
+      "x": 1224,
+      "y": 452.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-af434576",
+      "kind": "switch",
+      "label": "Sustain",
+      "x": 1295.5,
+      "y": 452.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-efcee2bd",
+      "kind": "switch",
+      "label": "Invert",
+      "x": 1154,
+      "y": 541.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-93e2f779",
+      "kind": "switch",
+      "label": "Reverse",
+      "x": 1224,
+      "y": 541.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "switch-df349a2c",
+      "kind": "switch",
+      "label": "Retrig ASR",
+      "x": 1295.5,
+      "y": 541.5,
+      "dependsOn": "switch-edd8471b"
+    },
+    {
+      "id": "led-4a793406",
+      "kind": "led",
+      "label": "OSC1 octave 8",
+      "x": 191.5,
+      "y": 137.5,
+      "color": "red"
+    },
+    {
+      "id": "led-6ee2f105",
+      "kind": "led",
+      "label": "OSC1 octave 16",
+      "x": 191.5,
+      "y": 173,
+      "color": "red"
+    },
+    {
+      "id": "led-7ade86bb",
+      "kind": "led",
+      "label": "OSC1 octave 32",
+      "x": 191.5,
+      "y": 210.5,
+      "color": "red"
+    },
+    {
+      "id": "led-d9752619",
+      "kind": "led",
+      "label": "OSC2 octave 8",
+      "x": 245.5,
+      "y": 137.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-807c61f8",
+      "kind": "led",
+      "label": "OSC2 octave 16",
+      "x": 245.5,
+      "y": 173,
+      "color": "blue"
+    },
+    {
+      "id": "led-fc7714fe",
+      "kind": "led",
+      "label": "OSC2 octave 32",
+      "x": 245.5,
+      "y": 210.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-06676f70",
+      "kind": "led",
+      "label": "OSC1 wave 1",
+      "x": 191.5,
+      "y": 348.5,
+      "color": "red"
+    },
+    {
+      "id": "led-09677429",
+      "kind": "led",
+      "label": "OSC1 wave 2",
+      "x": 178,
+      "y": 379,
+      "color": "red"
+    },
+    {
+      "id": "led-08677296",
+      "kind": "led",
+      "label": "OSC1 wave 3",
+      "x": 173,
+      "y": 410,
+      "color": "red"
+    },
+    {
+      "id": "led-0b67774f",
+      "kind": "led",
+      "label": "OSC1 wave 4",
+      "x": 177,
+      "y": 440.5,
+      "color": "red"
+    },
+    {
+      "id": "led-0a6775bc",
+      "kind": "led",
+      "label": "OSC1 wave 5",
+      "x": 190.5,
+      "y": 470,
+      "color": "red"
+    },
+    {
+      "id": "led-c98a145b",
+      "kind": "led",
+      "label": "OSC2 wave 1",
+      "x": 247.5,
+      "y": 348.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-ca8a15ee",
+      "kind": "led",
+      "label": "OSC2 wave 2",
+      "x": 260.5,
+      "y": 379,
+      "color": "blue"
+    },
+    {
+      "id": "led-cb8a1781",
+      "kind": "led",
+      "label": "OSC2 wave 3",
+      "x": 264.5,
+      "y": 410,
+      "color": "blue"
+    },
+    {
+      "id": "led-cc8a1914",
+      "kind": "led",
+      "label": "OSC2 wave 4",
+      "x": 261.5,
+      "y": 440.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-cd8a1aa7",
+      "kind": "led",
+      "label": "OSC2 wave 5",
+      "x": 247.5,
+      "y": 470,
+      "color": "blue"
+    },
+    {
+      "id": "led-4659036b",
+      "kind": "led",
+      "label": "Filter 1 LP",
+      "x": 420.5,
+      "y": 70,
+      "color": "red"
+    },
+    {
+      "id": "led-42710205",
+      "kind": "led",
+      "label": "Filter 1 BP",
+      "x": 420.5,
+      "y": 95.5,
+      "color": "red"
+    },
+    {
+      "id": "led-7e6255ef",
+      "kind": "led",
+      "label": "Filter 1 HP",
+      "x": 420.5,
+      "y": 119,
+      "color": "red"
+    },
+    {
+      "id": "led-57388a28",
+      "kind": "led",
+      "label": "Filter 2 LP",
+      "x": 420.5,
+      "y": 159,
+      "color": "blue"
+    },
+    {
+      "id": "led-0b339556",
+      "kind": "led",
+      "label": "Filter 2 BP",
+      "x": 420.5,
+      "y": 182,
+      "color": "blue"
+    },
+    {
+      "id": "led-4f430aec",
+      "kind": "led",
+      "label": "Filter 2 HP",
+      "x": 420.5,
+      "y": 207.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-2a5e149c",
+      "kind": "led",
+      "label": "Link upper",
+      "x": 694.5,
+      "y": 85.5,
+      "color": "red"
+    },
+    {
+      "id": "led-b81c5745",
+      "kind": "led",
+      "label": "Link lower",
+      "x": 694.5,
+      "y": 197.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-2b1a2a84",
+      "kind": "led",
+      "label": "Soft upper",
+      "x": 835,
+      "y": 85.5,
+      "color": "red"
+    },
+    {
+      "id": "led-9f29c98d",
+      "kind": "led",
+      "label": "Soft lower",
+      "x": 835,
+      "y": 196.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-5002f9af",
+      "kind": "led",
+      "label": "Key upper",
+      "x": 984,
+      "y": 85.5,
+      "color": "red"
+    },
+    {
+      "id": "led-a6544b02",
+      "kind": "led",
+      "label": "Key lower",
+      "x": 984,
+      "y": 197.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-459c310a",
+      "kind": "led",
+      "label": "AM",
+      "x": 420.5,
+      "y": 264,
+      "color": "red"
+    },
+    {
+      "id": "led-7b98082c",
+      "kind": "led",
+      "label": "AM 1/2",
+      "x": 420.5,
+      "y": 301.5,
+      "color": "red"
+    },
+    {
+      "id": "led-abd248fd",
+      "kind": "led",
+      "label": "AM 1",
+      "x": 420.5,
+      "y": 337,
+      "color": "red"
+    },
+    {
+      "id": "led-d777eccc",
+      "kind": "led",
+      "label": "AM BP",
+      "x": 420.5,
+      "y": 374,
+      "color": "red"
+    },
+    {
+      "id": "led-692bd018",
+      "kind": "led",
+      "label": "F/S upper",
+      "x": 694.5,
+      "y": 265,
+      "color": "red"
+    },
+    {
+      "id": "led-f77f4631",
+      "kind": "led",
+      "label": "F/S lower",
+      "x": 694.5,
+      "y": 374,
+      "color": "blue"
+    },
+    {
+      "id": "led-67317268",
+      "kind": "led",
+      "label": "Retrig env upper",
+      "x": 984,
+      "y": 264,
+      "color": "red"
+    },
+    {
+      "id": "led-1e0d3102",
+      "kind": "led",
+      "label": "Env retrig",
+      "x": 984,
+      "y": 375,
+      "color": "blue"
+    },
+    {
+      "id": "led-2f87c610",
+      "kind": "led",
+      "label": "LFO1 wave 1",
+      "x": 667,
+      "y": 444.5,
+      "color": "red"
+    },
+    {
+      "id": "led-3287cac9",
+      "kind": "led",
+      "label": "LFO1 wave 2",
+      "x": 653,
+      "y": 476,
+      "color": "red"
+    },
+    {
+      "id": "led-3187c936",
+      "kind": "led",
+      "label": "LFO1 wave 3",
+      "x": 647,
+      "y": 507.5,
+      "color": "red"
+    },
+    {
+      "id": "led-3487cdef",
+      "kind": "led",
+      "label": "LFO1 wave 4",
+      "x": 653,
+      "y": 539.5,
+      "color": "red"
+    },
+    {
+      "id": "led-3387cc5c",
+      "kind": "led",
+      "label": "LFO1 wave 5",
+      "x": 667,
+      "y": 568,
+      "color": "red"
+    },
+    {
+      "id": "led-dc1df9fb",
+      "kind": "led",
+      "label": "LFO2 wave 1",
+      "x": 863.5,
+      "y": 444.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-dd1dfb8e",
+      "kind": "led",
+      "label": "LFO2 wave 2",
+      "x": 878,
+      "y": 476,
+      "color": "blue"
+    },
+    {
+      "id": "led-de1dfd21",
+      "kind": "led",
+      "label": "LFO2 wave 3",
+      "x": 884,
+      "y": 507.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-df1dfeb4",
+      "kind": "led",
+      "label": "LFO2 wave 4",
+      "x": 878,
+      "y": 539.5,
+      "color": "blue"
+    },
+    {
+      "id": "led-e01e0047",
+      "kind": "led",
+      "label": "LFO2 wave 5",
+      "x": 863.5,
+      "y": 568,
+      "color": "blue"
+    },
+    {
+      "id": "led-a1e4de3c",
+      "kind": "led",
+      "label": "MIDI in L",
+      "x": 1355.5,
+      "y": 183,
+      "color": "red"
+    },
+    {
+      "id": "led-97e4ce7e",
+      "kind": "led",
+      "label": "MIDI in R",
+      "x": 1413.5,
+      "y": 183,
+      "color": "blue"
+    },
+    {
+      "id": "in-3d08be8e",
+      "kind": "in",
+      "label": "OSC1",
+      "x": 1473.5,
+      "y": 108
+    },
+    {
+      "id": "in-3e08c021",
+      "kind": "in",
+      "label": "OSC2",
+      "x": 1540,
+      "y": 107
+    },
+    {
+      "id": "in-3b08bb68",
+      "kind": "in",
+      "label": "OSC1+2",
+      "x": 1610,
+      "y": 107
+    },
+    {
+      "id": "in-3c08bcfb",
+      "kind": "in",
+      "label": "PW1",
+      "x": 1676.5,
+      "y": 107
+    },
+    {
+      "id": "in-4108c4da",
+      "kind": "in",
+      "label": "PW2",
+      "x": 1745.5,
+      "y": 107
+    },
+    {
+      "id": "in-4208c66d",
+      "kind": "in",
+      "label": "SHAPE1",
+      "x": 1473.5,
+      "y": 173
+    },
+    {
+      "id": "in-3f08c1b4",
+      "kind": "in",
+      "label": "SHAPE2",
+      "x": 1540,
+      "y": 173
+    },
+    {
+      "id": "in-4008c347",
+      "kind": "in",
+      "label": "WF IN",
+      "x": 1610,
+      "y": 173
+    },
+    {
+      "id": "in-3508b1f6",
+      "kind": "in",
+      "label": "WF SYM",
+      "x": 1676.5,
+      "y": 172
+    },
+    {
+      "id": "in-3608b389",
+      "kind": "in",
+      "label": "WF FOLDS",
+      "x": 1744.5,
+      "y": 173
+    },
+    {
+      "id": "in-b8c65ac3",
+      "kind": "in",
+      "label": "VCF1 IN",
+      "x": 1473.5,
+      "y": 235
+    },
+    {
+      "id": "in-b7c65930",
+      "kind": "in",
+      "label": "VCF1 FREQ",
+      "x": 1540,
+      "y": 235
+    },
+    {
+      "id": "in-bac65de9",
+      "kind": "in",
+      "label": "VCF1 RES",
+      "x": 1610,
+      "y": 235
+    },
+    {
+      "id": "in-b9c65c56",
+      "kind": "in",
+      "label": "VCF2 IN",
+      "x": 1676.5,
+      "y": 235
+    },
+    {
+      "id": "in-bcc6610f",
+      "kind": "in",
+      "label": "VCF2 FREQ",
+      "x": 1745.5,
+      "y": 235
+    },
+    {
+      "id": "in-bbc65f7c",
+      "kind": "in",
+      "label": "VCF2 RES",
+      "x": 1473.5,
+      "y": 300
+    },
+    {
+      "id": "in-bec66435",
+      "kind": "in",
+      "label": "VCA1 IN",
+      "x": 1540,
+      "y": 300
+    },
+    {
+      "id": "in-bdc662a2",
+      "kind": "in",
+      "label": "VCA1 CV",
+      "x": 1610,
+      "y": 301
+    },
+    {
+      "id": "in-c0c6675b",
+      "kind": "in",
+      "label": "EXT IN",
+      "x": 1676.5,
+      "y": 300
+    },
+    {
+      "id": "in-bfc665c8",
+      "kind": "in",
+      "label": "OUT (IN)",
+      "x": 1745.5,
+      "y": 301
+    },
+    {
+      "id": "in-46beeb88",
+      "kind": "in",
+      "label": "LFO1 TRIG",
+      "x": 1473.5,
+      "y": 366
+    },
+    {
+      "id": "in-47beed1b",
+      "kind": "in",
+      "label": "LFO2 TRIG",
+      "x": 1540,
+      "y": 366
+    },
+    {
+      "id": "in-48beeeae",
+      "kind": "in",
+      "label": "LFO1 RATE",
+      "x": 1610,
+      "y": 366
+    },
+    {
+      "id": "in-49bef041",
+      "kind": "in",
+      "label": "LFO2 RATE",
+      "x": 1676.5,
+      "y": 366
+    },
+    {
+      "id": "in-4abef1d4",
+      "kind": "in",
+      "label": "LFO1 SHAPE",
+      "x": 1745.5,
+      "y": 366
+    },
+    {
+      "id": "in-4bbef367",
+      "kind": "in",
+      "label": "LFO2 SHAPE",
+      "x": 1473.5,
+      "y": 428.5
+    },
+    {
+      "id": "in-4cbef4fa",
+      "kind": "in",
+      "label": "ADSR1",
+      "x": 1540,
+      "y": 428.5
+    },
+    {
+      "id": "in-4dbef68d",
+      "kind": "in",
+      "label": "ADSR2",
+      "x": 1610,
+      "y": 428.5
+    },
+    {
+      "id": "in-3ebedef0",
+      "kind": "in",
+      "label": "ASR1",
+      "x": 1676.5,
+      "y": 429.5
+    },
+    {
+      "id": "in-3fbee083",
+      "kind": "in",
+      "label": "VCA2 IN",
+      "x": 1745.5,
+      "y": 429.5
+    },
+    {
+      "id": "in-4cc13391",
+      "kind": "in",
+      "label": "VCA2 CV",
+      "x": 1473.5,
+      "y": 494
+    },
+    {
+      "id": "in-4bc131fe",
+      "kind": "in",
+      "label": "ATT1 IN",
+      "x": 1540,
+      "y": 494
+    },
+    {
+      "id": "in-4ac1306b",
+      "kind": "in",
+      "label": "ATT2 IN",
+      "x": 1610,
+      "y": 494
+    },
+    {
+      "id": "in-49c12ed8",
+      "kind": "in",
+      "label": "MULT IN",
+      "x": 1677.5,
+      "y": 494
+    },
+    {
+      "id": "in-50c139dd",
+      "kind": "in",
+      "label": "CV MIX1",
+      "x": 1744.5,
+      "y": 494
+    },
+    {
+      "id": "in-4fc1384a",
+      "kind": "in",
+      "label": "CV MIX2",
+      "x": 1473.5,
+      "y": 561.5
+    },
+    {
+      "id": "in-4ec136b7",
+      "kind": "in",
+      "label": "ASSIGN",
+      "x": 1540,
+      "y": 561.5
+    },
+    {
+      "id": "in-4dc13524",
+      "kind": "in",
+      "label": "SUM A",
+      "x": 1611,
+      "y": 561.5
+    },
+    {
+      "id": "in-44c126f9",
+      "kind": "in",
+      "label": "SUM B",
+      "x": 1676.5,
+      "y": 561.5
+    },
+    {
+      "id": "in-43c12566",
+      "kind": "in",
+      "label": "SUM B",
+      "x": 1745.5,
+      "y": 561.5
+    },
+    {
+      "id": "out-c1e5b2ec",
+      "kind": "out",
+      "label": "OSC1",
+      "x": 1811.5,
+      "y": 107
+    },
+    {
+      "id": "out-c2e5b47f",
+      "kind": "out",
+      "label": "OSC2",
+      "x": 1881.5,
+      "y": 107
+    },
+    {
+      "id": "out-c3e5b612",
+      "kind": "out",
+      "label": "OSCMIX",
+      "x": 1948,
+      "y": 107
+    },
+    {
+      "id": "out-c4e5b7a5",
+      "kind": "out",
+      "label": "WF",
+      "x": 1811.5,
+      "y": 173
+    },
+    {
+      "id": "out-bde5aca0",
+      "kind": "out",
+      "label": "VCF1",
+      "x": 1881.5,
+      "y": 173
+    },
+    {
+      "id": "out-bee5ae33",
+      "kind": "out",
+      "label": "VCF2",
+      "x": 1948,
+      "y": 173
+    },
+    {
+      "id": "out-bfe5afc6",
+      "kind": "out",
+      "label": "VCF MIX",
+      "x": 1811.5,
+      "y": 235
+    },
+    {
+      "id": "out-c0e5b159",
+      "kind": "out",
+      "label": "VCA1",
+      "x": 1881.5,
+      "y": 235
+    },
+    {
+      "id": "out-c9e5bf84",
+      "kind": "out",
+      "label": "VCA2",
+      "x": 1948,
+      "y": 235
+    },
+    {
+      "id": "out-cae5c117",
+      "kind": "out",
+      "label": "MULT1",
+      "x": 1811.5,
+      "y": 301
+    },
+    {
+      "id": "out-1e9ad85d",
+      "kind": "out",
+      "label": "MULT2",
+      "x": 1881.5,
+      "y": 301
+    },
+    {
+      "id": "out-1d9ad6ca",
+      "kind": "out",
+      "label": "ATT1",
+      "x": 1948,
+      "y": 301
+    },
+    {
+      "id": "out-1c9ad537",
+      "kind": "out",
+      "label": "CV MIX",
+      "x": 1811.5,
+      "y": 366
+    },
+    {
+      "id": "out-1b9ad3a4",
+      "kind": "out",
+      "label": "SUM",
+      "x": 1881.5,
+      "y": 366
+    },
+    {
+      "id": "out-1a9ad211",
+      "kind": "out",
+      "label": "ATT2",
+      "x": 1948,
+      "y": 366
+    },
+    {
+      "id": "out-199ad07e",
+      "kind": "out",
+      "label": "ADSR1",
+      "x": 1812.5,
+      "y": 429.5
+    },
+    {
+      "id": "out-189aceeb",
+      "kind": "out",
+      "label": "ADSR2",
+      "x": 1881.5,
+      "y": 429.5
+    },
+    {
+      "id": "out-179acd58",
+      "kind": "out",
+      "label": "ASR1",
+      "x": 1947,
+      "y": 429.5
+    },
+    {
+      "id": "out-169acbc5",
+      "kind": "out",
+      "label": "ASR2",
+      "x": 1811.5,
+      "y": 494
+    },
+    {
+      "id": "out-159aca32",
+      "kind": "out",
+      "label": "LFO1 UNI",
+      "x": 1881.5,
+      "y": 494
+    },
+    {
+      "id": "out-849db786",
+      "kind": "out",
+      "label": "LFO1 BI",
+      "x": 1948,
+      "y": 494
+    },
+    {
+      "id": "out-859db919",
+      "kind": "out",
+      "label": "LFO2 UNI",
+      "x": 1811.5,
+      "y": 561.5
+    },
+    {
+      "id": "out-829db460",
+      "kind": "out",
+      "label": "LFO2 BI",
+      "x": 1881.5,
+      "y": 561.5
+    },
+    {
+      "id": "out-839db5f3",
+      "kind": "out",
+      "label": "ASSIGN",
+      "x": 1947,
+      "y": 561.5
+    }
+  ]
+}

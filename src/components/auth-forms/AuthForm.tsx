@@ -5,7 +5,6 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
-import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -15,8 +14,10 @@ import { authClient } from "@/lib/auth/client";
 import { useI18n } from "@/i18n/provider";
 import { markGuestTransferPending } from "@/lib/storage/guest-transfer";
 import { WELCOME_PATH } from "@/components/welcome/WelcomeNotice";
+import { AuthCard } from "@/components/auth-forms/AuthCard";
 import { VerificationSent } from "@/components/auth-forms/VerificationSent";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
+import { SETUP_REQUIRED } from "@/lib/setup/setup-codes";
 import { MAX_NAME_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
 
 export type AuthMode = "login" | "register";
@@ -62,7 +63,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       const { error: signUpError } = await authClient.signUp.email({ name: name.trim(), email, password, callbackURL: WELCOME_PATH });
       setPending(false);
       if (signUpError) {
-        setError(t(signUpError.code === NAME_TAKEN ? "account.nameTaken" : "auth.registerError"));
+        setError(t(signUpError.code === NAME_TAKEN ? "account.nameTaken" : signUpError.code === SETUP_REQUIRED ? "setup.pending" : "auth.registerError"));
         return;
       }
       // This browser's guest patches move into the new account at its first sign-in here.
@@ -95,21 +96,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <Paper
-      component="section"
-      variant="outlined"
-      sx={{
-        width: "100%",
-        maxWidth: 440,
-        p: { xs: 3, sm: 4 },
-        borderRadius: 3,
-        boxShadow: 3,
-      }}
-    >
+    <AuthCard title={mode === "register" ? t("auth.registerTitle") : t("auth.loginTitle")}>
       <Stack component="form" onSubmit={handleSubmit} noValidate spacing={2.5}>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>
-          {mode === "register" ? t("auth.registerTitle") : t("auth.loginTitle")}
-        </Typography>
         {mailSentTo ? (
           <VerificationSent email={mailSentTo} onUseOtherAddress={() => setMailSentTo(null)} />
         ) : (
@@ -160,6 +148,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {t(mode === "login" ? "auth.goToRegister" : "auth.goToLogin")}
         </Link>
       </Stack>
-    </Paper>
+    </AuthCard>
   );
 }

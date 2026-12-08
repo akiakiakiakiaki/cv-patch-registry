@@ -11,7 +11,9 @@ import { findUserById, isDisplayNameTaken } from "../repositories/users-reposito
 import { MEMBER_ROLES } from "./roles";
 import { recordActivity } from "../activity/activity-log";
 import { recordFailedSignIn, recordPasswordChange, recordSignIn } from "../activity/auth-activity";
-import { displayNameProblem, NAME_TAKEN, profileChangeProblem } from "../users/profile-rules";
+import { SETUP_REQUIRED } from "@/lib/setup/setup-codes";
+import { hasAnyAccount } from "@/lib/setup/setup-service";
+import { displayNameProblem, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, NAME_TAKEN, profileChangeProblem } from "../users/profile-rules";
 
 /** Error code of a sign-in refused because an admin deactivated the account. */
 export const ACCOUNT_DISABLED = "ACCOUNT_DISABLED";
@@ -86,7 +88,8 @@ function createAuth() {
     },
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 8,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: MAX_PASSWORD_LENGTH,
       requireEmailVerification,
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: async ({ user }) => {
@@ -110,6 +113,10 @@ function createAuth() {
     hooks: {
       // A deactivated account keeps its session (so the app can tell it why), but may not use it for anything else.
       before: createAuthMiddleware(async (ctx) => {
+        // Until the setup has created the owner, nobody registers: the first account is always the owner's.
+        if (ctx.path === "/sign-up/email" && !(await hasAnyAccount(getDatabase().db))) {
+          throw new APIError("FORBIDDEN", { message: "This instance is not set up yet", code: SETUP_REQUIRED });
+        }
         if (ctx.path === "/update-user" || ctx.path === "/sign-up/email") await checkDisplayName(ctx);
         if (ctx.path === "/sign-out") {
           // Recorded before: afterwards the session is gone.

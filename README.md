@@ -32,6 +32,7 @@ Visitors can try everything without an account; their patches stay in the browse
 
 ### Accounts
 
+- **First-run setup**: a new instance has no accounts and nobody can register. The operator opens `/setup`, enters the `SETUP_TOKEN` set for the instance and creates the owner account (verified address, signed in right away), optionally with a starter pack: the Behringer Proton as an approved synth with its panel and the private example patch "Misty". Wrong tokens lock the client out for 15 minutes after five attempts. Once any account exists, the setup is gone for good; `SETUP_TOKEN` can then be removed.
 - Register and sign in with email and password. The login page links to a password reset form. Sign-in, registration and password reset are rate limited per address; the counters live in the database, so the limits hold across all server instances.
 - With email verification switched on (`AUTH_REQUIRE_EMAIL_VERIFICATION` and `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION`), the form shows where the mail went after registering and offers to send it again once a minute. The link in the mail signs the new account in and welcomes it.
 - Display names are unique, without regard to case and outer spaces. The registration form and the settings check while typing whether a name is free; saving checks again.
@@ -46,7 +47,7 @@ Visitors can try everything without an account; their patches stay in the browse
 ### Roles and administration
 
 - New accounts get the `user` role. `admin` is assigned separately, and `owner` is the super admin: every admin right, the only one who changes roles in the app, and it cannot be deactivated or changed there. Role values are owned by the server and cannot be chosen during registration.
-- Assign a role on the command line with `npm run db:set-role -- someone@example.com <user|admin|owner>`; `owner` is assigned only this way. Stop the dev server first when using PGlite. Sign in again to refresh the role in the session. `npm run db:set-role:prod -- …` does the same with `.env.prod-scripts.local`.
+- Assign a role on the command line with `npm run db:set-role -- someone@example.com <user|admin|owner>`; besides the first-run setup, `owner` is assigned only this way. Stop the dev server first when using PGlite. Sign in again to refresh the role in the session. `npm run db:set-role:prod -- …` does the same with `.env.prod-scripts.local`.
 - **Admin → Synth management** approves new synths (also with the switch below a synth's panel) and takes approvals back, deletes and restores synths, removes deleted synths for good (with all patches on them and their files) and reduces old revisions: it keeps the newest three, the current one and every revision a patch uses. Admins may edit and delete every user synth.
 - **Admin → Users** deactivates and reactivates accounts (a deactivated account cannot sign in or use the app; a user who is still signed in is told to contact an admin and signed out), confirms email addresses by hand and, for the owner, changes roles. Nobody changes their own account or the owner's.
 - A deactivated account can be deleted for good. Its owner first gets an email with everything stored about them (account, patches, synths, uploads) as a JSON file in a ZIP archive; nothing is deleted if that mail cannot be sent. Then its private patches, samples, unused uploads and sign-in data are removed. Public patches and its synths stay and show “Deleted user”.
@@ -132,6 +133,7 @@ With nvm installed, the hooks use the Node version from `.nvmrc`, also when star
 | `BREVO_API_KEY`                               | Server-only API key for `MAIL_PROVIDER=brevo`.                                                                                       |
 | `FEATURE_AUDIO` / `NEXT_PUBLIC_FEATURE_AUDIO` | Enables sample upload and playback.                                                                                                  |
 | `DEVELOPMENT`                                 | `true` shows "Development mode · dev database" in the footer. `false` or unset in production.                                     |
+| `SETUP_TOKEN`                                 | Secret for the first-run setup at `/setup` (at least 32 random characters, e.g. `openssl rand -base64 32`). Only used while no account exists. |
 | `PRIVACY_CONTACT_NAME` / `PRIVACY_CONTACT_EMAIL` | Controller named in the privacy policy (`/privacy`). Without both, the policy has no contact block. Set them in production.     |
 | `PATCH_DB_PROVIDER`                           | `pglite` (default) or `postgres`. Supabase also uses `postgres` here.                                                                |
 | `PATCH_DB_DIR`                                | Optional database directory. Defaults to `.data/pglite`.                                                                             |

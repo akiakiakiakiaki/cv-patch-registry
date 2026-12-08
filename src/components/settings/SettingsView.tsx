@@ -23,11 +23,9 @@ import { HiddenUsername } from "@/components/hidden-username/HiddenUsername";
 import { api } from "@/lib/api/client";
 import { authClient } from "@/lib/auth/client";
 import { roleForUser } from "@/lib/auth/roles";
-import { MAX_NAME_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
 import { useI18n } from "@/i18n/provider";
-
-const MIN_PASSWORD_LENGTH = 8;
 
 const SECTION_TITLES: Record<SettingsSectionId, MessageKey> = {
   profile: "settings.profileTitle",

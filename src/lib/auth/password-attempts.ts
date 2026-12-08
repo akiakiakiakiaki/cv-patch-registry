@@ -8,29 +8,40 @@ export const MAX_PASSWORD_FAILURES = 5;
 export const LOCK_WINDOW_MS = 15 * 60 * 1000;
 
 /**
- * Wrong passwords for protected actions per account, kept in Better Auth's `verification` table (short-lived values with an
- * expiry), so they count across every server instance without an own table. One row per account, id = identifier.
+ * Wrong secrets (passwords for protected actions, the setup token) are counted per key in Better Auth's `verification`
+ * table (short-lived values with an expiry), so they count across every server instance without an own table. One
+ * row per key, id = identifier.
  */
-function rowId(userId: string): string {
+function passwordKey(userId: string): string {
   return `password-confirm-failures:${userId}`;
 }
 
-/** When the account may try again, or null when it may try now. */
-export async function passwordLockedUntil(db: Database, userId: string, now = new Date()): Promise<Date | null> {
+/** When the key may try again, or null when it may try now. */
+export async function attemptsLockedUntil(db: Database, key: string, now = new Date()): Promise<Date | null> {
   const [row] = await db
     .select({ value: verification.value, expiresAt: verification.expiresAt })
     .from(verification)
-    .where(and(eq(verification.id, rowId(userId)), gt(verification.expiresAt, now)))
+    .where(and(eq(verification.id, key), gt(verification.expiresAt, now)))
     .limit(1);
   return row && Number(row.value) >= MAX_PASSWORD_FAILURES ? row.expiresAt : null;
 }
 
+/** When the account may try again, or null when it may try now. */
+export async function passwordLockedUntil(db: Database, userId: string, now = new Date()): Promise<Date | null> {
+  return attemptsLockedUntil(db, passwordKey(userId), now);
+}
+
+/** Counts one wrong password for protected actions (see recordAttemptFailure). */
+export async function recordPasswordFailure(db: Database, userId: string, now = new Date()): Promise<{ failures: number; windowEndsAt: Date }> {
+  return recordAttemptFailure(db, passwordKey(userId), now);
+}
+
 /**
- * Counts one wrong password, in one statement, so parallel attempts cannot slip past the limit. Answers the count
+ * Counts one wrong secret, in one statement, so parallel attempts cannot slip past the limit. Answers the count
  * within the current window and when that window ends.
  */
-export async function recordPasswordFailure(db: Database, userId: string, now = new Date()): Promise<{ failures: number; windowEndsAt: Date }> {
-  const id = rowId(userId);
+export async function recordAttemptFailure(db: Database, key: string, now = new Date()): Promise<{ failures: number; windowEndsAt: Date }> {
+  const id = key;
   const windowEnd = new Date(now.getTime() + LOCK_WINDOW_MS);
   const expired = sql`${verification.expiresAt} <= ${now}`;
   const [row] = await db
@@ -50,5 +61,10 @@ export async function recordPasswordFailure(db: Database, userId: string, now = 
 
 /** A right password starts the count over. */
 export async function clearPasswordFailures(db: Database, userId: string): Promise<void> {
-  await db.delete(verification).where(eq(verification.id, rowId(userId)));
+  await clearAttemptFailures(db, passwordKey(userId));
+}
+
+/** A right secret starts the count over (see recordAttemptFailure). */
+export async function clearAttemptFailures(db: Database, key: string): Promise<void> {
+  await db.delete(verification).where(eq(verification.id, key));
 }

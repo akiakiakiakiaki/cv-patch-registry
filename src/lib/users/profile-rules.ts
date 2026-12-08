@@ -1,3 +1,7 @@
+/** Password length every account needs (sign-up, change, setup); Better Auth's longest is 128. */
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
+
 /** Longest display name; it is shown in the header, lists and next to public patches. Checked by the server too. */
 export const MAX_NAME_LENGTH = 80;
 
