@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BACKUP_TABLES, packBackup, unpackBackup } from "@/lib/backup/backup-format";
 import { APP_TABLES, exportBackupData, restoreBackupData } from "@/lib/backup/backup-service";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
@@ -37,6 +37,11 @@ function olderMigrations(count: number): string {
   writeFileSync(journalPath, JSON.stringify(journal));
   return folder;
 }
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("the tables a restore rebuilds", () => {
   it("are every table the migrations create, so a new table cannot break restoring", async () => {

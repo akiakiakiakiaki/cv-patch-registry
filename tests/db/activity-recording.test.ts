@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { eq } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { recordFailedSignIn, recordPasswordChange, recordSignIn } from "@/lib/activity/auth-activity";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { activityLog, user } from "@/lib/db/schema";
@@ -28,6 +28,11 @@ async function setup() {
   const entries = () => db.select().from(activityLog).orderBy(activityLog.startedAt);
   return { db, sent, mailer, entries, cleanup: () => handle.client.close() };
 }
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("recording activity", () => {
   it("collects saves of a patch, records publishing apart, and its deletion", async () => {

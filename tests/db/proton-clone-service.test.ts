@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
   CLONE_NORMAL_CATEGORY,
@@ -42,6 +42,11 @@ const admin = { id: randomUUID() };
 const other = { id: randomUUID() };
 let withSample: string;
 let othersPatch: string;
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 beforeEach(async () => {
   process.env.FEATURE_AUDIO = "true";

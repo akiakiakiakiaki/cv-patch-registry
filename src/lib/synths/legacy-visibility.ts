@@ -4,11 +4,11 @@ import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 export const LEGACY_SYNTH_SLUGS: readonly string[] = [behringerProton.id];
 
 /**
- * FEATURE_LEGACY_SYNTHS=false hides legacy synths and their patches everywhere (lists, views, links, saving).
- * Their data stays in the database. Any other value, including none, keeps them visible.
+ * Legacy synths and their patches are hidden everywhere (lists, views, links, saving) unless
+ * FEATURE_LEGACY_SYNTHS is exactly "true". Their data stays in the database.
  */
 export function legacySynthsVisible(): boolean {
-  return process.env.FEATURE_LEGACY_SYNTHS !== "false";
+  return process.env.FEATURE_LEGACY_SYNTHS === "true";
 }
 
 export function hiddenSynthSlugs(): readonly string[] {

@@ -1,9 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { assets, patchSamples, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import { createPatch, updatePatch } from "@/lib/patches/patch-service";
 import { listPatchGroups } from "@/lib/patches/patch-admin";
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("patch overview", () => {
   it("lists every patch, private ones too, with owner, tags, sample and revisions, for admins only", async () => {

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { strFromU8, unzipSync } from "fflate";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storePanelUpload } from "@/lib/assets/asset-service";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { account, assets, patchSamples, patches, session, synths, user, verification } from "@/lib/db/schema";
@@ -64,6 +64,11 @@ async function setup() {
   const removed = vi.spyOn(storage, "remove");
   return { db, storage, mailer, sent, removed, privateId: priv.id, publicId: pub.id, unusedPanelId: unused.panel.id, cleanup: () => handle.client.close() };
 }
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("deleting an account for good", () => {
   it("is only for deactivated accounts the admin may manage", async () => {

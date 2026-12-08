@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,6 +50,11 @@ async function setup() {
   const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "patch-up-")), mkdtempSync(path.join(tmpdir(), "patch-tmp-")));
   return { db, owner, stranger, storage, cleanup: () => handle.client.close() };
 }
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("patch lifecycle", () => {
   it("creates a private patch on a built-in synth and shows it only to its owner", async () => {

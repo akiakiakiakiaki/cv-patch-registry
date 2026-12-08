@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { assets, patchSamples, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
@@ -32,6 +32,11 @@ async function setup() {
   return { db, ada, bob, adasPatch, cleanup: () => handle.client.close() };
 }
 
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
+
 describe("sample overview", () => {
   it("groups the files by the synth of their patch, with title, patch and uploader, for admins only", async () => {
     const env = await setup();
@@ -63,7 +68,7 @@ describe("sample overview", () => {
       // The fixture's patches are on the built-in (legacy) Proton.
       expect(await listSampleGroups(env.db, { id: "admin", role: "admin" })).toEqual([]);
     } finally {
-      vi.unstubAllEnvs();
+      vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
     }
     expect((await listSampleGroups(env.db, { id: "admin", role: "admin" }))?.[0]?.samples).toHaveLength(2);
     env.cleanup();

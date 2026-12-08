@@ -98,7 +98,7 @@ export async function cloneLegacyProton(
     if (!built.ok || canonicalJson(built.layout) !== canonicalJson(expected)) return { ok: false, error: "layout-mismatch" };
   }
 
-  // The legacy synth may already be hidden (FEATURE_LEGACY_SYNTHS=false); its patches must still be copied.
+  // The legacy synth is hidden unless FEATURE_LEGACY_SYNTHS=true; its patches must still be copied.
   const rows = await listPatchesWithSynth(db, { synthSlug: LEGACY_PROTON_SLUG, includeHidden: true, viewer: null });
   const plans: Array<ProtonClonePatch & { data: PatchData }> = [];
   for (const row of rows) {

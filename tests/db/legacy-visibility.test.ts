@@ -27,10 +27,12 @@ beforeEach(async () => {
   await ensureDatabase(handle);
   db = handle.db;
   close = () => handle.client.close();
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
   await db.insert(user).values({ id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true });
   const created = await createPatch(db, owner, { synthSlug: LEGACY, name: "Old", visibility: "public", data: { knobs: { "Tune 1": 3 } } });
   if (!created.ok) throw new Error("setup failed");
   legacyPatch = created.id;
+  vi.unstubAllEnvs();
 });
 
 afterEach(async () => {
@@ -39,14 +41,15 @@ afterEach(async () => {
 });
 
 describe("legacy synth visibility flag", () => {
-  it("keeps legacy synths visible unless FEATURE_LEGACY_SYNTHS is exactly false", () => {
-    expect(legacySynthsVisible()).toBe(true);
+  it("hides legacy synths unless FEATURE_LEGACY_SYNTHS is exactly true", () => {
+    for (const value of [undefined, "", "false", "0", "TRUE"]) {
+      vi.stubEnv("FEATURE_LEGACY_SYNTHS", value);
+      expect(legacySynthsVisible()).toBe(false);
+      expect(hiddenSynthSlugs()).toEqual([LEGACY]);
+    }
     vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
-    expect(hiddenSynthSlugs()).toEqual([]);
-    vi.stubEnv("FEATURE_LEGACY_SYNTHS", "0");
     expect(legacySynthsVisible()).toBe(true);
-    vi.stubEnv("FEATURE_LEGACY_SYNTHS", "false");
-    expect(hiddenSynthSlugs()).toEqual([LEGACY]);
+    expect(hiddenSynthSlugs()).toEqual([]);
   });
 });
 

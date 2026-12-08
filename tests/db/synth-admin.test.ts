@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -57,6 +57,11 @@ async function setup() {
 
 const slugsFor = async (env: Awaited<ReturnType<typeof setup>>, viewer: { id: string; role: string } | null) =>
   (await listSynthViews(env.db, viewer)).map((view) => view.slug);
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("a new synth before approval", () => {
   it("starts unapproved, also when an admin creates it", async () => {

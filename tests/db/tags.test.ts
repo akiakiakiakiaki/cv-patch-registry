@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDatabase, ensureDatabase, type Database } from "@/lib/db/client";
 import { eq } from "drizzle-orm";
 import { synths, tags, user } from "@/lib/db/schema";
@@ -12,6 +12,11 @@ let db: Database;
 let close: () => Promise<void>;
 const me = { id: randomUUID() };
 const other = { id: randomUUID() };
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 beforeEach(async () => {
   const handle = createDatabase("memory://");

@@ -22,6 +22,8 @@ function json(method: string, url: string, body?: unknown) {
 }
 
 beforeAll(async () => {
+  // The fixtures use the legacy Proton, which is hidden by default.
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
   process.env.PATCH_DB_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");

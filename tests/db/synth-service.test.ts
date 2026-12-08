@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -54,6 +54,11 @@ async function uploadPanel(env: Awaited<ReturnType<typeof setup>>, actor: { id: 
   if (!result.ok) throw new Error(`upload failed: ${result.reason}`);
   return result.panel;
 }
+
+// The fixtures use the legacy Proton, which is hidden by default.
+beforeEach(() => {
+  vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
+});
 
 describe("built-in synths", () => {
   it("mirror the Proton layout as revision 1 and stay idempotent", async () => {

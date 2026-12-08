@@ -23,7 +23,7 @@ export function useSynthCatalog(initialSlug: string) {
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const [view, setView] = useState<SynthView | null>(null);
 
-  // The built-in Proton comes with the app, but is only offered while the server lists it (FEATURE_LEGACY_SYNTHS).
+  // The built-in Proton comes with the app, but is only offered while the server lists it (FEATURE_LEGACY_SYNTHS=true).
   const builtInListed = catalog?.some((item) => item.slug === BUILT_IN_SYNTH) ?? false;
   const isBuiltIn = selectedSlug === BUILT_IN_SYNTH && builtInListed;
   // The selector must always offer the selected synth, even before the catalog has loaded (MUI warns otherwise).
