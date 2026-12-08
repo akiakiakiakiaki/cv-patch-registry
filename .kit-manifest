@@ -1,0 +1,23 @@
+# Files and folders owned by the kit. kit-update.sh overwrites only these.
+# Lines starting with "?" are seeded: copied only if missing, then owned by the project.
+# Everything else belongs to the project and is never touched.
+AGENTS.md
+CLAUDE.md
+.claude/settings.json
+.claude/agents/
+.claude/commands/
+.claude/hooks/
+docs/process.md
+docs/ui-guidelines.md
+docs/testing.md
+docs/security.md
+templates/
+design/tokens/base.json
+mcp/
+scripts/approve.sh
+scripts/tickets.mjs
+scripts/mcp.mjs
+scripts/run-backlog.sh
+.kit-manifest
+?.githooks/
+?.claude/readonly-paths

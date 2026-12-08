@@ -1,0 +1,9 @@
+{
+  "type": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@playwright/mcp@latest"
+  ],
+  "_notes": "Local, free. For exploratory UI checks in the browser. Keep using the Playwright CLI for tests."
+}

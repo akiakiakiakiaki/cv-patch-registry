@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs on merge commits (/build merges ticket branches with --no-ff): the target branch only gets green code.
+# Note: a merge with conflicts finishes through pre-commit instead; pre-push catches the rest.
+. "$(git rev-parse --show-toplevel)/.githooks/_lib.sh"
+run_script lint
+run_script typecheck
+run_script test:run
