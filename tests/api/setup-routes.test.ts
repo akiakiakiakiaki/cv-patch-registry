@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ set: () => undefined, get: () => undefined }) }));
 // The starter pack's panel goes to a temporary folder, not public/assets/uploads.
@@ -19,9 +19,13 @@ beforeAll(async () => {
   process.env.PATCH_DB_DIR = "memory://";
   process.env.BETTER_AUTH_SECRET = "test-secret-that-is-long-enough-for-better-auth-0123456789";
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
-  process.env.SETUP_TOKEN = TOKEN;
+  vi.stubEnv("SETUP_TOKEN", TOKEN);
   const { serverDatabase } = await import("@/lib/db/server");
   await serverDatabase();
+});
+
+afterAll(() => {
+  vi.unstubAllEnvs();
 });
 
 const post = (path: string, body: unknown, client = "10.1.0.1") =>

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** The first-run setup; once any account exists it is gone (404), like its API. */
 export default async function SetupPage() {
-  const status = await setupStatus(await serverDatabase());
+  const status = await setupStatus(await serverDatabase(), process.env.SETUP_TOKEN);
   if (status === "closed") notFound();
   return (
     <AuthPage>

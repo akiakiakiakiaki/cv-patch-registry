@@ -21,7 +21,7 @@ export async function hasAnyAccount(db: Database): Promise<boolean> {
   return row !== undefined;
 }
 
-export async function setupStatus(db: Database, setupToken = process.env.SETUP_TOKEN): Promise<SetupStatus> {
+export async function setupStatus(db: Database, setupToken: string | undefined): Promise<SetupStatus> {
   if (await hasAnyAccount(db)) return "closed";
   const state = setupTokenState(setupToken);
   return state === "ok" ? "open" : state === "missing" ? "missing-token" : "short-token";
@@ -44,7 +44,7 @@ const failureKey = (client: string) => `setup-token-failures:${client}`;
 export async function verifySetupToken(
   db: Database,
   input: { token: string; client: string },
-  setupToken = process.env.SETUP_TOKEN,
+  setupToken: string | undefined,
   now = new Date(),
 ): Promise<{ ok: true } | SetupFailure> {
   if ((await setupStatus(db, setupToken)) !== "open") return { ok: false, error: "closed" };
@@ -73,7 +73,7 @@ const CLAIM_MS = 5 * 60 * 1000;
 export async function setUpOwner(
   deps: { db: Database; createAccount: CreateOwnerAccount },
   input: { token: string; client: string; name: string; email: string; password: string },
-  setupToken = process.env.SETUP_TOKEN,
+  setupToken: string | undefined,
   now = new Date(),
 ): Promise<{ ok: true; userId: string } | SetupFailure> {
   const { db } = deps;

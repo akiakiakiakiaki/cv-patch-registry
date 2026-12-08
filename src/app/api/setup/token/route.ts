@@ -20,6 +20,6 @@ export async function POST(request: Request) {
   if (!parsed.ok) return invalidJsonResponse(parsed.reason);
   const body = tokenSchema.safeParse(parsed.value);
   if (!body.success) return NextResponse.json({ error: "invalid" }, { status: 422 });
-  const result = await verifySetupToken(await serverDatabase(), { token: body.data.token, client: clientAddress(request) });
+  const result = await verifySetupToken(await serverDatabase(), { token: body.data.token, client: clientAddress(request) }, process.env.SETUP_TOKEN);
   return result.ok ? NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } }) : setupFailureResponse(result);
 }

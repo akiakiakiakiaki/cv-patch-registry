@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   const db = await serverDatabase();
   const { starterPack, ...owner } = body.data;
-  const result = await setUpOwner({ db, createAccount: createOwnerAccount }, { ...owner, client: clientAddress(request) });
+  const result = await setUpOwner({ db, createAccount: createOwnerAccount }, { ...owner, client: clientAddress(request) }, process.env.SETUP_TOKEN);
   if (!result.ok) return setupFailureResponse(result);
   // The owner exists either way; a failed starter pack is reported, not undone.
   let starter: "none" | "installed" | "failed" = "none";

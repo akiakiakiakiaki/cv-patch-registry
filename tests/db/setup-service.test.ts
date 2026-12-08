@@ -26,6 +26,7 @@ describe("first-run setup", () => {
   it("is open only without accounts and with a long enough token", async () => {
     const { db, cleanup } = await setup();
     expect(await setupStatus(db, undefined)).toBe("missing-token");
+    expect(await setupStatus(db, "")).toBe("missing-token");
     expect(await setupStatus(db, "too-short")).toBe("short-token");
     expect(await setupStatus(db, TOKEN)).toBe("open");
     await db.insert(user).values({ id: "someone", name: "Someone", email: "someone@example.test" });
