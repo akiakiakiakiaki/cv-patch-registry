@@ -2,7 +2,7 @@
 id: T-005
 title: Use @mi/core for utilities and profile rules
 type: change
-status: ready
+status: blocked
 epic: E-01
 priority: P1
 complexity: S

@@ -6,3 +6,4 @@
 - T-003 mi-common-libs v0.1.0 submodule and @mi/* packages: typecheck, 900 unit tests, 23 e2e, build and dependency checks green; review OK (peer-copy note added to T-011).
 - T-004 Vercel submodule fetch script and developer steps: typecheck and 901 unit tests green; review OK.
 - E-00 Baseline done; epic review OK. Open: developer steps in T-004 and first preview build.
+- T-006 @mi/http (origin check, body limits, client address): typecheck, 910 unit tests, 23 e2e, build green; review OK.

@@ -1,11 +1,11 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { serverDatabase } from "@/lib/db/server";
 import { requireUser } from "@/lib/auth/session";
 import { createSynth, getSynthView, listSynthViews } from "@/lib/synths/synth-service";
 import { hasCapability, roleForUser } from "@/lib/auth/roles";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import type { Database } from "@/lib/db/client";
 import { getMailer } from "@/lib/mail/mailer";
 import { notifyAdminsOfPendingSynth } from "@/lib/synths/synth-notifications";

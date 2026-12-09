@@ -1,11 +1,11 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { serverDatabase } from "@/lib/db/server";
 import { requireUser } from "@/lib/auth/session";
 import { createSynthRevision } from "@/lib/synths/synth-service";
 import { hasCapability, roleForUser } from "@/lib/auth/roles";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 
 export const runtime = "nodejs";
 
