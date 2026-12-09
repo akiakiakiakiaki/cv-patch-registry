@@ -10,6 +10,8 @@
 - [ ] 2026-12-08 (from T-019, for `/security-check`, behaviour as before the integration): with verification on, the unique display name can reveal whether an address is registered: sign up with the address and an unused name, then see whether that name is now taken (it is only if an account was created). Rough cost: needs a product decision, then 1 small ticket. Does not block.
 - [ ] 2026-12-08 (from T-012 review, minor): in `tests/api/auth-mail-routes.test.ts` the AC3 "no address in the log" check reads only `console.error`; spy on all console methods. Its `after` mock and request helpers repeat `tests/api/auth-routes.test.ts`: move them to `tests/helpers/` (can go with T-018). Rough cost: small test-only change. Does not block.
 - [ ] 2026-12-08 (from T-014 review, for `/security-check`, unchanged behaviour): confirm-password and the setup token check the lock before the secret and count after it, so a parallel burst can test more than 5 secrets. Idea: count first and release on success (`releaseAttemptFailure` in the library). Rough cost: 1 small ticket. Does not block.
+- [ ] 2026-12-08 (from T-020 review): the `@types/node` version now lives in `package.json` and in `pnpm-workspace.yaml` overrides; add "bump together" to the override comment. Rough cost: one line. Does not block.
+- [ ] 2026-12-08 (from T-020 review): two instances of `better-auth@1.7.29` are still installed (different `vitest` peer variants), the same kind of duplication as with `next`. Rough cost: 1 small ticket. Does not block.
 
 ## mi-common-libs 0.1.1
 Gaps and wishes for the library, collected for its next patch release. Changed in the library project, not from here.

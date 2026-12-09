@@ -20,3 +20,4 @@
 - T-013 auth forms follow the sign-up answer: typecheck, 1009 unit tests, 27 e2e (2 WebKit skips), build green; review OK; merged.
 - T-014 session, roles, attempt counters: blocked on Q-004 (ADR-019); typecheck, 1022 unit tests, 27 e2e, build green; review found no code defect; not merged.
 - T-014 done: Q-004 accepted (ADR-019); merged; typecheck, 1022 unit tests, 27 e2e (2 WebKit skips), build green.
+- T-020 single next copy (@types/node pin, dedupe removed): typecheck, 1022 unit tests, build green; e2e one WebKit cable test flaked once, green on re-run; review OK; merged.
