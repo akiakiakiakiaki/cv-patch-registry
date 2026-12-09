@@ -19,12 +19,12 @@
     "db:set-role": "node --env-file=.env.development.local scripts/set-user-role.mjs",
     "db:set-role:prod": "node --env-file=.env.prod-scripts.local scripts/set-user-role.mjs",
     "storage:migrate-local": "node --env-file=.env.development.local scripts/migrate-local-uploads-to-supabase.mjs",
-    "proton:clone": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/clone-proton.mts",
-    "tags:capitalize": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/capitalize-tag-labels.mts",
-    "backup:export": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-export.mts",
-    "backup:export:prod": "node --env-file=.env.prod-scripts.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-export.mts",
-    "backup:restore": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts",
-    "backup:restore:prod": "node --env-file=.env.prod-scripts.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts"
+    "proton:clone": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/clone-proton.mts",
+    "tags:capitalize": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/capitalize-tag-labels.mts",
+    "backup:export": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-export.mts",
+    "backup:export:prod": "node --env-file=.env.prod-scripts.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-export.mts",
+    "backup:restore": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts",
+    "backup:restore:prod": "node --env-file=.env.prod-scripts.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.10",
@@ -61,18 +61,9 @@
     "jest-axe": "^11.0.0",
     "jsdom": "^29.1.1",
     "sass": "^1.105.0",
+    "tsx": "^4.23.15",
     "typescript": "5.8.2",
     "vitest": "^4.1.12"
   },
-  "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.12"
-    }
-  },
-  "allowScripts": {
-    "esbuild@0.25.12": true,
-    "esbuild@0.28.2": true,
-    "@parcel/watcher@2.6.0": true,
-    "fsevents@2.3.3": true
-  }
+  "packageManager": "pnpm@12.26.0"
 }

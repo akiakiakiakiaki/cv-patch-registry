@@ -3,7 +3,7 @@
  * given account, and copies every user's Proton patches to it. Without --apply it only prints the plan.
  * Safe to run again: the clone is reused and patches already copied are skipped.
  *
- *   npm run proton:clone -- --owner-email admin@example.com [--panel scripts/assets/behringer-proton-v2-panel.png] [--apply]
+ *   pnpm proton:clone --owner-email admin@example.com [--panel scripts/assets/behringer-proton-v2-panel.png] [--apply]
  */
 import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
@@ -22,7 +22,7 @@ const panelPath = option("--panel") ?? "scripts/assets/behringer-proton-v2-panel
 const apply = process.argv.includes("--apply");
 
 if (!ownerEmail) {
-  console.error("Usage: npm run proton:clone -- --owner-email <email> [--panel <png>] [--apply]");
+  console.error("Usage: pnpm proton:clone --owner-email <email> [--panel <png>] [--apply]");
   process.exit(1);
 }
 

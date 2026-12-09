@@ -14,13 +14,13 @@
 ## Commands
 | Purpose | Command |
 |---|---|
-| Install | `npm install` (switch to pnpm is part of the mi-common-libs integration, ADR-012; update this table then) |
+| Install | `pnpm install` |
 | Lint | none yet (no lint script) |
-| Typecheck | `npm run typecheck` |
-| Unit/component | `npm run test:run` (`npm test` starts watch mode) |
-| E2E | `npm run test:e2e` |
-| Build | `npm run build` |
-| Generate migration | `npm run db:generate` |
+| Typecheck | `pnpm typecheck` |
+| Unit/component | `pnpm test:run` (`pnpm test` starts watch mode) |
+| E2E | `pnpm test:e2e` |
+| Build | `pnpm build` |
+| Generate migration | `pnpm db:generate` |
 
 ## Structure
 Next.js app (App Router) in `src/`: `app/` routes and API, `components/`, `lib/` (auth, db, mail, storage, http, setup, synths, instruments …), `i18n/`. Tests in `tests/` (Vitest), browser tests in `e2e/` (Playwright). Drizzle migrations in `drizzle/`. `.data/` (local PGlite) and `backups/` hold real account data: agents never read them.

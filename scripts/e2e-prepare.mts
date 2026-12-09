@@ -10,7 +10,7 @@ import { closeDatabase, ensureDatabase, getDatabase } from "@/lib/db/client";
 import { E2E_ACCOUNTS, E2E_DATABASE_DIRECTORY } from "../e2e/accounts";
 
 if (process.env.PATCH_DB_PROVIDER !== "pglite" || process.env.PATCH_DB_DIR !== E2E_DATABASE_DIRECTORY) {
-  console.error(`Browser tests run only on the PGlite database ${E2E_DATABASE_DIRECTORY}; start them with npm run test:e2e.`);
+  console.error(`Browser tests run only on the PGlite database ${E2E_DATABASE_DIRECTORY}; start them with pnpm test:e2e.`);
   process.exit(1);
 }
 

@@ -2,7 +2,7 @@
  * Gives free tags created before labels started uppercase an uppercase first letter ("acid" → "Acid").
  * Without --apply it only prints the changes. Safe to run again.
  *
- *   npm run tags:capitalize [-- --apply]
+ *   pnpm tags:capitalize [--apply]
  */
 import { closeDatabase, ensureDatabase, getDatabase } from "@/lib/db/client";
 import { capitalizeTagLabels } from "@/lib/repositories/tags-repository";
