@@ -5,7 +5,7 @@ import { activityLog, user } from "@/lib/db/schema";
 import type { Mailer } from "@/lib/mail/mailer";
 import { notifyOwnerNewDevice, notifyOwnerPassword } from "@/lib/mail/owner-notifications";
 import { findUserById } from "@/lib/repositories/users-repository";
-import { describeUserAgent } from "@/lib/utils/user-agent";
+import { describeUserAgent } from "@mi/core";
 
 /** Runs `record` and only logs a failure: recording must never stop a sign-in, sign-out or password change. */
 async function safely(what: string, record: () => Promise<void>): Promise<void> {

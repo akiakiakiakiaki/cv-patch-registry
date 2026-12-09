@@ -13,7 +13,8 @@ import { recordActivity } from "../activity/activity-log";
 import { recordFailedSignIn, recordPasswordChange, recordSignIn } from "../activity/auth-activity";
 import { SETUP_REQUIRED } from "@/lib/setup/setup-codes";
 import { hasAnyAccount } from "@/lib/setup/setup-service";
-import { displayNameProblem, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, NAME_TAKEN, profileChangeProblem } from "../users/profile-rules";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
+import { displayNameProblem, NAME_TAKEN, profileChangeProblem } from "../users/profile-rules";
 
 /** Error code of a sign-in refused because an admin deactivated the account. */
 export const ACCOUNT_DISABLED = "ACCOUNT_DISABLED";

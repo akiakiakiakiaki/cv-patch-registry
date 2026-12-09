@@ -130,6 +130,19 @@ describe("settings", () => {
     expect(await screen.findAllByText("This name is already taken. Please choose another one.")).not.toHaveLength(0);
   });
 
+  it.each([
+    ["a blank name", "   "],
+    ["a zero-width character", "Pi\u200Ba P"],
+    ["a control character", "Pi\u0007a P"],
+    ["a name of 41 emoji (82 characters)", "\u{1F3B9}".repeat(41)],
+  ])("mark %s as invalid and do not save it", (_case, value) => {
+    renderView();
+    const field = screen.getByRole("textbox", { name: "Display name" });
+    fireEvent.change(field, { target: { value } });
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("button", { name: "Save name" })).toBeDisabled();
+  });
+
   it("change the password and sign out other devices", async () => {
     const user = userEvent.setup();
     const { container } = renderView();

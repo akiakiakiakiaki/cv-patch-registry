@@ -69,6 +69,19 @@ describe("Better Auth on PGlite (verification off)", () => {
     ).rejects.toThrow();
   });
 
+  it("keeps the name limit in UTF-16 units on sign-up and profile changes", async () => {
+    const tooLong = "\u{1F3B9}".repeat(41);
+    const longest = "x".repeat(80);
+    const email = uniqueEmail("long-name");
+    const refused = { body: { message: "Invalid name" } };
+    await expect(authModule.getAuth().api.signUpEmail({ body: { name: tooLong, email, password: PASSWORD } })).rejects.toMatchObject(refused);
+    await authModule.getAuth().api.signUpEmail({ body: { name: longest, email, password: PASSWORD } });
+    const response = await authModule.getAuth().api.signInEmail({ body: { email, password: PASSWORD }, asResponse: true });
+    const headers = new Headers({ cookie: response.headers.get("set-cookie")!.split(";")[0]! });
+    await expect(authModule.getAuth().api.updateUser({ body: { name: tooLong }, headers })).rejects.toMatchObject(refused);
+    await expect(authModule.getAuth().api.updateUser({ body: { name: longest }, headers })).resolves.toMatchObject({ status: true });
+  });
+
   it("returns no user without a session cookie", async () => {
     const { requireUser } = await import("@/lib/auth/session");
     await expect(requireUser()).resolves.toBeNull();

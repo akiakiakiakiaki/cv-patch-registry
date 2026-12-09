@@ -45,7 +45,7 @@ import { instrumentFromSynth } from "@/lib/instruments/from-synth";
 import { useUnsavedChangesGuard } from "@/lib/navigation/use-unsaved-changes-guard";
 import type { PatchView } from "@/lib/patches/patch-service";
 import { formatTimestamp } from "@/lib/utils/date-format";
-import { NOOP } from "@/lib/utils/noop";
+import { NOOP } from "@mi/core";
 import { downloadFile } from "@/lib/utils/download";
 import { useI18n } from "@/i18n/provider";
 import { synthName } from "@/lib/synths/synth-name";

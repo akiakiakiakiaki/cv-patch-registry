@@ -18,7 +18,8 @@ import { AuthCard } from "@/components/auth-forms/AuthCard";
 import { VerificationSent } from "@/components/auth-forms/VerificationSent";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
 import { SETUP_REQUIRED } from "@/lib/setup/setup-codes";
-import { MAX_NAME_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH } from "@mi/core/rules";
+import { displayNameProblem, NAME_TAKEN } from "@/lib/users/profile-rules";
 
 export type AuthMode = "login" | "register";
 
@@ -56,6 +57,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "");
     const password = String(form.get("password") ?? "");
+    // The server refuses such a name with the same message; no need to ask it.
+    if (mode === "register" && displayNameProblem(name)) return setError(t("auth.registerError"));
     setPending(true);
     setError(null);
 

@@ -13,7 +13,8 @@ import { HiddenUsername } from "@/components/hidden-username/HiddenUsername";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/messages";
 import { api, type ApiResult } from "@/lib/api/client";
-import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
+import { displayNameProblem } from "@/lib/users/profile-rules";
 
 /** What a refused step tells the person; anything unexpected as a server error. */
 function failureMessage(result: Extract<ApiResult<unknown>, { ok: false }>): MessageKey {
@@ -54,9 +55,11 @@ export function SetupWizard() {
     event.preventDefault();
     if (password !== repeat) return setError("setup.passwordMismatch");
     const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    if (displayNameProblem(name)) return setError("setup.invalid");
     setPending(true);
     setError(null);
-    const result = await api.setup.createOwner({ token, name: String(form.get("name") ?? "").trim(), email: String(form.get("email") ?? "").trim(), password, starterPack });
+    const result = await api.setup.createOwner({ token, name, email: String(form.get("email") ?? "").trim(), password, starterPack });
     if (!result.ok) {
       setPending(false);
       return setError(failureMessage(result));

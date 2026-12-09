@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { controlExtent } from "@/components/instrument-panel/control-layer/PlacementPreview";
 import { requiredSchemaMinor } from "@/lib/adapters/instrument-layout-adapter";
 import type { InstrumentLayout } from "@/lib/instrument/layout";
-import { withOptional } from "@/lib/utils/objects";
+import { withOptional } from "@mi/core";
 import { testLayout } from "../fixtures/instrument";
 
 const CAT = "cat-0000aaaa";
