@@ -33,6 +33,10 @@ As the developer I want the replaced app modules removed so that no copy of libr
 - Full run via `test-runner`; dependency check; drizzle-kit generate.
 
 ## Implementation notes
+- From the E-01 review: do not just delete `tests/db/setup-service.test.ts`, `tests/api/backup-routes.test.ts` or `tests/unit/upload-files.test.ts`: move the first two from `password-attempts` to `attemptsFor(db)`, and repoint the `isValidUploadKey` cases to `upload-url.ts`.
+- From the E-01 review: also remove `CONTENT_TYPES`/`contentTypeForKey` and `uploadPublicUrl` from `src/lib/storage/upload-url.ts` once they have no production caller, with their test cases.
+- From the E-01 review: re-export `MailContent` from `@mi/mail` instead of the copy in `src/lib/mail/mail-templates.ts`.
+- From the E-01 review: the name branch of `profileChangeProblem` (`src/lib/users/profile-rules.ts`) is unreached; reduce it to the picture rule and adjust its test.
 - Deletion only, no behaviour change. If a deleted module turns out to still be needed, keep it and record why.
 
 ## Definition of Done

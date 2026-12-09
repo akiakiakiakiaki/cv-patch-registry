@@ -23,3 +23,11 @@ Answer: akzeptiert. Während der Sperre abgewiesene Versuche werden nicht protok
 ### Q-004 (T-014, blocked): `defineRoles` exists only in the `@mi/auth` root, which would pull server code into the browser bundle. May `roles.ts` keep its own role list (type-pinned and tested against the library) instead of taking it from `defineRoles` as AC3 and `architecture.md` say?
 Proposal: yes, accept ADR-019 (`architecture.md` stays unchanged, approval stays valid). Alternative: hold T-014 until a library patch offers a browser-safe export. The work is finished on branch `t/T-014-session-roles-attempts`, not merged.
 Answer: Vorschlag, ADR-019 angenommen. Rollen als feste Liste in der App, abgesichert durch einen Test gegen die Library. (2026-12-08)
+
+### Q-005 (E-01 review, not blocking the current tickets; to be answered before the merge to main): The privacy policy no longer matches the integrated auth. `privacy.visit.rateLimit` describes one IP counter deleted after a few minutes, but the library lockout also stores a hash of the entered e-mail (also for unknown addresses) and of the client address for 15 minutes (after a successful sign-in the address row stays, at 0). `privacy.mail.p1` lists the only reasons for mails and lacks the "already registered" mail. Update both texts (DE/EN)?
+Proposal: yes, one small ticket: draft the wording from the library behaviour, you approve it before the merge.
+Answer:
+
+### Q-006 (E-01 review, not blocking the current tickets): Every sign-in 429 says "Please wait a moment and try again", but the new lockout lasts up to 15 minutes. Show a separate message for `TOO_MANY_ATTEMPTS`?
+Proposal: yes, same ticket as Q-005: name the 15 minutes and point to "forgot password" (clears the account lock, not the address lock); keep today's text for the 60-second rate limit.
+Answer:

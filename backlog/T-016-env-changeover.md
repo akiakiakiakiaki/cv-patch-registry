@@ -2,7 +2,7 @@
 id: T-016
 title: Verify the env changeover and update README and .env.example
 type: chore
-status: ready
+status: in_progress
 epic: E-02
 priority: P1
 complexity: S
@@ -33,6 +33,7 @@ As the developer I want one verified list of every environment variable change s
 - Typecheck and unit tests green (no code change expected).
 
 ## Implementation notes
+- From the E-01 review: the Architecture table in `README.md` still names `mail-types.ts`, `providers/` and `mail-config.ts` as the mail port. The port is `@mi/mail`; new providers go into the library. Update that row too.
 - Developer (2026-12-08): the "Verified changeover" section must list `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION` under "removed"; `spec.md` section 10 stays unchanged.
 - From the T-011 review: the library rejects a `BETTER_AUTH_SECRET` shorter than 32 characters, and `BETTER_AUTH_URL` is required locally too. List both in "Verified changeover"; replacing the secret signs everyone out (spec section 11).
 - From the T-011 review: state which value `AUTH_REQUIRE_EMAIL_VERIFICATION` needs in Preview and Production. Its `NEXT_PUBLIC_` counterpart was removed in T-013: list it under the differences to the spec table, to be deleted from Vercel only after production is verified and no branch with the old form is still built.
