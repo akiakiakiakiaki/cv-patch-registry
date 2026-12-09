@@ -2,7 +2,7 @@
 id: T-001
 title: Baseline runs green through the kit hooks
 type: chore
-status: ready
+status: done
 epic: E-00
 priority: P0
 complexity: S
