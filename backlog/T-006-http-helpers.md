@@ -2,7 +2,7 @@
 id: T-006
 title: Use @mi/http for origin check, body limits and client address
 type: change
-status: ready
+status: done
 epic: E-01
 priority: P1
 complexity: M

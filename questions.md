@@ -5,7 +5,7 @@ Format:
 ```
 ### Q-001 (T-012, blocked): <question>
 Proposal: <default>
-Answer:
+Answer: Vorschlag. Die App prüft zusätzlich das heutige Limit (wie bisher gezählt), die Spec bleibt unverändert. (2026-12-08)
 ```
 
 ### Q-001 (T-005, blocked): The library counts the 80-character name limit in code points, so the server accepts longer names than today (e.g. 80 emoji = 160 UTF-16 units). Accept this, or keep today's limit?
