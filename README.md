@@ -33,7 +33,7 @@ Visitors can try everything without an account; their patches stay in the browse
 ### Accounts
 
 - **First-run setup**: a new instance has no accounts and nobody can register. The operator opens `/setup`, enters the `SETUP_TOKEN` set for the instance and creates the owner account (verified address, signed in right away), optionally with a starter pack: the Behringer Proton as an approved synth with its panel and the private example patch "Misty". Wrong tokens lock the client out for 15 minutes after five attempts. Once any account exists, the setup is gone for good; `SETUP_TOKEN` can then be removed.
-- Register and sign in with email and password. The login page links to a password reset form. Sign-in, registration and password reset are rate limited per address; the counters live in the database, so the limits hold across all server instances.
+- Register and sign in with email and password. The login page links to a password reset form. Sign-in, registration and password reset are rate limited per address; the counters live in the database, so the limits hold across all server instances. After five wrong passwords within 15 minutes, sign-in is locked for that email address and that client until the window ends; a password reset lifts the lock of the email address.
 - With email verification switched on (`AUTH_REQUIRE_EMAIL_VERIFICATION` and `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION`), the form shows where the mail went after registering and offers to send it again once a minute. The link in the mail signs the new account in and welcomes it.
 - Display names are unique, without regard to case and outer spaces. The registration form and the settings check while typing whether a name is free; saving checks again.
 - Signed-in users find their name and picture at the top right. Its menu (on hover, click or keyboard) leads to the admin area (admins only) and the settings, and signs out.
@@ -126,11 +126,11 @@ With nvm installed, the hooks use the Node version from `.nvmrc`, also when star
 
 | Variable                                      | Purpose                                                                                                                              |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `BETTER_AUTH_SECRET`                          | Session secret. Required outside local development.                                                                                  |
-| `BETTER_AUTH_URL`                             | Public base URL, e.g. `http://localhost:3000`.                                                                                       |
-| `AUTH_REQUIRE_EMAIL_VERIFICATION`             | `true` blocks sign-in until the address is verified.                                                                                 |
+| `BETTER_AUTH_SECRET`                          | Session secret, at least 32 characters. Required.                                                                                    |
+| `BETTER_AUTH_URL`                             | Public base URL, e.g. `http://localhost:3000`. Required; Vercel previews use their own address.                                     |
+| `AUTH_REQUIRE_EMAIL_VERIFICATION`             | `true` blocks sign-in until the address is verified. Unset: off locally, on in production.                                          |
 | `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION` | Same flag for the client, which shows the "check your mail" view with "send again".                                                  |
-| `HTTP_CLIENT_IP_HEADER`                       | Request header the hosting sets to the client address (Vercel: `x-real-ip`); wrong setup tokens are counted per client by it. Unset, all clients share one count. |
+| `HTTP_CLIENT_IP_HEADER`                       | Request header the hosting sets to the client address (Vercel: `x-real-ip`); sign-in limits and wrong setup tokens are counted per client by it. Required in production (`none`: all clients share one count). |
 | `MAIL_PROVIDER`                               | `console` (default outside production) or `brevo`. Required in production.                                                           |
 | `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME`        | Sender, on a domain the mail service has verified.                                                                                   |
 | `BREVO_API_KEY`                               | Server-only API key for `MAIL_PROVIDER=brevo`.                                                                                       |
