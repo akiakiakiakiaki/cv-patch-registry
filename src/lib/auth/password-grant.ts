@@ -15,12 +15,11 @@ export const PASSWORD_GRANT_HEADER = "x-password-grant";
 /** Long enough for a safety backup, the file uploads and the restore, or a few admin actions in a row; short enough to be useless when stolen later. */
 export const PASSWORD_GRANT_TTL_MS = 15 * 60 * 1000;
 
+/** The signing secret: BETTER_AUTH_SECRET, at least 32 characters, in every environment (there is no fallback). */
 function grantSecret(): string {
   const secret = process.env.BETTER_AUTH_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === "production") throw new Error("BETTER_AUTH_SECRET is required for password grants");
-  // Like Better Auth itself, local development works without a configured secret.
-  return "local-development-backup-grant-secret";
+  if (!secret || secret.length < 32) throw new Error("BETTER_AUTH_SECRET (at least 32 characters) is required for password grants");
+  return secret;
 }
 
 function signature(userId: string, expiresAt: number, secret: string): string {

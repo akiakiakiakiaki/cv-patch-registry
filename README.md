@@ -88,7 +88,7 @@ pnpm dev
 
 Open <http://localhost:3000>.
 
-Environment files are local and are not committed. Start with `.env.example`, copy it to `.env.development.local`, and adjust the values there as needed. Next.js loads `.env.development.local` automatically.
+Environment files are local and are not committed. Start with `.env.example`, copy it to `.env.development.local`, and adjust the values there as needed. Next.js loads `.env.development.local` automatically. `BETTER_AUTH_SECRET` (at least 32 characters) must be set there: password grants (backups, role changes, account deletion) refuse to work without it.
 
 Set `DEVELOPMENT=true` in `.env.development.local` to show "Development mode · dev database" in the footer, so a development instance is not mistaken for production.
 
