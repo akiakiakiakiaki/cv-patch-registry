@@ -2,7 +2,7 @@
 id: T-018
 title: Delete the app modules replaced by the library
 type: chore
-status: ready
+status: done
 epic: E-02
 priority: P1
 complexity: M

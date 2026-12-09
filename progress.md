@@ -27,3 +27,4 @@
 - T-016 env changeover verified (see ticket), README and .env.example updated: typecheck, 1044 unit tests green; AC1 search confirmed by the developer (Q-007); review FIX round; merged.
 - T-021 privacy texts and lockout message: typecheck, 1047 unit tests, auth e2e, build green; review OK; merged. Q-008 open.
 - T-017 manual check checklist (docs/manual-check-mi-common-libs.md): docs only, trivial, no review; merged. T-018 waits for the developer's manual check.
+- T-018 obsolete modules deleted (33 files, -778 lines): typecheck, 1023 unit tests, e2e, build green, no migration; review OK; merged. AC4 exception: old env names only in negative assertions in tests/unit/storage-wiring.test.ts.
