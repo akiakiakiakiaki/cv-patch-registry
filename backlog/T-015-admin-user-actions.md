@@ -2,7 +2,7 @@
 id: T-015
 title: Decide on library admin actions for role change and deactivation
 type: spike
-status: ready
+status: in_progress
 epic: E-01
 priority: P2
 complexity: S
