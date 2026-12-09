@@ -2,7 +2,7 @@
 id: T-009
 title: Use @mi/db for the database connection
 type: change
-status: ready
+status: done
 epic: E-01
 priority: P1
 complexity: M
