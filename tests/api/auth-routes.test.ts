@@ -25,15 +25,20 @@ type Route = typeof import("@/app/api/auth/[...all]/route");
 let route: Route;
 
 /** Every request comes from its own address, so the rate limits do not get in the way. */
-function post(path: string, body: unknown): Promise<Response> {
+function post(path: string, body: unknown, cookie?: string): Promise<Response> {
   client += 1;
   return route.POST(
     new Request(`http://localhost:3000/api/auth${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json", origin: "http://localhost:3000", "x-real-ip": `10.0.0.${client}` },
+      headers: { "content-type": "application/json", origin: "http://localhost:3000", "x-real-ip": `10.0.0.${client}`, ...(cookie ? { cookie } : {}) },
       body: JSON.stringify(body),
     }),
   );
+}
+
+async function sessionOf(cookie: string): Promise<unknown> {
+  const response = await route.GET(new Request("http://localhost:3000/api/auth/get-session", { headers: { cookie } }));
+  return response.json();
 }
 
 /** Sends what the requests left for after the response and returns the recipients. */
@@ -121,8 +126,12 @@ describe("auth routes without e-mail verification", () => {
     expect(await deliverMails()).toEqual([]);
   });
 
-  it("signs out", async () => {
-    expect((await post("/sign-out", {})).status).toBe(200);
+  it("signs out and ends the session", async () => {
+    const signedUp = await post("/sign-up/email", { name: "Leaver", email: "leaver@example.test", password: PASSWORD });
+    const cookie = signedUp.headers.get("set-cookie")!.split(";")[0]!;
+    expect(await sessionOf(cookie)).toMatchObject({ user: { email: "leaver@example.test" } });
+    expect((await post("/sign-out", {}, cookie)).status).toBe(200);
+    expect(await sessionOf(cookie)).toBeNull();
   });
 
   it("refuses a deactivated account", async () => {
