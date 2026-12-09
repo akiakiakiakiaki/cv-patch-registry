@@ -9,7 +9,7 @@ complexity: M
 model: auto
 areas: [infra, auth]
 platforms: [web]
-depends_on: [T-017, T-020]
+depends_on: [T-017, T-020, T-021]
 requires_approval: true
 desktop_enhancement: false
 ---

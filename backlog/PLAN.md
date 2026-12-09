@@ -39,8 +39,10 @@ T-005 to T-009 are independent of each other. T-019 has a higher number than its
 | Order | ID | Title | Cx | Areas | Depends on |
 |---|---|---|---|---|---|
 | 17 | T-016 | Verify the env changeover and update README and .env.example | S | docs, infra | T-004, T-006–T-009, T-012–T-015 |
-| 18 | T-017 | Manual checklist for the developer's integration check | S | docs, test | T-016 |
-| 19 | T-018 | Delete the app modules replaced by the library (**requires approval**) | M | infra, auth | T-017 |
+| 18 | T-020 | Install a single copy of next by pinning @types/node | S | infra | T-014 |
+| 19 | T-021 | Privacy policy and sign-in lockout message match the library behaviour | S | ui, auth | T-015 |
+| 20 | T-017 | Manual checklist for the developer's integration check | S | docs, test | T-016 |
+| 21 | T-018 | Delete the app modules replaced by the library (**requires approval**) | M | infra, auth | T-017, T-020, T-021 |
 
 ## Milestones
 1. **After E-00 (developer):** Follow the "Developer steps" in T-004: create the token, set the Vercel variable and the Install Command. Then push the branch, and the preview should build. Nothing user-visible changes yet.
@@ -54,7 +56,7 @@ T-005 to T-009 are independent of each other. T-019 has a higher number than its
 - **Demo check:** not planned. There is no UI change apart from messages; the manual check covers the forms.
 
 ## Quota estimate
-- 19 tickets: 8 × S, 11 × M, 0 × L.
+- 21 tickets: 10 × S, 11 × M, 0 × L (T-020 and T-021 added during the build).
 - S without auth/security runs on haiku; S with auth/security, and all M, run on sonnet. That means 4 × haiku and 15 × sonnet implementer runs.
 - On top: 3 epic reviews (sonnet) and 1 `/security-check` (opus).
 - Rough Pro quota: several 5-hour windows. The order allows pauses after every ticket.

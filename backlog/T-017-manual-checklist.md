@@ -32,6 +32,7 @@ As the developer I want a short, safe checklist so that I can verify the integra
 - Review only (docs). Each step names a route or screen that exists (checked by the implementer).
 
 ## Implementation notes
+- The checklist covers the locked sign-in message and the privacy policy texts from T-021.
 - Written in English like all repo files; the developer may ask for a German copy in chat.
 
 ## Definition of Done

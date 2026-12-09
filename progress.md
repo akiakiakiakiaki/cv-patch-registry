@@ -23,3 +23,4 @@
 - T-020 single next copy (@types/node pin, dedupe removed): typecheck, 1022 unit tests, build green; e2e one WebKit cable test flaked once, green on re-run; review OK; merged.
 - T-015 library role change adopted, deactivation stays in the app: typecheck, unit tests, admin e2e green; review FIX round (accepted limit recorded); merged.
 - E-01 done; epic review: two text points escalated (Q-005, Q-006), cleanups noted in T-016/T-018.
+- T-016 env changeover: blocked on Q-007 (search refused by permission check); docs committed on branch, not merged. T-021 added, waits for text approval.
