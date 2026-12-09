@@ -36,8 +36,8 @@ export default defineConfig({
     stdout: "ignore",
     stderr: "pipe",
     env: {
-      PATCH_DB_PROVIDER: "pglite",
-      PATCH_DB_DIR: E2E_DATABASE_DIRECTORY,
+      DB_DRIVER: "pglite",
+      DB_PGLITE_DIR: E2E_DATABASE_DIRECTORY,
       DATABASE_URL: "",
       STORAGE_PROVIDER: "local",
       // Local uploads are served under /assets/uploads (see src/app/assets/uploads).

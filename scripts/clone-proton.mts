@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { user } from "@/lib/db/auth-schema";
-import { closeDatabase, ensureDatabase, getDatabase } from "@/lib/db/client";
+import { ensureDatabase, getDatabase } from "@/lib/db/client";
 import { getStorage } from "@/lib/storage";
 import { cloneLegacyProton } from "@/lib/synths/proton-clone-service";
 
@@ -26,7 +26,7 @@ if (!ownerEmail) {
   process.exit(1);
 }
 
-const handle = getDatabase();
+const handle = await getDatabase();
 let exitCode = 0;
 try {
   await ensureDatabase(handle);
@@ -61,6 +61,6 @@ try {
   console.error(error instanceof Error ? error.message : error);
   exitCode = 1;
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }
 process.exit(exitCode);

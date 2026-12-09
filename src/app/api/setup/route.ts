@@ -46,8 +46,9 @@ export async function POST(request: Request) {
     starter = installed.ok ? "installed" : "failed";
   }
   // Signed in right away; if that fails the account still exists and the sign-in page works.
-  const signedIn = await getAuth()
-    .api.signInEmail({ body: { email: body.data.email.trim().toLowerCase(), password: body.data.password }, headers: request.headers })
+  const auth = await getAuth();
+  const signedIn = await auth.api
+    .signInEmail({ body: { email: body.data.email.trim().toLowerCase(), password: body.data.password }, headers: request.headers })
     .then(() => true)
     .catch(() => false);
   return NextResponse.json({ ok: true, signedIn, starterPack: starter }, { status: 201, headers: { "Cache-Control": "no-store" } });

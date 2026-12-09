@@ -4,11 +4,11 @@
  *
  *   pnpm tags:capitalize [--apply]
  */
-import { closeDatabase, ensureDatabase, getDatabase } from "@/lib/db/client";
+import { ensureDatabase, getDatabase } from "@/lib/db/client";
 import { capitalizeTagLabels } from "@/lib/repositories/tags-repository";
 
 const apply = process.argv.includes("--apply");
-const handle = getDatabase();
+const handle = await getDatabase();
 let exitCode = 0;
 try {
   await ensureDatabase(handle);
@@ -21,6 +21,6 @@ try {
   console.error(error instanceof Error ? error.message : error);
   exitCode = 1;
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }
 process.exit(exitCode);

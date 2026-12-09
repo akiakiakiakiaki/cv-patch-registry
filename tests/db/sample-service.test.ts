@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import { insertAsset } from "@/lib/repositories/assets-repository";
 import { AppLocalStorage } from "@/lib/storage/app-local-storage";
@@ -28,9 +29,9 @@ let patchId: string;
 let uploadRoot: string;
 
 async function setupDatabase() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
-  return { db: handle.db, close: () => handle.client.close() };
+  return { db: handle.db, close: () => handle.close() };
 }
 
 // The fixtures use the legacy Proton, which is hidden by default.

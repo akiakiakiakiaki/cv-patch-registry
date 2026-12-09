@@ -138,19 +138,19 @@ With nvm installed, the hooks use the Node version from `.nvmrc`, also when star
 | `DEVELOPMENT`                                 | `true` shows "Development mode · dev database" in the footer. `false` or unset in production.                                     |
 | `SETUP_TOKEN`                                 | Secret for the first-run setup at `/setup` (at least 32 random characters, e.g. `openssl rand -base64 32`). Only used while no account exists. |
 | `PRIVACY_CONTACT_NAME` / `PRIVACY_CONTACT_EMAIL` | Controller named in the privacy policy (`/privacy`). Without both, the policy has no contact block. Set them in production.     |
-| `PATCH_DB_PROVIDER`                           | `pglite` (default) or `postgres`. Supabase also uses `postgres` here.                                                                |
-| `PATCH_DB_DIR`                                | Optional database directory. Defaults to `.data/pglite`.                                                                             |
-| `DATABASE_URL`                                | PostgreSQL connection string. Required with `PATCH_DB_PROVIDER=postgres`; use the Supabase database connection string if applicable. |
-| `PATCH_DB_POOL_MAX`                           | PostgreSQL client connections per app process. Defaults to `1`; increase only if the app shows connection queuing.                   |
+| `DB_DRIVER`                                   | Required: `pglite` or `postgres`. Supabase also uses `postgres` here.                                                                |
+| `DB_PGLITE_DIR`                               | PGlite database directory. Required with `DB_DRIVER=pglite`; `.data/pglite` for a local instance.                                    |
+| `DATABASE_URL`                                | PostgreSQL connection string. Required with `DB_DRIVER=postgres`; use the Supabase database connection string if applicable.         |
+| `DB_POOL_MAX`                                 | PostgreSQL client connections per app process. Defaults to `1`; increase only if the app shows connection queuing.                   |
 | `STORAGE_PROVIDER`                            | Required: `local` or `supabase`. Vercel requires `supabase`.                                                                          |
 | `STORAGE_LOCAL_DIR`                           | Upload directory, required with `local`. Use `public/assets/uploads`, so files stay reachable under `/assets/uploads`.                |
 | `SUPABASE_URL`                                | Supabase project URL. Required for Supabase Storage.                                                                                  |
 | `SUPABASE_STORAGE_BUCKET`                     | Existing Storage bucket name; default example: `patch-assets`.                                                                        |
 | `SUPABASE_SECRET_KEY`                         | Server-only Supabase secret key for Storage uploads and deletes.                                                                      |
 
-PGlite uses a lock file next to its data directory, so only one process opens that directory. A stale lock from a killed process is taken over automatically. On Ctrl+C or SIGTERM the database is closed cleanly. Use a different `PATCH_DB_DIR` to run a second instance on purpose. PostgreSQL is managed by its server and has no local directory lock.
+PGlite uses a lock file next to its data directory, so only one process opens that directory. A stale lock from a killed process is taken over automatically. On Ctrl+C or SIGTERM the database is closed cleanly. Use a different `DB_PGLITE_DIR` to run a second instance on purpose. PostgreSQL is managed by its server and has no local directory lock.
 
-With the values of `.env.example`, data lives in an embedded Postgres (PGlite) in `.data/pglite`, and uploaded panels and samples in `public/assets/uploads/`; both paths are ignored by git. To use local PGlite, set `PATCH_DB_PROVIDER=pglite` (or leave it unset). To use a PostgreSQL server, set `PATCH_DB_PROVIDER=postgres` and provide `DATABASE_URL`. The same Drizzle schema and SQL migrations are used for both. Better Auth continues to own users, password verification and sessions in either mode; Supabase Auth is not enabled. Switching providers points the app at a different database and does not copy existing data between them. The PostgreSQL pool defaults to one connection per process; increase `PATCH_DB_POOL_MAX` only when an always-on server shows queuing.
+With the values of `.env.example`, data lives in an embedded Postgres (PGlite) in `.data/pglite`, and uploaded panels and samples in `public/assets/uploads/`; both paths are ignored by git. There is no default database: for local PGlite, set `DB_DRIVER=pglite` and `DB_PGLITE_DIR`. To use a PostgreSQL server, set `DB_DRIVER=postgres` and provide `DATABASE_URL`. The same Drizzle schema and SQL migrations are used for both. Better Auth continues to own users, password verification and sessions in either mode; Supabase Auth is not enabled. Switching providers points the app at a different database and does not copy existing data between them. The PostgreSQL pool defaults to one connection per process; increase `DB_POOL_MAX` only when an always-on server shows queuing.
 
 ## Backups
 
@@ -160,7 +160,7 @@ With the values of `.env.example`, data lives in an embedded Postgres (PGlite) i
 
 ## Hosting notes
 
-- For Vercel, set `PATCH_DB_PROVIDER=postgres`, `DATABASE_URL`, and `PATCH_DB_POOL_MAX=1`. Use the Supabase transaction pooler connection string for serverless requests. The application applies SQL migrations from `drizzle/` at startup; Next.js includes those files in server traces.
+- For Vercel, set `DB_DRIVER=postgres`, `DATABASE_URL`, and `DB_POOL_MAX=1`. Use the Supabase transaction pooler connection string for serverless requests. The application applies SQL migrations from `drizzle/` at startup; Next.js includes those files in server traces.
 - Set `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET`, and the server-only `SUPABASE_SECRET_KEY` on Vercel. Create that bucket in Supabase Storage as a public bucket. Uploads and deletes go through the app's authenticated API routes.
 - Keep `BETTER_AUTH_SECRET` and the production `BETTER_AUTH_URL` set in Vercel. Preview deployments use Vercel's deployment URL for Better Auth automatically. Supabase Auth is not used.
 - Set `HTTP_CLIENT_IP_HEADER=x-real-ip` on Vercel. On another host, name a header that your proxy sets or overwrites, otherwise clients can forge their address.
@@ -177,7 +177,7 @@ The app talks to outside services through small interfaces, so a service can be 
 | --- | --- | --- | --- | --- |
 | Mail | `MailProvider` in `src/lib/mail/mail-types.ts` | `console`, `brevo` | `MAIL_PROVIDER` | A class in `src/lib/mail/providers/` and an entry in `PROVIDERS` in `src/lib/mail/mail-config.ts`. |
 | Files (panels, samples) | `StorageProvider` from `@mi/storage` (shared library) | `local`, `supabase` | `STORAGE_PROVIDER` | A provider (e.g. for S3 or R2) in the library and a case in `src/lib/storage/index.ts`. |
-| Database | Drizzle ORM, one schema and one set of SQL migrations | PGlite, PostgreSQL | `PATCH_DB_PROVIDER` | Any PostgreSQL host (e.g. Neon, Amazon RDS, an own server) needs only its `DATABASE_URL`. |
+| Database | Drizzle ORM, one schema and one set of SQL migrations | PGlite, PostgreSQL | `DB_DRIVER` | Any PostgreSQL host (e.g. Neon, Amazon RDS, an own server) needs only its `DATABASE_URL`. |
 
 Sign-in is handled by Better Auth, built in, with accounts and sessions in the app's own database. The app runs on Vercel or on any Node.js server with `next start`.
 

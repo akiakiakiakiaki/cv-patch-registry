@@ -1,15 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { clearPasswordFailures, LOCK_WINDOW_MS, MAX_PASSWORD_FAILURES, recordPasswordFailure, passwordLockedUntil } from "@/lib/auth/password-attempts";
 
 const T0 = new Date("2026-11-28T09:00:00Z");
 const at = (ms: number) => new Date(T0.getTime() + ms);
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
-  return { db: handle.db, cleanup: () => handle.client.close() };
+  return { db: handle.db, cleanup: () => handle.close() };
 }
 
 describe("wrong backup passwords", () => {

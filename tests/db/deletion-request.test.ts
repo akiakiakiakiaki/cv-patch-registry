@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import type { MailContent } from "@/lib/mail/mail-templates";
 import type { Mailer } from "@/lib/mail/mailer";
@@ -9,7 +10,7 @@ import { requestAccountDeletion } from "@/lib/users/deletion-request";
 const REVIEW_URL = "https://app.example/admin/users";
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   await db.insert(user).values([
@@ -19,7 +20,7 @@ async function setup() {
   ]);
   const sent: Array<{ to: string; content: MailContent }> = [];
   const mailer: Mailer = { send: vi.fn(async (to, content) => void sent.push({ to: to.email, content })) };
-  return { db, mailer, sent, cleanup: () => handle.client.close() };
+  return { db, mailer, sent, cleanup: () => handle.close() };
 }
 
 describe("asking for the own account to be deleted", () => {

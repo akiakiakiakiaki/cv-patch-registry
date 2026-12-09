@@ -16,7 +16,8 @@ const TOKEN = "s3tup-token-with-enough-random-characters-0123456789";
 const OWNER = { name: "Olga Owner", email: "olga@example.test", password: "olga-password-1" };
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   process.env.BETTER_AUTH_SECRET = "test-secret-that-is-long-enough-for-better-auth-0123456789";
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
   vi.stubEnv("SETUP_TOKEN", TOKEN);
@@ -34,7 +35,7 @@ const post = (path: string, body: unknown, client = "10.1.0.1") =>
 describe("first-run setup over HTTP", () => {
   it("closes registration until the owner exists, then creates the owner once", async () => {
     const { getAuth } = await import("@/lib/auth");
-    await expect(getAuth().api.signUpEmail({ body: { name: "Early", email: "early@example.test", password: "early-password-1" } })).rejects.toMatchObject({
+    await expect((await getAuth()).api.signUpEmail({ body: { name: "Early", email: "early@example.test", password: "early-password-1" } })).rejects.toMatchObject({
       body: { code: "SETUP_REQUIRED" },
     });
 
@@ -53,17 +54,17 @@ describe("first-run setup over HTTP", () => {
     // A real account: owner, verified, and the password signs in.
     const { getDatabase } = await import("@/lib/db/client");
     const { user } = await import("@/lib/db/schema");
-    const accounts = await getDatabase().db.select().from(user);
+    const accounts = await (await getDatabase()).db.select().from(user);
     expect(accounts).toHaveLength(1);
     expect(accounts[0]).toMatchObject({ name: "Olga Owner", email: OWNER.email, role: "owner", emailVerified: true });
-    const signedIn = await getAuth().api.signInEmail({ body: { email: OWNER.email, password: OWNER.password } });
+    const signedIn = await (await getAuth()).api.signInEmail({ body: { email: OWNER.email, password: OWNER.password } });
     expect(signedIn.user.id).toBe(accounts[0]!.id);
-    expect((await findSynthBySlug(getDatabase().db, "behringer-proton-v2"))?.ownerId).toBe(accounts[0]!.id);
+    expect((await findSynthBySlug((await getDatabase()).db, "behringer-proton-v2"))?.ownerId).toBe(accounts[0]!.id);
 
     // Closed for good: both steps answer 404, and registration is open.
     expect((await tokenRoute.POST(post("/api/setup/token", { token: TOKEN }))).status).toBe(404);
     expect((await setupRoute.POST(post("/api/setup", { ...OWNER, email: "second@example.test", token: TOKEN }))).status).toBe(404);
-    await getAuth().api.signUpEmail({ body: { name: "Later", email: "later@example.test", password: "later-password-1" } });
+    await (await getAuth()).api.signUpEmail({ body: { name: "Later", email: "later@example.test", password: "later-password-1" } });
   });
 
   it("refuses requests from other sites", async () => {

@@ -2,7 +2,8 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { recordFailedSignIn, recordPasswordChange, recordSignIn } from "@/lib/activity/auth-activity";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { activityLog, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import type { MailContent } from "@/lib/mail/mail-templates";
@@ -16,7 +17,7 @@ const FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefo
 const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   await db.insert(user).values([
@@ -26,7 +27,7 @@ async function setup() {
   const sent: Array<{ to: string; content: MailContent }> = [];
   const mailer: Mailer = { send: vi.fn(async (to, content) => void sent.push({ to: to.email, content })) };
   const entries = () => db.select().from(activityLog).orderBy(activityLog.startedAt);
-  return { db, sent, mailer, entries, cleanup: () => handle.client.close() };
+  return { db, sent, mailer, entries, cleanup: () => handle.close() };
 }
 
 // The fixtures use the legacy Proton, which is hidden by default.

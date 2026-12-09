@@ -37,7 +37,7 @@ function releasePGliteLock(lockPath) {
 
 async function updatePostgres(email, role) {
   if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required when PATCH_DB_PROVIDER=postgres.");
+    throw new Error("DATABASE_URL is required when DB_DRIVER=postgres.");
   }
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
   try {
@@ -52,7 +52,10 @@ async function updatePostgres(email, role) {
 }
 
 async function updatePGlite(email, role) {
-  const configuredDirectory = process.env.PATCH_DB_DIR || path.join(".data", "pglite");
+  const configuredDirectory = process.env.DB_PGLITE_DIR;
+  if (!configuredDirectory) {
+    throw new Error("DB_PGLITE_DIR is required when DB_DRIVER=pglite.");
+  }
   if (configuredDirectory.startsWith("memory://")) {
     throw new Error("Role changes need a file-backed PGlite database.");
   }
@@ -84,12 +87,12 @@ if (!email || !["user", "admin", "owner"].includes(role)) {
   process.exitCode = 2;
 } else {
   try {
-    const provider = process.env.PATCH_DB_PROVIDER ?? "pglite";
+    const provider = process.env.DB_DRIVER;
     const updated = provider === "pglite"
       ? await updatePGlite(email.trim(), role)
       : provider === "postgres"
         ? await updatePostgres(email.trim(), role)
-        : (() => { throw new Error(`Unsupported PATCH_DB_PROVIDER: ${provider}`); })();
+        : (() => { throw new Error("DB_DRIVER must be pglite or postgres."); })();
 
     if (updated === 0) {
       console.error("No account found for that email.");

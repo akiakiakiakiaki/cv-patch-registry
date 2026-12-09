@@ -6,7 +6,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { PANEL_MAX_COUNT, STORAGE_QUOTA_BYTES, UNUSED_PANEL_TTL_MS } from "@/lib/assets/asset-quota";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, user } from "@/lib/db/schema";
 import { insertAsset } from "@/lib/repositories/assets-repository";
 import { AppLocalStorage } from "@/lib/storage/app-local-storage";
@@ -23,14 +24,14 @@ const PNG = (() => {
 })();
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const owner = { id: randomUUID() };
   await db.insert(user).values({ id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true });
   const uploadRoot = mkdtempSync(path.join(tmpdir(), "panel-up-"));
   const storage = new AppLocalStorage({ dir: uploadRoot });
-  return { db, owner, storage, uploadRoot, cleanup: () => handle.client.close() };
+  return { db, owner, storage, uploadRoot, cleanup: () => handle.close() };
 }
 
 type Env = Awaited<ReturnType<typeof setup>>;

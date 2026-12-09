@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 const TOKEN = "s3tup-token-with-enough-random-characters-0123456789";
 
 beforeAll(async () => {
-  vi.stubEnv("PATCH_DB_DIR", "memory://");
+  vi.stubEnv("DB_DRIVER", "pglite");
+  vi.stubEnv("DB_PGLITE_DIR", "memory://");
   vi.stubEnv("SETUP_TOKEN", TOKEN);
   const { serverDatabase } = await import("@/lib/db/server");
   await serverDatabase();

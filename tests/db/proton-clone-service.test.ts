@@ -13,7 +13,8 @@ import {
   buildProtonCloneLayout,
   cloneControlId,
 } from "@/lib/adapters/proton-legacy-migration-adapter";
-import { createDatabase, ensureDatabase, type Database } from "@/lib/db/client";
+import { ensureDatabase, type Database } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, patches, synths, user } from "@/lib/db/schema";
 import { categoryStateKey } from "@/lib/domain/switch-categories";
 import { attachSample } from "@/lib/patches/sample-service";
@@ -50,10 +51,10 @@ beforeEach(() => {
 
 beforeEach(async () => {
   process.env.FEATURE_AUDIO = "true";
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   db = handle.db;
-  close = () => handle.client.close();
+  close = () => handle.close();
   uploadRoot = mkdtempSync(path.join(tmpdir(), "clone-up-"));
   storage = new AppLocalStorage({ dir: uploadRoot });
   await db.insert(user).values([

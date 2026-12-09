@@ -10,12 +10,13 @@ const member = { id: "route-member", role: "user" };
 const leaver = { id: "route-leaver", role: "user" };
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values(
+  await (await getDatabase()).db.insert(user).values(
     [owner, admin, member, leaver].map((account) => ({ ...account, role: account.role as "user" | "admin" | "owner", name: account.id, email: `${account.id}@example.test`, emailVerified: false })),
   );
 });

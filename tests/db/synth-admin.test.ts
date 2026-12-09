@@ -4,7 +4,8 @@ import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, patches, synthRevisions, user } from "@/lib/db/schema";
 import { canEditSynth, canSeeSynth } from "@/lib/domain/policy";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
@@ -29,7 +30,7 @@ const SLUG = "new-synth";
 
 /** A database with an owner's new synth (unapproved), plus another user and an admin. */
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const uploadRoot = mkdtempSync(path.join(tmpdir(), "approval-up-"));
@@ -52,7 +53,7 @@ async function setup() {
   });
   if (!created.ok) throw new Error("synth failed");
   const panelFile = path.join(uploadRoot, panel.panel.url.split("/").pop()!);
-  return { db, storage, uploadRoot, panelId: panel.panel.id, panelFile, owner, stranger, admin, cleanup: () => handle.client.close() };
+  return { db, storage, uploadRoot, panelId: panel.panel.id, panelFile, owner, stranger, admin, cleanup: () => handle.close() };
 }
 
 const slugsFor = async (env: Awaited<ReturnType<typeof setup>>, viewer: { id: string; role: string } | null) =>

@@ -57,13 +57,14 @@ async function uploadPanel(): Promise<string> {
 }
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   storageRoot.dir = mkdtempSync(path.join(tmpdir(), "route-uploads-"));
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values([
+  await (await getDatabase()).db.insert(user).values([
     { id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true },
     { id: stranger.id, name: "Stranger", email: `${stranger.id}@example.test`, emailVerified: true },
   ]);
@@ -239,7 +240,7 @@ describe("creating a synth notifies admins", () => {
     const { ConsoleMailProvider } = await import("@mi/mail");
     const { getDatabase } = await import("@/lib/db/client");
     const { user } = await import("@/lib/db/schema");
-    await getDatabase().db.insert(user).values({ id: admin.id, name: "Admin", email: `${admin.id}@example.test`, emailVerified: true, role: "admin" }).onConflictDoNothing();
+    await (await getDatabase()).db.insert(user).values({ id: admin.id, name: "Admin", email: `${admin.id}@example.test`, emailVerified: true, role: "admin" }).onConflictDoNothing();
     const send = vi.spyOn(ConsoleMailProvider.prototype, "send").mockRejectedValueOnce(new Error("down"));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     session.user = owner;

@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { getDatabase } from "../db/client";
+import { getDatabase, type Database } from "../db/client";
 import * as authSchema from "../db/auth-schema";
 import { resolveLocale } from "../../i18n/config";
 import { getMailer } from "../mail/mailer";
@@ -33,13 +33,13 @@ type AuthContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
  * Signing up and changing the profile: the name must be usable and not used by another account, and the picture
  * cannot be set this way (see profile-rules). The database check here is what counts; the form only asks ahead.
  */
-async function checkDisplayName(ctx: AuthContext): Promise<void> {
+async function checkDisplayName(db: Database, ctx: AuthContext): Promise<void> {
   const body = (ctx.body ?? {}) as Record<string, unknown>;
   const problem = ctx.path === "/update-user" ? profileChangeProblem(body) : displayNameProblem(body.name);
   if (problem) throw new APIError("BAD_REQUEST", { message: problem });
   if (typeof body.name !== "string") return;
   const self = ctx.path === "/update-user" ? (await getSessionFromCtx(ctx))?.user.id : undefined;
-  if (await isDisplayNameTaken(getDatabase().db, body.name, self)) {
+  if (await isDisplayNameTaken(db, body.name, self)) {
     throw new APIError("BAD_REQUEST", { message: "This name is already taken", code: NAME_TAKEN });
   }
 }
@@ -52,7 +52,7 @@ export function secureCookiesFor(nodeEnv: string | undefined, baseUrl: string | 
   return nodeEnv === "production" && !baseUrl?.startsWith("http://");
 }
 
-function createAuth() {
+function createAuth(db: Database) {
   const requireEmailVerification = process.env.AUTH_REQUIRE_EMAIL_VERIFICATION === "true";
   const previewBaseUrl = process.env.VERCEL === "1"
     && process.env.VERCEL_ENV === "preview"
@@ -61,7 +61,7 @@ function createAuth() {
     : undefined;
 
   return betterAuth({
-    database: drizzleAdapter(getDatabase().db, { provider: "pg", schema: authSchema }),
+    database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: previewBaseUrl ?? process.env.BETTER_AUTH_URL,
     advanced: { useSecureCookies: secureCookiesFor(process.env.NODE_ENV, previewBaseUrl ?? process.env.BETTER_AUTH_URL) },
@@ -94,7 +94,7 @@ function createAuth() {
       requireEmailVerification,
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: async ({ user }) => {
-        await recordPasswordChange({ db: getDatabase().db, mailer: getMailer }, user.id, "reset");
+        await recordPasswordChange({ db, mailer: getMailer }, user.id, "reset");
       },
       sendResetPassword: async ({ user, url }, request) => {
         await getMailer().send({ email: user.email, name: user.name }, passwordResetMail(localeOf(request), url));
@@ -115,14 +115,14 @@ function createAuth() {
       // A deactivated account keeps its session (so the app can tell it why), but may not use it for anything else.
       before: createAuthMiddleware(async (ctx) => {
         // Until the setup has created the owner, nobody registers: the first account is always the owner's.
-        if (ctx.path === "/sign-up/email" && !(await hasAnyAccount(getDatabase().db))) {
+        if (ctx.path === "/sign-up/email" && !(await hasAnyAccount(db))) {
           throw new APIError("FORBIDDEN", { message: "This instance is not set up yet", code: SETUP_REQUIRED });
         }
-        if (ctx.path === "/update-user" || ctx.path === "/sign-up/email") await checkDisplayName(ctx);
+        if (ctx.path === "/update-user" || ctx.path === "/sign-up/email") await checkDisplayName(db, ctx);
         if (ctx.path === "/sign-out") {
           // Recorded before: afterwards the session is gone.
           const leaving = await getSessionFromCtx(ctx);
-          if (leaving) await recordActivity(getDatabase().db, { action: "auth.sign-out", actorId: leaving.user.id });
+          if (leaving) await recordActivity(db, { action: "auth.sign-out", actorId: leaving.user.id });
         }
         if (ALLOWED_WHEN_DISABLED.has(ctx.path)) return;
         const current = await getSessionFromCtx(ctx);
@@ -133,7 +133,6 @@ function createAuth() {
       // The activity log: what succeeded or failed (see auth-activity).
       after: createAuthMiddleware(async (ctx) => {
         const failed = ctx.context.returned instanceof APIError;
-        const db = getDatabase().db;
         if (ctx.path === "/sign-in/email" && failed) await recordFailedSignIn(db, (ctx.body as { email?: unknown } | undefined)?.email);
         if (failed) return;
         const userId = ctx.context.newSession?.user.id ?? ctx.context.session?.user.id;
@@ -146,7 +145,7 @@ function createAuth() {
       user: {
         create: {
           after: async (created) => {
-            await recordActivity(getDatabase().db, { action: "auth.sign-up", actorId: created.id });
+            await recordActivity(db, { action: "auth.sign-up", actorId: created.id });
           },
         },
       },
@@ -155,11 +154,11 @@ function createAuth() {
           // Not for the new session a password change starts: that is recorded as the change.
           after: async (session, context) => {
             if (context?.path === "/change-password") return;
-            await recordSignIn({ db: getDatabase().db, mailer: getMailer }, session);
+            await recordSignIn({ db, mailer: getMailer }, session);
           },
           // A deactivated account gets no new session, whichever way it signs in.
           before: async (session) => {
-            const account = await findUserById(getDatabase().db, session.userId);
+            const account = await findUserById(db, session.userId);
             if (account?.disabledAt) throw new APIError("FORBIDDEN", { message: "Account disabled", code: ACCOUNT_DISABLED });
           },
         },
@@ -169,10 +168,15 @@ function createAuth() {
   });
 }
 
-let instance: ReturnType<typeof createAuth> | undefined;
+let instance: Promise<ReturnType<typeof createAuth>> | undefined;
 
 /** Created on first use, so importing this module does not require BETTER_AUTH_SECRET (e.g. during the build). */
 export function getAuth() {
-  instance ??= createAuth();
+  instance ??= getDatabase()
+    .then(({ db }) => createAuth(db))
+    .catch((error: unknown) => {
+      instance = undefined;
+      throw error;
+    });
   return instance;
 }
