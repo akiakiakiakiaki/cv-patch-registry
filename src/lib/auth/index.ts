@@ -3,6 +3,7 @@ import { readHttpConfig } from "@mi/http";
 import { nextAuthPlugins } from "@mi/next";
 import { after } from "next/server";
 import { APP_SENDER_NAME, getMailer, type Mailer } from "../mail/mailer";
+import { appAuthMails } from "../mail/auth-mails";
 import { getDatabase, type Database } from "../db/client";
 import * as authSchema from "../db/auth-schema";
 import { patchRegistryAuth } from "./patch-registry-auth";
@@ -19,6 +20,12 @@ function authEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return result;
 }
 
+/** The auth settings, and the page the "already registered" mail links to. */
+function authSettings(env: NodeJS.ProcessEnv) {
+  const config = readAuthConfig(authEnv(env));
+  return { config, forgotPasswordUrl: new URL("/forgot-password", config.baseUrl).toString() };
+}
+
 /** Configured on the first mail, so a missing mail setting does not stop sign-ins. */
 const mailer: Mailer = { send: (to, content) => getMailer().send(to, content) };
 
@@ -27,8 +34,9 @@ function authOptions(db: Database): CreateAuthOptions {
     db,
     tables: authSchema,
     mailer,
-    config: readAuthConfig(authEnv(process.env)),
+    ...authSettings(process.env),
     appName: APP_SENDER_NAME,
+    mails: appAuthMails,
     clientIpHeader: readHttpConfig().clientIpHeader,
     // Mails leave after the response; `after` keeps a serverless function alive until they are sent.
     defer: (task) => after(task),

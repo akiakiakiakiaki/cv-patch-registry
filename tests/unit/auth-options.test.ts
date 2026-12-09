@@ -55,6 +55,7 @@ describe("how the app creates auth", () => {
     expect(options.config).toMatchObject({ secret: SECRET, baseUrl: "https://registry.example" });
     expect(options.appName).toBe("CV Patch Registry");
     expect(options.clientIpHeader).toBe("x-real-ip");
+    expect(options.forgotPasswordUrl).toBe("https://registry.example/forgot-password");
   });
 
   it("sends through the app's mailer", async () => {
@@ -80,6 +81,7 @@ describe("how the app creates auth", () => {
     const { getAuth } = await import("@/lib/auth");
     await getAuth();
     expect((calls.options.at(-1) as CreateAuthOptions).config.baseUrl).toBe("https://branch-abc.vercel.app");
+    expect((calls.options.at(-1) as CreateAuthOptions).forgotPasswordUrl).toBe("https://branch-abc.vercel.app/forgot-password");
   });
 
   it("keeps BETTER_AUTH_URL outside previews", async () => {

@@ -35,8 +35,7 @@ describe("password reset", () => {
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
     const mail = send.mock.calls[0]![0];
     expect(mail.to.email).toBe(EMAIL);
-    // The library's default text until T-012 brings the app's own mails back.
-    expect(mail.subject).toBe("Reset your CV Patch Registry password");
+    expect(mail.subject).toBe("Reset your password");
     const link = mail.text.match(/https?:\/\/\S+/)?.[0];
     expect(link).toBeTruthy();
 
