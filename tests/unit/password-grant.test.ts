@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PASSWORD_GRANT_TTL_MS, isValidPasswordGrant, issuePasswordGrant } from "@/lib/auth/password-grant";
 import { canManageBackups } from "@/lib/domain/policy";
 
@@ -31,5 +31,27 @@ describe("backup access", () => {
     for (const broken of [null, "", "abc", "123", ".sig", "NaN.sig"]) {
       expect(isValidPasswordGrant(broken, "owner", NOW, SECRET)).toBe(false);
     }
+  });
+});
+
+describe("grant secret", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("throws when BETTER_AUTH_SECRET is missing or short, in every NODE_ENV", () => {
+    for (const env of ["development", "test", "production"]) {
+      vi.stubEnv("NODE_ENV", env);
+      vi.stubEnv("BETTER_AUTH_SECRET", "");
+      expect(() => issuePasswordGrant("owner", NOW)).toThrow();
+      expect(() => isValidPasswordGrant("1.x", "owner", NOW)).toThrow();
+      vi.stubEnv("BETTER_AUTH_SECRET", "short-secret");
+      expect(() => issuePasswordGrant("owner", NOW)).toThrow();
+    }
+  });
+
+  it("round-trips with a valid secret from the environment", () => {
+    vi.stubEnv("BETTER_AUTH_SECRET", "x".repeat(32));
+    const { grant } = issuePasswordGrant("owner", NOW);
+    expect(isValidPasswordGrant(grant, "owner", NOW)).toBe(true);
+    expect(isValidPasswordGrant(grant, "other", NOW)).toBe(false);
   });
 });
