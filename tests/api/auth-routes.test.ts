@@ -231,6 +231,24 @@ describe("auth routes without e-mail verification", () => {
     expect((await activityOf(id)).at(-1)).toMatchObject({ action: "account.profile", details: { name: "changed" } });
   });
 
+  it("answers an update-user body that is no object with a client error", async () => {
+    const cookie = cookieOf(await post("/sign-up/email", { name: "Odd Body", email: "odd-body@example.test", password: PASSWORD }));
+    for (const body of ["image", 7, null]) {
+      for (const session of [undefined, cookie]) {
+        const { status } = await post("/update-user", body, session);
+        expect(status, `${JSON.stringify(body)}, ${session ? "signed in" : "anonymous"}`).toBeGreaterThanOrEqual(400);
+        expect(status).toBeLessThan(500);
+      }
+    }
+  });
+
+  it("answers a reset token that is no non-empty string with a client error", async () => {
+    for (const token of [{ toString: 1 }, ["a"], 7, ""]) {
+      const { status } = await post("/reset-password", { token, newPassword: "reset-password-2" });
+      expect(status, JSON.stringify(token)).toBe(400);
+    }
+  });
+
   it("puts role, lock and privacy setting on the session; update-user cannot write the setting", async () => {
     const email = "private@example.test";
     const cookie = cookieOf(await post("/sign-up/email", { name: "Private", email, password: PASSWORD }));

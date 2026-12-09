@@ -145,3 +145,11 @@ Project mode `adopted`: ADRs marked **(existing)** record what the code already 
 - **Decision:** Do not use `@mi/testing` now. Note "Vitest 5 upgrade, then `@mi/testing` contracts" in `inbox.md`.
 - **Alternatives:** Upgrade Vitest within this change. Rough cost: 1 ticket, possibly 1–2 extra build rounds. Non-blocking.
 - **Consequences:** The app keeps its test helpers. Nothing blocks the integration.
+
+## ADR-018: Sign-in activity entries come from the app plugin
+- **Status:** proposed
+- **Date:** 2026-12-08
+- **Context:** Amends the ADR-013 bullet "Activity-log entries for sign-up, sign-in, sign-out, password change and failed sign-in come from `onEvent`". `onEvent` fires `sign-in` only for `/sign-in/email`, while every new session is recorded (also after sign-up and the verification link), and `sign-in-failed` carries no e-mail address to find the account (T-019).
+- **Decision:** Sign-in and failed sign-in entries come from the app plugin `patch-registry-auth`, not from `onEvent`. Sign-up, sign-out and password change stay with `onEvent`. A password reset is recorded by the plugin too, as its event has no user (covered by ADR-013's "detail the events do not carry").
+- **Alternatives:** `onEvent` only: entries would be missing. Changing the library: excluded by the spec.
+- **Consequences:** The plugin adds a `session.create.after` database hook through its `init`. The rest of ADR-013 stays.

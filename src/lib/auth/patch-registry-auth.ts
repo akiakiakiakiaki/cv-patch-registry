@@ -65,8 +65,9 @@ export function patchRegistryAuth({ db, mailer }: Deps): BetterAuthPlugin {
           // The picture goes through /api/account/avatar only (see profile-rules).
           matcher: (ctx) => ctx.path === "/update-user",
           handler: createAuthMiddleware(async (ctx) => {
-            const body = ctx.body as object | undefined;
-            if (body && "image" in body) throw new APIError("BAD_REQUEST", { message: profileChangeProblem(body)! });
+            // Hooks see the body before it is validated: it may be any JSON value.
+            const body = ctx.body as unknown;
+            if (typeof body === "object" && body !== null && "image" in body) throw new APIError("BAD_REQUEST", { message: profileChangeProblem(body)! });
           }),
         },
         {
@@ -82,8 +83,8 @@ export function patchRegistryAuth({ db, mailer }: Deps): BetterAuthPlugin {
           // Whose password a reset sets is only known from its token, which the reset consumes.
           matcher: (ctx) => ctx.path === "/reset-password",
           handler: createAuthMiddleware(async (ctx) => {
-            const token = (ctx.body as { token?: string } | undefined)?.token || (ctx.query as { token?: string } | undefined)?.token;
-            if (!token) return;
+            const token = (ctx.body as { token?: unknown } | undefined)?.token || (ctx.query as { token?: unknown } | undefined)?.token;
+            if (typeof token !== "string" || !token) return;
             const found = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`).catch(() => {
               console.error("[activity] password reset not recorded");
               return null;
