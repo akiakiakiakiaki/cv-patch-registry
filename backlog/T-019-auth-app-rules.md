@@ -2,7 +2,7 @@
 id: T-019
 title: App auth rules through the library's extension points
 type: change
-status: in_progress
+status: blocked
 epic: E-01
 priority: P1
 complexity: M
