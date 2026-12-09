@@ -3,6 +3,18 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ user: null as { id: string; role: string } | null }));
 vi.mock("@/lib/auth/session", () => ({ requireUser: async () => session.user }));
+// The real role change, unless a test makes it fail: lock contention cannot be produced on a single connection.
+const roleChange = vi.hoisted(() => ({ failure: null as "ADMIN_ACTION_BUSY" | null }));
+vi.mock("@mi/auth", async (importOriginal) => {
+  const library = await importOriginal<typeof import("@mi/auth")>();
+  return {
+    ...library,
+    changeUserRole: async (input: Parameters<typeof library.changeUserRole>[0]) => {
+      if (roleChange.failure) throw new library.AuthError(roleChange.failure);
+      return library.changeUserRole(input);
+    },
+  };
+});
 
 const owner = { id: "route-owner", role: "owner" };
 const admin = { id: "route-admin", role: "admin" };
@@ -73,6 +85,16 @@ describe("user management over HTTP", () => {
   it("refuses requests from other sites", async () => {
     session.user = owner;
     expect((await patch(member.id, { active: false }, "https://evil.example")).status).toBe(403);
+  });
+
+  it("answers a busy role change with a retryable error", async () => {
+    session.user = owner;
+    roleChange.failure = "ADMIN_ACTION_BUSY";
+    const response = await patch(member.id, { role: "admin" }, undefined, await grantFor(owner.id));
+    roleChange.failure = null;
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("1");
+    expect(await response.json()).toEqual({ error: "busy" });
   });
 });
 
