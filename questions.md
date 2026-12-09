@@ -18,4 +18,4 @@ Answer: pnpm db:generate meldet „No schema changes, nothing to migrate“ (13 
 
 ### Q-003 (T-019, blocked): Sign-in attempts refused by the library lockout (429) get no `auth.sign-in-failed` activity entry, so a continuing attack shows only about 5 entries per 15-minute window. Accept this, or record refused attempts too?
 Proposal: accept it and add one sentence to `spec.md` section 9 (no code; invalidates the spec approval, re-approve with `scripts/approve.sh`). Alternative: record refused attempts from the app plugin (extra implementation round; feasibility not yet verified, and the log grows during an attack). The work is finished on branch `t/T-019-auth-app-rules`, not merged. That branch also holds ADR-018 (`proposed`: sign-in entries come from the app plugin instead of `onEvent`); please accept or reject it with the answer.
-Answer:
+Answer: akzeptiert. Während der Sperre abgewiesene Versuche werden nicht protokolliert (das Log soll bei Angriffen nicht volllaufen; das 5-Versuche-Muster bleibt sichtbar). spec.md bitte NICHT ändern; Abweichung als Konsequenz in ADR-018 festhalten. ADR-018: angenommen. (2026-12-08)

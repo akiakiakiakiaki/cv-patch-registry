@@ -20,8 +20,7 @@ test.describe("sign-in limits", () => {
 test.describe("activity log", () => {
   test.use({ storageState: signedInState("owner") });
 
-  // T-019 brings the activity entries of auth events back.
-  test.skip("shows the owner what accounts did (T-019)", async ({ page }) => {
+  test("shows the owner what accounts did", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: E2E_ACCOUNTS.owner.name }).hover();
     await page.getByRole("menuitem", { name: "Admin" }).click();
