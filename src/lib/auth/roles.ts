@@ -1,13 +1,12 @@
 import type { DEFAULT_ROLES } from "@mi/auth";
 
 /**
- * "owner" is the super admin: every admin right, and the only role that may change roles. It cannot be deactivated
- * or changed in the app; it is assigned with `npm run db:set-role`.
- */
-/**
  * The library's default roles (`defineRoles`), named again because this module also runs in the browser, where
  * importing `@mi/auth` would bundle the auth server. The type breaks the build if the library's list differs.
  * `guest` and the capabilities are the app's own.
+ *
+ * "owner" is the super admin: every admin right, and the only role that may change roles. It cannot be deactivated
+ * or changed in the app; it is assigned with `pnpm db:set-role`.
  */
 export const MEMBER_ROLES: typeof DEFAULT_ROLES = ["user", "admin", "owner"];
 
