@@ -2,7 +2,7 @@
 id: T-020
 title: Install a single copy of next by pinning @types/node
 type: chore
-status: ready
+status: in_progress
 epic: E-02
 priority: P1
 complexity: S
