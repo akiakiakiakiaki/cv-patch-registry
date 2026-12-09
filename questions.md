@@ -14,4 +14,4 @@ Answer: Vorschlag. Die App prüft zusätzlich das heutige Limit (wie bisher gez�
 
 ### Q-002 (T-010, blocked): `pnpm db:generate` (AC2) was denied to the agent by the auto mode permission check. Can you run it on branch `t/T-010-auth-schema` and confirm that it reports no changes?
 Proposal: run `pnpm db:generate`, then `git status --porcelain drizzle/` (expected: no schema changes, empty status). `tests/db/auth-schema.test.ts` already finds no difference to the latest migration snapshot through `drizzle-kit/api`.
-Answer:
+Answer: pnpm db:generate meldet „No schema changes, nothing to migrate“ (13 Tabellen), git status --porcelain drizzle/ ist leer. Keine Migration nötig. (2026-12-08)
