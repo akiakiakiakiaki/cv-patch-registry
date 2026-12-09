@@ -2,7 +2,7 @@
 id: T-016
 title: Verify the env changeover and update README and .env.example
 type: chore
-status: blocked
+status: in_progress
 epic: E-02
 priority: P1
 complexity: S

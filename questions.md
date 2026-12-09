@@ -34,4 +34,4 @@ Answer: Vorschlag angenommen, ein kleines Ticket für beides (T-021). Zuerst die
 
 ### Q-007 (T-016, blocked): The auto mode permission check refused a repeated repo-wide search for the old variable names ("[Unauthorized Access]"). The same search ran before the commit and found them only in expected places; the commit changed docs only. Is that enough for AC1, or will you run the search yourself?
 Proposal: you run it once in the terminal and confirm: `git grep -nE "PATCH_DB_PROVIDER|PATCH_DB_DIR|PATCH_DB_POOL_MAX|SUPABASE_SERVICE_ROLE_KEY" t/T-016-env-changeover -- . ':!spec.md' ':!backlog' ':!docs'`. Expected hits only in `src/lib/storage/supabase-storage.ts` (deleted by T-018) and in negative assertions in `tests/unit/storage-wiring.test.ts` (and possibly in notes such as `assumptions.md`).
-Answer:
+Answer: Suche ausgeführt. Treffer nur in src/lib/storage/supabase-storage.ts:13 (löscht T-018), tests/unit/storage-wiring.test.ts:24/51/151 (Negativprüfungen) und assumptions.md:50. Keine Treffer für PATCH_DB_PROVIDER, PATCH_DB_DIR, PATCH_DB_POOL_MAX. (2026-12-08)
