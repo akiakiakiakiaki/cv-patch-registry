@@ -9,12 +9,12 @@
 - Files in the repo: English (see `AGENTS.md`)
 
 ## Effort profile
-- Profile: **standard** (`lean` | `standard` | `hardened`, see `docs/process.md` → "Effort profile"). Chosen in `/kickoff`, the developer may change it any time.
+- Profile: **lean** (`lean` | `standard` | `hardened`, see `docs/process.md` → "Effort profile"). Chosen in `/kickoff`, the developer may change it any time.
 
 ## Commands
 | Purpose | Command |
 |---|---|
-| Install | `npm install` (switch to pnpm planned in the Baseline epic; update this table then) |
+| Install | `npm install` (switch to pnpm is part of the mi-common-libs integration, ADR-012; update this table then) |
 | Lint | none yet (no lint script) |
 | Typecheck | `npm run typecheck` |
 | Unit/component | `npm run test:run` (`npm test` starts watch mode) |
@@ -24,6 +24,7 @@
 
 ## Structure
 Next.js app (App Router) in `src/`: `app/` routes and API, `components/`, `lib/` (auth, db, mail, storage, http, setup, synths, instruments …), `i18n/`. Tests in `tests/` (Vitest), browser tests in `e2e/` (Playwright). Drizzle migrations in `drizzle/`. `.data/` (local PGlite) and `backups/` hold real account data: agents never read them.
+`libs/mi-common-libs` (git submodule, once added) is the shared library at a pinned tag: never edit it from here; wishes for it go to `inbox.md`.
 
 ## Particulars / lessons learned
 _(If an agent repeats a mistake, add a rule here. Move checkable rules into a hook later.)_

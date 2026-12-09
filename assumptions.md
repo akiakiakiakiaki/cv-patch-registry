@@ -1,4 +1,15 @@
 <!-- PROJECT-OWNED. Non-blocking assumptions made by the agents. Please skim them at approvals. -->
+
 # Assumptions
 
 Format: `- [ ] <ticket/phase>: <assumption> (default chosen because …)`. Tick = confirmed by the developer (`[x]`).
+
+- [x] kickoff: pnpm version is the one the library declares in `packageManager` (same tool on both sides).
+- [x] kickoff: No lint setup is added in this change (not requested).
+- [x] kickoff: `AGENTS.project.md` mentions a "Baseline epic" for the pnpm switch; it is part of this change instead.
+- [x] kickoff: Admin user management keeps the app's own policy (`domain/policy`); who may change what does not change, even where library admin actions would allow more (e.g. admin self-demotion).
+- [x] kickoff: The app's wrong-password counters for protected actions and the setup token use the library's attempt counter if behaviour is identical.
+- [x] kickoff: Local development and Vercel preview already send real mail (Brevo), so verification and reset can be tested in both.
+- [x] kickoff: Accounts of the manual check use the developer's own e-mail addresses (no prefix) and are marked by display name only (`mi-int-test-`). Only accounts newly created during the check are deleted, with the app's admin function; existing accounts are never touched.
+- [x] kickoff: `DATABASE_URL` stays unchanged. The library may log the warning `DB_TLS_NOT_ENFORCED`; adding `sslmode` can change how `pg` checks certificates, so it is not part of this change without a test on preview.
+- [x] kickoff: The fixed settings `HTTP_CLIENT_IP_HEADER=x-real-ip` and the sender name "CV Patch Registry" are public configuration, so the spec names them outside the variable table.

@@ -1,0 +1,46 @@
+---
+id: T-016
+title: Verify the env changeover and update README and .env.example
+type: chore
+status: ready
+epic: E-02
+priority: P1
+complexity: S
+model: auto
+areas: [docs, infra]
+platforms: [web]
+depends_on: [T-004, T-006, T-007, T-008, T-009, T-012, T-013, T-014, T-015]
+requires_approval: false
+desktop_enhancement: false
+---
+
+## Goal
+As the developer I want one verified list of every environment variable change so that I can update my local files and Vercel once.
+
+## Context
+- Spec: F-11, section 10 (table; "re-check this table against the code before the developer applies it")
+- Architecture: section 4 port table, section 7 deployment order
+
+## Acceptance criteria
+1. **Given** the code, scripts, `playwright.config.ts` and `next.config.mjs`, excluding the obsolete modules and their tests that T-018 deletes, **When** searched **Then** no old name (`PATCH_DB_PROVIDER`, `PATCH_DB_DIR`, `PATCH_DB_POOL_MAX`, `SUPABASE_SERVICE_ROLE_KEY`) remains; the excluded files are listed in this ticket.
+2. **Given** the spec table **When** compared with every variable the app and the library read **Then** this ticket's section "Verified changeover" holds the final table (old name → new name → value same / new value needed → local / Vercel Preview / Vercel Production), names only, including the Vercel pnpm/Corepack setting if T-004 found one. Differences to the spec table are listed separately for the developer.
+3. **Given** `.env.example` **When** read **Then** it lists exactly the current names, grouped, with short comments, no values except harmless defaults that are already public in the spec (e.g. `x-real-ip`).
+4. **Given** `README.md` **When** read **Then** setup describes the new state (pnpm, `git clone --recurse-submodules`, variables); it does not contain the old→new table.
+5. **Given** `AGENTS.project.md` **When** read **Then** the commands table names pnpm commands and the structure line mentions the submodule as added.
+
+## Test plan
+- `grep` for the old names over the repo (excluding `docs/`, `backlog/`, spec and the listed obsolete files) returns nothing.
+- Typecheck and unit tests green (no code change expected).
+
+## Implementation notes
+- Never read `.env*` files other than `.env.example`.
+- Variable names only; never values of secrets.
+
+## Verified changeover
+_(filled by the implementer)_
+
+## Definition of Done
+- [ ] Acceptance criteria covered by tests, green
+- [ ] Lint + typecheck green
+- [ ] Theme tokens only (apps), library ports only
+- [ ] Assumptions in `assumptions.md`, no open blocking questions
