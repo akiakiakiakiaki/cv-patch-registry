@@ -24,7 +24,7 @@
 
 ## Structure
 Next.js app (App Router) in `src/`: `app/` routes and API, `components/`, `lib/` (auth, db, mail, storage, http, setup, synths, instruments …), `i18n/`. Tests in `tests/` (Vitest), browser tests in `e2e/` (Playwright). Drizzle migrations in `drizzle/`. `.data/` (local PGlite) and `backups/` hold real account data: agents never read them.
-`libs/mi-common-libs` (git submodule, once added) is the shared library at a pinned tag: never edit it from here; wishes for it go to `inbox.md`.
+`libs/mi-common-libs` (git submodule, added) is the shared library at a pinned tag: never edit it from here; wishes for it go to `inbox.md`.
 
 ## Particulars / lessons learned
 _(If an agent repeats a mistake, add a rule here. Move checkable rules into a hook later.)_

@@ -71,6 +71,14 @@ Visitors can try everything without an account; their patches stay in the browse
 
 Requires Node.js 20.19 or newer (22.12 or newer on Node 22); the test tooling needs these versions. `.nvmrc` names the version used in development. Packages are managed with pnpm, in the version set by `packageManager` in `package.json`.
 
+Clone with the shared library submodule (`libs/mi-common-libs`, read-only here):
+
+```sh
+git clone --recurse-submodules <repository-url>
+```
+
+In an existing clone, run `git submodule update --init` once.
+
 ```sh
 nvm use
 pnpm install
@@ -127,11 +135,13 @@ With nvm installed, the hooks use the Node version from `.nvmrc`, also when star
 | Variable                                      | Purpose                                                                                                                              |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `BETTER_AUTH_SECRET`                          | Session secret, at least 32 characters. Required.                                                                                    |
-| `BETTER_AUTH_URL`                             | Public base URL, e.g. `http://localhost:3000`. Required; Vercel previews use their own address.                                     |
-| `AUTH_REQUIRE_EMAIL_VERIFICATION`             | `true` blocks sign-in until the address is verified. Unset: off locally, on in production.                                          |
+| `BETTER_AUTH_URL`                             | Public base URL, e.g. `http://localhost:3000`. Required locally too; Vercel Preview derives its own address from `VERCEL_URL`, Production needs the canonical URL. |
+| `AUTH_REQUIRE_EMAIL_VERIFICATION`             | `true` blocks sign-in until the address is verified; `false` switches it off. Only these two values. Unset: off locally, on in Preview and Production. |
 | `HTTP_CLIENT_IP_HEADER`                       | Request header the hosting sets to the client address (Vercel: `x-real-ip`); sign-in limits and wrong setup tokens are counted per client by it. Required in production (`none`: all clients share one count). |
 | `MAIL_PROVIDER`                               | `console` (default outside production) or `brevo`. Required in production.                                                           |
-| `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME`        | Sender, on a domain the mail service has verified.                                                                                   |
+| `MAIL_ALLOW_DEV_PROVIDER`                     | `true` lets `console` run in production (staging demos only; mail content may appear in the logs). Default `false`.                 |
+| `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME`        | Sender, on a domain the mail service has verified. `MAIL_FROM_NAME` defaults to `CV Patch Registry`.                                |
+| `MI_LIBS_GITHUB_TOKEN`                        | Vercel only (Preview and Production): read-only token for the install command that fetches the private library. Never in local files. |
 | `BREVO_API_KEY`                               | Server-only API key for `MAIL_PROVIDER=brevo`.                                                                                       |
 | `FEATURE_AUDIO` / `NEXT_PUBLIC_FEATURE_AUDIO` | Enables sample upload and playback.                                                                                                  |
 | `DEVELOPMENT`                                 | `true` shows "Development mode · dev database" in the footer. `false` or unset in production.                                     |
@@ -162,6 +172,7 @@ With the values of `.env.example`, data lives in an embedded Postgres (PGlite) i
 - For Vercel, set `DB_DRIVER=postgres`, `DATABASE_URL`, and `DB_POOL_MAX=1`. Use the Supabase transaction pooler connection string for serverless requests. The application applies SQL migrations from `drizzle/` at startup; Next.js includes those files in server traces.
 - Set `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET`, and the server-only `SUPABASE_SECRET_KEY` on Vercel. Create that bucket in Supabase Storage as a public bucket. Uploads and deletes go through the app's authenticated API routes.
 - Keep `BETTER_AUTH_SECRET` and the production `BETTER_AUTH_URL` set in Vercel. Preview deployments use Vercel's deployment URL for Better Auth automatically. Supabase Auth is not used.
+- Vercel fetches the private `libs/mi-common-libs` submodule itself: set `MI_LIBS_GITHUB_TOKEN` for Preview and Production, and the Install Command to `bash scripts/vercel-fetch-submodule.sh && pnpm install`. Vercel also needs `ENABLE_EXPERIMENTAL_COREPACK=1` only if a build installs another pnpm version than `packageManager` names.
 - Set `HTTP_CLIENT_IP_HEADER=x-real-ip` on Vercel. On another host, name a header that your proxy sets or overwrites, otherwise clients can forge their address.
 - Storage keys stay in the database, while URLs are generated by the selected provider. There is no default provider; do not set a Supabase secret with a `NEXT_PUBLIC_` prefix.
 - If the Supabase database already contains asset rows created while files were stored locally, copy the matching files before deploying: configure the Supabase Storage variables in `.env.development.local`, create the public bucket, then run `pnpm storage:migrate-local`. The script uploads files from `public/assets/uploads/` with their existing keys and can be rerun safely.
@@ -174,8 +185,8 @@ The app talks to outside services through small interfaces, so a service can be 
 
 | Area | Interface | Included | Selected by | Adding another service |
 | --- | --- | --- | --- | --- |
-| Mail | `MailProvider` in `src/lib/mail/mail-types.ts` | `console`, `brevo` | `MAIL_PROVIDER` | A class in `src/lib/mail/providers/` and an entry in `PROVIDERS` in `src/lib/mail/mail-config.ts`. |
-| Files (panels, samples) | `StorageProvider` from `@mi/storage` (shared library) | `local`, `supabase` | `STORAGE_PROVIDER` | A provider (e.g. for S3 or R2) in the library and a case in `src/lib/storage/index.ts`. |
+| Mail | `MailProvider` from `@mi/mail` (shared library) | `console`, `brevo` | `MAIL_PROVIDER` | A provider in the shared library (`@mi/mail`) and an entry in its provider registry. |
+| Files (panels, samples) | `StorageProvider` from `@mi/storage` (shared library) | `local`, `supabase` | `STORAGE_PROVIDER` | A provider (e.g. for S3 or R2) in `@mi/storage`, and a case in `src/lib/storage/index.ts` (the app passes its upload types there, so the library's `createStorage` is not used). |
 | Database | Drizzle ORM, one schema and one set of SQL migrations | PGlite, PostgreSQL | `DB_DRIVER` | Any PostgreSQL host (e.g. Neon, Amazon RDS, an own server) needs only its `DATABASE_URL`. |
 
 Sign-in is handled by Better Auth, built in, with accounts and sessions in the app's own database. The app runs on Vercel or on any Node.js server with `next start`.
