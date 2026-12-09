@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { MailAttachment } from "@/lib/mail/mail-types";
+import type { MailAttachment } from "@mi/mail";
 import { translate } from "@/i18n/messages";
 
 /** What a mail says; the service only delivers it. */

@@ -34,7 +34,7 @@ describe("asking for deletion over HTTP", () => {
   });
 
   it("answers 502 when no admin could be told, and 204 once they were", async () => {
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     const send = vi.spyOn(ConsoleMailProvider.prototype, "send").mockRejectedValueOnce(new Error("down")).mockResolvedValue();
     session.user = member;
     expect((await request()).status).toBe(502);

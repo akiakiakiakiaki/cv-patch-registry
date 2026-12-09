@@ -236,7 +236,7 @@ describe("synth management over HTTP", () => {
 
 describe("creating a synth notifies admins", () => {
   it("mails every admin, and still creates the synth when the mail fails", async () => {
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     const { getDatabase } = await import("@/lib/db/client");
     const { user } = await import("@/lib/db/schema");
     await getDatabase().db.insert(user).values({ id: admin.id, name: "Admin", email: `${admin.id}@example.test`, emailVerified: true, role: "admin" }).onConflictDoNothing();

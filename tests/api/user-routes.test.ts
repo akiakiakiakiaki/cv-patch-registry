@@ -101,7 +101,7 @@ describe("deleting accounts over HTTP", () => {
   });
 
   it("answers 502 and keeps the account when the data mail fails, and deletes it once the mail is out", async () => {
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     const send = vi.spyOn(ConsoleMailProvider.prototype, "send").mockRejectedValueOnce(new Error("down")).mockResolvedValue();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     session.user = admin;

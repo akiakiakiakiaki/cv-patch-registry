@@ -139,7 +139,7 @@ describe("deactivated accounts", () => {
 describe("Better Auth on PGlite (verification on)", () => {
   it("sends a verification mail on sign-up and blocks sign-in until verified", async () => {
     await loadAuth(true);
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     const sendSpy = vi.spyOn(ConsoleMailProvider.prototype, "send").mockResolvedValue(undefined);
     const email = uniqueEmail("verify");
 

@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import type { Database } from "@/lib/db/client";
-import type { MailAttachment } from "@/lib/mail/mail-types";
+import type { MailAttachment } from "@mi/mail";
 import { collectUserData } from "@/lib/repositories/user-data-repository";
 
 /**
