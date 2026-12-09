@@ -2,7 +2,7 @@
 id: T-021
 title: Privacy policy and sign-in lockout message match the library behaviour
 type: change
-status: in_progress
+status: done
 epic: E-02
 priority: P1
 complexity: S

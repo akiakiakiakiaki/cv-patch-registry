@@ -25,3 +25,4 @@
 - E-01 done; epic review: two text points escalated (Q-005, Q-006), cleanups noted in T-016/T-018.
 - T-016 env changeover: blocked on Q-007 (search refused by permission check); docs committed on branch, not merged. T-021 added, waits for text approval.
 - T-016 env changeover verified (see ticket), README and .env.example updated: typecheck, 1044 unit tests green; AC1 search confirmed by the developer (Q-007); review FIX round; merged.
+- T-021 privacy texts and lockout message: typecheck, 1047 unit tests, auth e2e, build green; review OK; merged. Q-008 open.
