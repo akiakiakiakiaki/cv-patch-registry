@@ -2,7 +2,7 @@
 id: T-007
 title: Use @mi/mail for mailer, configuration and providers
 type: change
-status: ready
+status: done
 epic: E-01
 priority: P1
 complexity: S
