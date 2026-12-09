@@ -7,3 +7,4 @@
 - T-004 Vercel submodule fetch script and developer steps: typecheck and 901 unit tests green; review OK.
 - E-00 Baseline done; epic review OK. Open: developer steps in T-004 and first preview build.
 - T-006 @mi/http (origin check, body limits, client address): typecheck, 910 unit tests, 23 e2e, build green; review OK.
+- T-005 @mi/core utilities and name rules incl. Q-001 limit: typecheck, 924 unit tests, 23 e2e, build green; review escalation resolved by the developer.
