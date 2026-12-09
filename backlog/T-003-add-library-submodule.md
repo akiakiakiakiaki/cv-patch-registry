@@ -2,7 +2,7 @@
 id: T-003
 title: Add mi-common-libs as pinned submodule and workspace packages
 type: chore
-status: ready
+status: done
 epic: E-00
 priority: P0
 complexity: M

@@ -3,3 +3,4 @@
 
 - T-001 baseline (npm, before T-002): typecheck GREEN (exit 0); test:run GREEN (142 files, 897 tests); test:e2e GREEN (23 passed); build GREEN. Lint: no script, skipped (ADR-011). AGENTS.project.md commands table matches package.json, no change needed.
 - T-002 pnpm switch (12.26.0): typecheck, 897 unit tests and build green; e2e 23/23 in 3 of 5 runs (flaky WebKit test, see inbox.md); review FIX round fixed README examples.
+- T-003 mi-common-libs v0.1.0 submodule and @mi/* packages: typecheck, 900 unit tests, 23 e2e, build and dependency checks green; review OK (peer-copy note added to T-011).

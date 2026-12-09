@@ -36,6 +36,7 @@ As a user I want sign-up, sign-in, sign-out and password reset to work as before
 - Existing auth tests green except those pinning app rules that T-019 restores (setup lock, name taken, picture rule, activity entries); mark them `skip` with a pointer to T-019 rather than deleting them. `e2e/auth.spec.ts` runs after T-019.
 
 ## Implementation notes
+- From the T-003 review: the app and `libs/mi-common-libs/packages/{auth,next}` resolve separate physical copies of `better-auth` (same version), and `packages/next` its own `next` copy (peer variants). Prove a session read and cookie write through `@mi/next` against a production build (e2e); if `next/headers` or `instanceof` fails across copies, dedupe the peer variants without editing the library.
 - Obsolete app modules stay in place until T-018 deletes them; after this ticket no production code imports them (tests that pin the old module may stay until T-018).
 - Never edit `libs/mi-common-libs`. Library gaps → `inbox.md`, and report them.
 - Environment variable renames: change code, `playwright.config.ts`, scripts and `.env.example` (names only) together; no fallback to old names (ADR-016).
