@@ -36,7 +36,7 @@ Process in detail: `docs/process.md`. Read it only when the task needs it.
 ## Tests
 - Tests first or together with the code. A ticket is done only when lint, typecheck and the affected tests are green.
 - Test strategy and levels: `docs/testing.md`. Tests against real databases are non-destructive (create own, clearly marked data and remove it again).
-- Keep long test output out of the main context: run tests through the `test-runner` subagent.
+- Keep long test output out of the context: run checks with `node scripts/check.mjs` (short summary, full log in `.claude/runs/`).
 
 ## Security
 - Never write secrets into files, commits, logs or tickets. Values come from the environment; `.env.example` documents names only.
@@ -52,5 +52,5 @@ Process in detail: `docs/process.md`. Read it only when the task needs it.
 ## Token economy
 - **Effort profile** (`AGENTS.project.md`, details `docs/process.md`) sets how much rigor the project pays for. Every proposal of extra work states its rough cost and whether it blocks the current goal; non-blocking ideas go to `inbox.md`.
 - Read only what the task needs. Use `node scripts/tickets.mjs` instead of reading all tickets.
-- Search and tests through cheap subagents (`explorer`, `test-runner`) whose result is a short summary.
+- Checks through `node scripts/check.mjs`, ticket bookkeeping through `node scripts/tickets.mjs`; searches through the cheap `explorer` subagent.
 - Many small, independent requests in a row: suggest collecting them with `/note` in `inbox.md` and processing them in one batch with `/feedback`.

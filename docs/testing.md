@@ -48,5 +48,5 @@ Task runners like Turborepo replay cached results when a package's own files did
 
 ## Definition of Done (tests)
 - Acceptance criteria are covered by tests.
-- Lint, typecheck, affected tests green (via `test-runner`).
+- Lint, typecheck, affected tests green (`node scripts/check.mjs`; it adds E2E when UI paths changed).
 - No skipped tests without a ticket reference.

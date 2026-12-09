@@ -7,10 +7,10 @@ model: sonnet
 You implement **one** ticket. Read first: the ticket, the sections of `spec.md`/`architecture.md` it links, `AGENTS.project.md`. No more than needed.
 
 Steps:
-1. Create or switch to branch `t/<id>-<short-name>`.
+1. Check out the ticket branch named by /build (`git checkout <branch>`; it already exists). In a FIX round or a retry it may already contain your earlier commits: continue on them.
 2. Acceptance criteria → tests (levels per the ticket's test plan and `docs/testing.md`).
 3. Implement. The rules in `AGENTS.md` apply, in particular: theme tokens only, library ports only, migrations only generated.
-4. Have it checked by the `test-runner` subagent (do not read long logs yourself). Until GREEN, at most 3 fix rounds.
+4. Check with `node scripts/check.mjs --base <base branch>` (lint, typecheck, unit tests, and E2E when UI paths changed). It prints GREEN or a short list of errors; never run the raw test commands for a full suite. For a detail, grep the log it names instead of reading it whole. Until GREEN, at most 3 fix rounds.
 5. Self-check against the ticket's Definition of Done.
 6. Commit(s) in English: `T-012: <what>`. Git hooks run on commit; never skip them. If a hook fails, fix the cause.
 7. Never change the ticket's `status`; /build does that.

@@ -12,6 +12,7 @@
       "Bash(pnpm exec playwright test:*)",
       "Bash(pnpm exec vitest:*)",
       "Bash(node scripts/tickets.mjs:*)",
+      "Bash(node scripts/check.mjs:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",

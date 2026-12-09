@@ -3,7 +3,7 @@ description: Notes a wish or finding in inbox.md without implementing it now (sa
 argument-hint: "<note>"
 model: haiku
 ---
-Append the following note as a new line to `inbox.md`, with the date, word for word (keep the developer's language):
+Append the following note as a new line to `inbox.md`, with the date. Repository files are English: if the note is in another language, translate it faithfully into English, without adding, dropping or reinterpreting anything; keep names, technical terms, code, paths and quotes from the app exactly as written.
 
 `- [ ] <YYYY-MM-DD>: $ARGUMENTS`
 
