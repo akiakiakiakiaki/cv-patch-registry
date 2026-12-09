@@ -105,13 +105,13 @@ describe("role change through the library", () => {
     }
     expect((await findUserById(handle.db, "user"))?.role).toBe("admin");
     const logged = await entries();
-    expect(logged.length).toBeGreaterThan(0);
+    expect(logged).toHaveLength(2);
     for (const entry of logged) {
       expect(entry).toMatchObject({ action: "user.role", actorId: "owner", targetId: "user", details: { role: "admin" } });
     }
   });
 
-  it("refuses an actor who is no longer owner in the database, and logs nothing", async () => {
+  it("refuses an actor demoted to user in the database, and logs nothing", async () => {
     await handle.db.update(user).set({ role: "user" }).where(eq(user.id, "owner"));
     expect(await changeUser(handle.db, actor("owner"), "user", { role: "admin" })).toEqual({ ok: false, error: "forbidden" });
     expect((await findUserById(handle.db, "user"))?.role).toBe("user");

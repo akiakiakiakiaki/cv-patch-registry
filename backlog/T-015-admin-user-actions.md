@@ -55,7 +55,8 @@ Role change to `user`/`admin`: `canChangeRole` vs `changeUserRole`
 The library allows everything the app allows, and more. Calling it only after the app policy therefore keeps who may do what.
 
 ## Decision (AC2)
-- **Role: adopted.** `changeUser` calls `changeUserRole` after `canChangeRole`. Response and activity entry are unchanged. Differences: it re-reads the actor inside a locked transaction (a just-demoted or deactivated owner gets 403), it can answer busy (AC3: 503 `{"error":"busy"}`, `Retry-After: 1`), and setting the role an account already has no longer touches `updatedAt`.
+- **Role: adopted.** `changeUser` calls `changeUserRole` after `canChangeRole`. Response and activity entry are unchanged. Differences: it re-reads the actor inside a locked transaction (an owner just deactivated or demoted to `user` gets 403), it can answer busy (AC3: 503 `{"error":"busy"}`, `Retry-After: 1`), and setting the role an account already has no longer touches `updatedAt`.
+- **Accepted limit:** an owner demoted to `admin` between the session check and that transaction can still promote a user to `admin`, because the library's own rules allow it to an admin. The former app update allowed this too. No locking is added in the app; library wish in `inbox.md`.
 - **Active state: not adopted, the app keeps its update.** `setUserDisabled` deletes the account's sessions; the app keeps them so it can tell the user why (`AccountDisabledNotice`). It also replaces the date of an earlier deactivation, which the app keeps. Neither can be avoided by checking the app policy first. Library wish in `inbox.md`.
 
 ## Test plan

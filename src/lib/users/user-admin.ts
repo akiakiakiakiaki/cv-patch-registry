@@ -58,7 +58,8 @@ export type UserChange = { active: boolean } | { emailVerified: boolean } | { ro
  * `setUserDisabled`, which deletes the sessions.
  *
  * Roles are written by the library's `changeUserRole`. Its rules allow more than the app's, so it runs only after
- * canChangeRole allowed the change. "busy": another admin action holds the lock, nothing changed, try again.
+ * canChangeRole allowed the change. Accepted limit: an owner demoted to admin right after
+ * that check can still promote a user, which the library allows to admins. "busy": another admin action holds the lock, nothing changed, try again.
  */
 export async function changeUser(
   db: Database,
