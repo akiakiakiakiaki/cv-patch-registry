@@ -1,11 +1,11 @@
+import { readBodyLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { SAMPLE_MAX_BYTES, audioEnabled } from "@/lib/audio/sample-rules";
 import { requireUser } from "@/lib/auth/session";
 import { serverDatabase } from "@/lib/db/server";
-import { readBodyLimited } from "@/lib/http/read-limited";
+import { rejectCrossOriginMutation, tooLargeResponse } from "@/lib/http/request-guards";
 import { attachSample, type SampleFailure } from "@/lib/patches/sample-service";
 import { getStorage } from "@/lib/storage";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
 
 export const runtime = "nodejs";
 
@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: RouteContext) {
   const { id } = await params;
   const query = new URL(request.url).searchParams;
   const bytes = await readBodyLimited(request, SAMPLE_MAX_BYTES);
-  if (!bytes) return NextResponse.json({ error: "too-large" }, { status: 413 });
+  if (!bytes) return tooLargeResponse();
 
   const result = await attachSample(
     { db: await serverDatabase(), storage: getStorage() },

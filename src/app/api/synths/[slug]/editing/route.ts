@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import { serverDatabase } from "@/lib/db/server";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import { startSynthEditing } from "@/lib/synths/synth-service";
 
 export const runtime = "nodejs";
