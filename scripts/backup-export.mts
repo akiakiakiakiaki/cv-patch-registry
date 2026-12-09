@@ -2,8 +2,8 @@
  * Saves a complete backup (data and files) to this computer, without the app running: for when the admin area is
  * not reachable. Reads only; the database is not migrated. Same file format as Admin → Import/Export.
  *
- *   npm run backup:export -- [--out backups]
- * Another environment: node --env-file=<env file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-export.mts
+ *   pnpm backup:export [--out backups]
+ * Another environment: node --env-file=<env file> node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-export.mts
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";

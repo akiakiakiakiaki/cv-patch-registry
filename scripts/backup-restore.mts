@@ -3,8 +3,8 @@
  * shows what the backup holds and where it would go. Replaces ALL data; everyone signs in again afterwards.
  * Same file format as Admin → Import/Export.
  *
- *   npm run backup:restore -- <backup.zip> [--apply]
- * Another environment: node --env-file=<env file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts <backup.zip> [--apply]
+ *   pnpm backup:restore <backup.zip> [--apply]
+ * Another environment: node --env-file=<env file> node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts <backup.zip> [--apply]
  */
 import { readFileSync } from "node:fs";
 import { unpackBackup } from "@/lib/backup/backup-format";
@@ -15,7 +15,7 @@ import { getStorage } from "@/lib/storage";
 const file = process.argv.slice(2).find((argument) => !argument.startsWith("--"));
 const apply = process.argv.includes("--apply");
 if (!file) {
-  console.error("Usage: npm run backup:restore -- <backup.zip> [--apply]");
+  console.error("Usage: pnpm backup:restore <backup.zip> [--apply]");
   process.exit(2);
 }
 

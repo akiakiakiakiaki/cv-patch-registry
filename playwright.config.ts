@@ -5,7 +5,7 @@ const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
 
 /**
- * Browser tests against the production build (`npm run build` first; the pre-push hook does both).
+ * Browser tests against the production build (`pnpm build` first; the pre-push hook does both).
  * The app runs on its own throw-away PGlite database with local file storage and mails in the log. Every setting
  * that could reach real data is set here explicitly: these values win over the .env files Next.js loads.
  */
@@ -29,7 +29,7 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] }, dependencies: ["setup"] },
   ],
   webServer: {
-    command: `node node_modules/.bin/tsx --tsconfig tsconfig.json scripts/e2e-prepare.mts && node node_modules/.bin/next start --port ${PORT}`,
+    command: `node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/e2e-prepare.mts && node node_modules/next/dist/bin/next start --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 120_000,

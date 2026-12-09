@@ -47,7 +47,7 @@ Visitors can try everything without an account; their patches stay in the browse
 ### Roles and administration
 
 - New accounts get the `user` role. `admin` is assigned separately, and `owner` is the super admin: every admin right, the only one who changes roles in the app, and it cannot be deactivated or changed there. Role values are owned by the server and cannot be chosen during registration.
-- Assign a role on the command line with `npm run db:set-role -- someone@example.com <user|admin|owner>`; besides the first-run setup, `owner` is assigned only this way. Stop the dev server first when using PGlite. Sign in again to refresh the role in the session. `npm run db:set-role:prod -- …` does the same with `.env.prod-scripts.local`.
+- Assign a role on the command line with `pnpm db:set-role -- someone@example.com <user|admin|owner>`; besides the first-run setup, `owner` is assigned only this way. Stop the dev server first when using PGlite. Sign in again to refresh the role in the session. `pnpm db:set-role:prod -- …` does the same with `.env.prod-scripts.local`.
 - **Admin → Synth management** approves new synths (also with the switch below a synth's panel) and takes approvals back, deletes and restores synths, removes deleted synths for good (with all patches on them and their files) and reduces old revisions: it keeps the newest three, the current one and every revision a patch uses. Admins may edit and delete every user synth.
 - **Admin → Users** deactivates and reactivates accounts (a deactivated account cannot sign in or use the app; a user who is still signed in is told to contact an admin and signed out), confirms email addresses by hand and, for the owner, changes roles. Nobody changes their own account or the owner's.
 - A deactivated account can be deleted for good. Its owner first gets an email with everything stored about them (account, patches, synths, uploads) as a JSON file in a ZIP archive; nothing is deleted if that mail cannot be sent. Then its private patches, samples, unused uploads and sign-in data are removed. Public patches and its synths stay and show “Deleted user”.
@@ -69,13 +69,13 @@ Visitors can try everything without an account; their patches stay in the browse
 
 ## Run locally
 
-Requires Node.js 20.19 or newer (22.12 or newer on Node 22); the test tooling needs these versions. `.nvmrc` names the version used in development.
+Requires Node.js 20.19 or newer (22.12 or newer on Node 22); the test tooling needs these versions. `.nvmrc` names the version used in development. Packages are managed with pnpm, in the version set by `packageManager` in `package.json`.
 
 ```sh
 nvm use
-npm install
+pnpm install
 cp .env.example .env.development.local
-npm run dev
+pnpm dev
 ```
 
 Open <http://localhost:3000>.
@@ -89,8 +89,8 @@ Set `DEVELOPMENT=true` in `.env.development.local` to show "Development mode · 
 Vitest runs unit, component, and accessibility tests in `jsdom`. The suite covers patch lifecycle and merge rules, versioned import/export, layout validation, the synth editor, accounts, mail, the admin area and the database services. `jest-axe` checks the primary interfaces for accessibility violations.
 
 ```sh
-npm test       # watch mode
-npm run test:run
+pnpm test       # watch mode
+pnpm test:run
 ```
 
 Test files use the `*.test.ts` or `*.test.tsx` suffix under `tests/unit/`, `tests/components/`, or `tests/a11y/`.
@@ -100,12 +100,12 @@ Test files use the `*.test.ts` or `*.test.tsx` suffix under `tests/unit/`, `test
 Browser tests in `e2e/` (Playwright) use the app like a person does: signing up and in, turning knobs, plugging cables, the admin area. Every test runs in Chromium and in WebKit (the engine of Safari). They run against the production build on their own throw-away PGlite database (`.data/e2e-pglite`, recreated on every run) with local file storage and mails in the log, so they never touch development or production data. Install the browsers once, then build and run:
 
 ```sh
-npx playwright install chromium webkit
-npm run build
-npm run test:e2e
+pnpm exec playwright install chromium webkit
+pnpm build
+pnpm test:e2e
 ```
 
-`npm run test:e2e:ui` opens Playwright's interactive runner. After a failure, `npx playwright show-report` shows screenshots and traces. Browser test files use the `*.spec.ts` suffix.
+`pnpm test:e2e:ui` opens Playwright's interactive runner. After a failure, `pnpm exec playwright show-report` shows screenshots and traces. Browser test files use the `*.spec.ts` suffix.
 
 ### Git hooks
 
@@ -115,8 +115,8 @@ The repository includes two Git hooks. Enable them once in your local clone from
 git config core.hooksPath .githooks
 ```
 
-- `git commit` runs `npm run test:run` (the full unit and component test suite) and is stopped if any test fails.
-- `git push` runs `npm run build` (including type checking) and `npm run test:e2e` and is stopped if either fails.
+- `git commit` runs `pnpm test:run` (the full unit and component test suite) and is stopped if any test fails.
+- `git push` runs `pnpm build` (including type checking) and `pnpm test:e2e` and is stopped if either fails.
 
 With nvm installed, the hooks use the Node version from `.nvmrc`, also when started from an editor. To disable the hooks for this clone, run `git config --unset core.hooksPath`.
 
@@ -150,7 +150,7 @@ Without further settings, data lives in an embedded Postgres (PGlite) in `.data/
 
 ## Backups
 
-- Admin → Import/Export makes and restores backups in the browser, for the owner only. Without the app (e.g. when it is down), `npm run backup:export -- [--out backups]` saves the same backup file from the database and storage of `.env.development.local`, and `npm run backup:restore -- <file.zip>` shows what it would restore; add `--apply` to replace all data. `npm run backup:export:prod` and `npm run backup:restore:prod -- <file.zip> [--apply]` do the same with the settings of `.env.prod-scripts.local`. For any other environment run the scripts with its env file: `node --env-file=<file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts <file.zip>`.
+- Admin → Import/Export makes and restores backups in the browser, for the owner only. Without the app (e.g. when it is down), `pnpm backup:export [--out backups]` saves the same backup file from the database and storage of `.env.development.local`, and `pnpm backup:restore <file.zip>` shows what it would restore; add `--apply` to replace all data. `pnpm backup:export:prod` and `pnpm backup:restore:prod <file.zip> [--apply]` do the same with the settings of `.env.prod-scripts.local`. For any other environment run the scripts with its env file: `node --env-file=<file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts <file.zip>`.
 - Backups contain every account (with password hashes) and email address. Keep them on your own machine; `backups/` is ignored by git.
 - The command-line scripts work directly with the database and storage of the given env file, without the app's sign-in. Whoever has those credentials has full access, so keep the env files on your own machine as well.
 
@@ -160,7 +160,7 @@ Without further settings, data lives in an embedded Postgres (PGlite) in `.data/
 - Set `STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET`, and the server-only `SUPABASE_SECRET_KEY` on Vercel. Create that bucket in Supabase Storage as a public bucket. Uploads and deletes go through the app's authenticated API routes.
 - Keep `BETTER_AUTH_SECRET` and the production `BETTER_AUTH_URL` set in Vercel. Preview deployments use Vercel's deployment URL for Better Auth automatically. Supabase Auth is not used.
 - Storage keys stay in the database, while URLs are generated by the selected provider. Local development defaults to `STORAGE_PROVIDER=local`; do not set a Supabase secret with a `NEXT_PUBLIC_` prefix.
-- If the Supabase database already contains asset rows created while files were stored locally, copy the matching files before deploying: configure the Supabase Storage variables in `.env.development.local`, create the public bucket, then run `npm run storage:migrate-local`. The script uploads files from `public/assets/uploads/` with their existing keys and can be rerun safely.
+- If the Supabase database already contains asset rows created while files were stored locally, copy the matching files before deploying: configure the Supabase Storage variables in `.env.development.local`, create the public bucket, then run `pnpm storage:migrate-local`. The script uploads files from `public/assets/uploads/` with their existing keys and can be rerun safely.
 - Uploaded files in local mode are served by `src/app/assets/uploads/[key]/route.ts` with `nosniff` and a sandboxing CSP.
 - Cookie-authenticated mutation routes reject a supplied cross-origin `Origin`, and JSON mutation bodies have byte limits.
 
