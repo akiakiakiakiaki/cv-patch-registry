@@ -47,7 +47,7 @@ Visitors can try everything without an account; their patches stay in the browse
 ### Roles and administration
 
 - New accounts get the `user` role. `admin` is assigned separately, and `owner` is the super admin: every admin right, the only one who changes roles in the app, and it cannot be deactivated or changed there. Role values are owned by the server and cannot be chosen during registration.
-- Assign a role on the command line with `pnpm db:set-role -- someone@example.com <user|admin|owner>`; besides the first-run setup, `owner` is assigned only this way. Stop the dev server first when using PGlite. Sign in again to refresh the role in the session. `pnpm db:set-role:prod -- …` does the same with `.env.prod-scripts.local`.
+- Assign a role on the command line with `pnpm db:set-role someone@example.com <user|admin|owner>`; besides the first-run setup, `owner` is assigned only this way. Stop the dev server first when using PGlite. Sign in again to refresh the role in the session. `pnpm db:set-role:prod …` does the same with `.env.prod-scripts.local`.
 - **Admin → Synth management** approves new synths (also with the switch below a synth's panel) and takes approvals back, deletes and restores synths, removes deleted synths for good (with all patches on them and their files) and reduces old revisions: it keeps the newest three, the current one and every revision a patch uses. Admins may edit and delete every user synth.
 - **Admin → Users** deactivates and reactivates accounts (a deactivated account cannot sign in or use the app; a user who is still signed in is told to contact an admin and signed out), confirms email addresses by hand and, for the owner, changes roles. Nobody changes their own account or the owner's.
 - A deactivated account can be deleted for good. Its owner first gets an email with everything stored about them (account, patches, synths, uploads) as a JSON file in a ZIP archive; nothing is deleted if that mail cannot be sent. Then its private patches, samples, unused uploads and sign-in data are removed. Public patches and its synths stay and show “Deleted user”.
@@ -115,8 +115,10 @@ The repository includes two Git hooks. Enable them once in your local clone from
 git config core.hooksPath .githooks
 ```
 
-- `git commit` runs `pnpm test:run` (the full unit and component test suite) and is stopped if any test fails.
-- `git push` runs `pnpm build` (including type checking) and `pnpm test:e2e` and is stopped if either fails.
+- `git commit` scans the staged changes for secrets with gitleaks (install it once, e.g. `brew install gitleaks`), then runs `pnpm lint` if that script exists and `pnpm typecheck`. It does not run tests.
+- `git push` runs `pnpm lint` if that script exists, then `pnpm typecheck`, `pnpm test:run`, `pnpm build` and `pnpm test:e2e`.
+
+A failing step stops the commit or push.
 
 With nvm installed, the hooks use the Node version from `.nvmrc`, also when started from an editor. To disable the hooks for this clone, run `git config --unset core.hooksPath`.
 
@@ -150,7 +152,7 @@ Without further settings, data lives in an embedded Postgres (PGlite) in `.data/
 
 ## Backups
 
-- Admin → Import/Export makes and restores backups in the browser, for the owner only. Without the app (e.g. when it is down), `pnpm backup:export [--out backups]` saves the same backup file from the database and storage of `.env.development.local`, and `pnpm backup:restore <file.zip>` shows what it would restore; add `--apply` to replace all data. `pnpm backup:export:prod` and `pnpm backup:restore:prod <file.zip> [--apply]` do the same with the settings of `.env.prod-scripts.local`. For any other environment run the scripts with its env file: `node --env-file=<file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts <file.zip>`.
+- Admin → Import/Export makes and restores backups in the browser, for the owner only. Without the app (e.g. when it is down), `pnpm backup:export [--out backups]` saves the same backup file from the database and storage of `.env.development.local`, and `pnpm backup:restore <file.zip>` shows what it would restore; add `--apply` to replace all data. `pnpm backup:export:prod` and `pnpm backup:restore:prod <file.zip> [--apply]` do the same with the settings of `.env.prod-scripts.local`. For any other environment run the scripts with its env file: `node --env-file=<file> node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts <file.zip>`.
 - Backups contain every account (with password hashes) and email address. Keep them on your own machine; `backups/` is ignored by git.
 - The command-line scripts work directly with the database and storage of the given env file, without the app's sign-in. Whoever has those credentials has full access, so keep the env files on your own machine as well.
 

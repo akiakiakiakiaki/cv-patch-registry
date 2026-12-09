@@ -80,7 +80,7 @@ async function updatePGlite(email, role) {
 const [email, role] = process.argv.slice(2);
 // "owner" is the super admin (see src/lib/auth/roles.ts); it is only assigned here, never in the app.
 if (!email || !["user", "admin", "owner"].includes(role)) {
-  console.error("Usage: pnpm db:set-role -- <email> <user|admin|owner>");
+  console.error("Usage: pnpm db:set-role <email> <user|admin|owner>");
   process.exitCode = 2;
 } else {
   try {
