@@ -130,6 +130,18 @@ describe("settings", () => {
     expect(await screen.findAllByText("This name is already taken. Please choose another one.")).not.toHaveLength(0);
   });
 
+  it("say that the name could not be saved when the server refuses it as invalid", async () => {
+    const user = userEvent.setup();
+    updateUser.mockResolvedValueOnce({ data: null, error: { status: 400, code: "INVALID_NAME" } });
+    renderView();
+    const field = screen.getByRole("textbox", { name: "Display name" });
+    await user.clear(field);
+    await user.type(field, "Pia 2");
+    await screen.findByText("This name is free.");
+    await user.click(screen.getByRole("button", { name: "Save name" }));
+    expect(await screen.findByText("The name could not be saved.")).toBeInTheDocument();
+  });
+
   it.each([
     ["a blank name", "   "],
     ["a zero-width character", "Pi\u200Ba P"],

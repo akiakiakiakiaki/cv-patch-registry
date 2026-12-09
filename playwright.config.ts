@@ -7,6 +7,10 @@ const BASE_URL = `http://localhost:${PORT}`;
 const EMPTY_PORT = 3101;
 const EMPTY_BASE_URL = `http://localhost:${EMPTY_PORT}`;
 const FIRST_OWNER = /first-owner\.spec\.ts/;
+/** A third app with e-mail verification on, also empty and in memory. */
+const VERIFY_PORT = 3102;
+const VERIFY_BASE_URL = `http://localhost:${VERIFY_PORT}`;
+const VERIFICATION = /verification\.spec\.ts/;
 const NEXT_START = "node node_modules/next/dist/bin/next start --port";
 
 const APP_ENV: Record<string, string> = {
@@ -53,11 +57,13 @@ export default defineConfig({
   },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"], testIgnore: FIRST_OWNER },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"], testIgnore: [FIRST_OWNER, VERIFICATION] },
     // Safari's engine: same tests, run after Chromium on the same database.
-    { name: "webkit", use: { ...devices["Desktop Safari"] }, dependencies: ["setup"], testIgnore: FIRST_OWNER },
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, dependencies: ["setup"], testIgnore: [FIRST_OWNER, VERIFICATION] },
     // Only once: the setup closes for good with the first account.
     { name: "first-owner", testMatch: FIRST_OWNER, use: { ...devices["Desktop Chrome"], baseURL: EMPTY_BASE_URL } },
+    // Once as well: it needs the setup of its own instance first.
+    { name: "verification", testMatch: VERIFICATION, use: { ...devices["Desktop Chrome"], baseURL: VERIFY_BASE_URL } },
   ],
   webServer: [
     {
@@ -77,6 +83,21 @@ export default defineConfig({
       stdout: "ignore",
       stderr: "pipe",
       env: { ...APP_ENV, DB_PGLITE_DIR: "memory://", BETTER_AUTH_URL: EMPTY_BASE_URL, SETUP_TOKEN: E2E_SETUP_TOKEN },
+    },
+    {
+      command: `${NEXT_START} ${VERIFY_PORT}`,
+      url: VERIFY_BASE_URL,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: "ignore",
+      stderr: "pipe",
+      env: {
+        ...APP_ENV,
+        DB_PGLITE_DIR: "memory://",
+        BETTER_AUTH_URL: VERIFY_BASE_URL,
+        SETUP_TOKEN: E2E_SETUP_TOKEN,
+        AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
+      },
     },
   ],
 });

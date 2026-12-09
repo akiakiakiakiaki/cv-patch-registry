@@ -1,30 +1,30 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthForm } from "@/components/auth-forms/AuthForm";
+import { I18nProvider } from "@/i18n/provider";
+import { guestTransferPendingFor } from "@/lib/storage/guest-transfer";
 
 const auth = vi.hoisted(() => ({
-  signUp: vi.fn(async () => ({ data: {}, error: null as { status: number } | null })),
+  // What the server answers with verification on: this status only, no user and no session.
+  signUp: vi.fn(async () => ({ data: { status: "verification-sent" }, error: null })),
   resend: vi.fn(async () => ({ data: {}, error: null as { status: number } | null })),
 }));
 vi.mock("@/lib/auth/client", () => ({
   authClient: { signUp: { email: auth.signUp }, sendVerificationEmail: auth.resend },
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllEnvs();
-  vi.resetModules();
   auth.resend.mockClear();
+  push.mockClear();
+  window.localStorage.clear();
 });
 
 async function registerWithVerification() {
-  vi.stubEnv("NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION", "true");
-  vi.resetModules();
-  // Read at import time, so the form and the provider it uses come fresh after stubbing.
-  const { AuthForm } = await import("@/components/auth-forms/AuthForm");
-  const { I18nProvider } = await import("@/i18n/provider");
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(
     <I18nProvider locale="en">
@@ -52,6 +52,12 @@ describe("after registering with email confirmation", () => {
     expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^Password/)).not.toBeInTheDocument();
     expect(screen.getByText(/check your spam folder/)).toBeInTheDocument();
+  });
+
+  it("stays on the page and marks this browser's guest patches for the account's first sign-in", async () => {
+    await registerWithVerification();
+    expect(push).not.toHaveBeenCalled();
+    expect(guestTransferPendingFor("player@example.test")).toBe(true);
   });
 
   it("lets the user send the mail again once a minute", async () => {

@@ -40,8 +40,11 @@ describe("login error messages", () => {
     expect(alert).toHaveTextContent("This account has been deactivated.");
   });
 
-  it("asks to wait when too many attempts were made", async () => {
-    const alert = await submitWith(async () => ({ error: { status: 429 } }));
+  it.each([
+    ["the library's lockout", { status: 429, code: "TOO_MANY_ATTEMPTS" }],
+    ["the rate limit, which sends no code", { status: 429 }],
+  ])("asks to wait after %s", async (_case, error) => {
+    const alert = await submitWith(async () => ({ error }));
     expect(alert).toHaveTextContent("Too many attempts. Please wait a moment and try again.");
   });
 

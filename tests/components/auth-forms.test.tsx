@@ -64,6 +64,8 @@ describe("AuthForm", () => {
 
   it("creates an account and navigates when verification is off", async () => {
     const user = userEvent.setup();
+    // Without verification the server answers with the new account and its session.
+    signUpEmail.mockResolvedValueOnce({ data: { token: "session", user: { id: "u1" } }, error: null });
     renderWithLocale(<AuthForm mode="register" />);
 
     await user.type(screen.getByLabelText(/^Name/), "Player");
@@ -150,16 +152,21 @@ describe("registering with a display name", () => {
     vi.unstubAllGlobals();
   });
 
-  it("explains a name that was taken meanwhile", async () => {
+  it.each([
+    ["a name that was taken meanwhile", 422, "NAME_TAKEN", "This name is already taken. Please choose another one."],
+    ["a name the server refuses", 400, "INVALID_NAME", "The account could not be created."],
+    ["an instance that is not set up", 403, "SETUP_REQUIRED", "Accounts can be created once the operator has finished the setup."],
+  ])("explains %s", async (_case, status, code, message) => {
     const user = userEvent.setup();
-    signUpEmail.mockResolvedValueOnce({ data: null, error: { code: "NAME_TAKEN" } });
+    signUpEmail.mockResolvedValueOnce({ data: null, error: { status, code } });
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ available: true }))));
     renderWithLocale(<AuthForm mode="register" />);
     await user.type(screen.getByRole("textbox", { name: "Name" }), "Nora");
     await user.type(screen.getByRole("textbox", { name: "Email" }), "nora@example.test");
     await user.type(screen.getByLabelText(/Password/), "nora-password");
     await user.click(screen.getByRole("button", { name: "Create account" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("This name is already taken");
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(push).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 });
