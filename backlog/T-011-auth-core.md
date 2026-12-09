@@ -2,7 +2,7 @@
 id: T-011
 title: Create auth through @mi/auth (configuration, route, verification modes)
 type: change
-status: in_progress
+status: done
 epic: E-01
 priority: P1
 complexity: M

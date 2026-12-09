@@ -33,6 +33,7 @@ As a user I want clear feedback on sign-up and sign-in so that the new library r
 - E2E: `e2e/auth.spec.ts` green on chromium and webkit; one sign-up case with verification on if the e2e setup allows a second server config, otherwise covered by the component test (note it).
 
 ## Implementation notes
+- From the T-011 review: choose the "verification sent" view from the `verification-sent` response, not from the public env flag: in production the server requires verification when `AUTH_REQUIRE_EMAIL_VERIFICATION` is unset, while the form reads an unset `NEXT_PUBLIC_` flag as off.
 - Obsolete app modules stay in place until T-018 deletes them; after this ticket no production code imports them (tests that pin the old module may stay until T-018).
 - Never edit `libs/mi-common-libs`. Library gaps → `inbox.md`, and report them.
 - Environment variable renames: change code, `playwright.config.ts`, scripts and `.env.example` (names only) together; no fallback to old names (ADR-016).

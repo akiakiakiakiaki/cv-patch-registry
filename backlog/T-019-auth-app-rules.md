@@ -35,6 +35,8 @@ As a user I want the setup lock, the name rules, the profile settings and the ac
 - `e2e/auth.spec.ts`, `e2e/activity.spec.ts`, `e2e/settings.spec.ts` green.
 
 ## Implementation notes
+- From the T-011 review: AC4 also covers the `account.profile` entry on `/update-user` (display name change); write it from the app plugin and cover it with an API test.
+- From the T-011 review: `onEvent` cannot deliver everything AC4 needs: `sign-in` fires only for `/sign-in/email` (today every new session is recorded, incl. auto sign-in after sign-up and after the verification link), and `password-changed` with method `reset` has no `userId`. Use the app plugin for these and test sign-up auto sign-in, verification-link sign-in and an owner's password reset.
 - Obsolete app modules stay in place until T-018 deletes them; after this ticket no production code imports them.
 - Never edit `libs/mi-common-libs`. If a current behaviour cannot be reached through `hooks`/`plugins`, stop that part, report it and note it in `inbox.md` (ADR-013); do not wrap or bypass `createAuth`.
 - `onEvent` runs inline: keep activity writes short.

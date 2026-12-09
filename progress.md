@@ -13,3 +13,4 @@
 - T-009 @mi/db: typecheck, 965 unit tests, 25 e2e, build green; review FIX round (retry after failed migration). Before deploying: DB_DRIVER replaces PATCH_DB_*.
 - T-010 auth tables from @mi/auth/schema: blocked on Q-002 (developer runs db:generate); typecheck, 971 unit tests, e2e, build green; not yet reviewed or merged.
 - T-010 done: developer confirmed no migration (Q-002); review OK; merged.
+- T-011 auth through @mi/auth: typecheck, 983 unit tests (1 skipped until T-019), e2e (24 passed, 4 skipped), build green; review FIX round (tests). Do not deploy before T-019.
