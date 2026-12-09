@@ -21,7 +21,9 @@ node scripts/tickets.mjs gates >/dev/null || { echo "Approvals incomplete:"; nod
 
 waits=0
 for ((i = 1; i <= MAX_RUNS; i++)); do
-  next="$(node scripts/tickets.mjs next --ids | head -n1)"
+  # A ticket left in_progress (e.g. by a usage limit) is resumed before the next ready one.
+  next="$(node scripts/tickets.mjs list in_progress | awk 'NR==1{print $1}')"
+  [ -n "$next" ] || next="$(node scripts/tickets.mjs next --ids | head -n1)"
   if [ -z "$next" ]; then echo "No ready tickets left."; break; fi
 
   echo "▶ [$i/$MAX_RUNS] $next"
@@ -36,7 +38,6 @@ for ((i = 1; i <= MAX_RUNS; i++)); do
     waits=$((waits + 1))
     if [ "$waits" -gt "$MAX_LIMIT_WAITS" ]; then echo "Limit hit repeatedly, aborting."; break; fi
     echo "⏸ Limit reached, waiting ${WAIT_ON_LIMIT}s (attempt $waits/$MAX_LIMIT_WAITS)…"
-    node scripts/tickets.mjs set "$next" ready >/dev/null 2>&1 || true
     sleep "$WAIT_ON_LIMIT"
     i=$((i - 1))
     continue

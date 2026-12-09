@@ -74,17 +74,19 @@ Additionally **one** review over the whole diff at the end of each epic (finds p
 | `/build` (orchestrator), `/feedback`, `/quick` | sonnet | mostly routine |
 | `implementer` | by `complexity`: S → haiku, M/L → sonnet; `areas` auth/security → at least sonnet | cost matched to the task, no cheap model on security code |
 | `explorer`, `test-runner`, `/note`, `/status` | haiku | reading and summarizing |
+| `scripts/check.mjs`, `scripts/tickets.mjs` | none | deterministic work (checks, bookkeeping) costs no tokens |
 | `reviewer`, `ticket-checker`, `ui-reviewer` | sonnet | judgement needed |
 | `security-reviewer` | opus | mistakes here are expensive |
 
 - **Escalation:** if an attempt fails, exactly one level up (haiku → sonnet → opus). Never several times with the same model.
-- **The biggest saving** is context isolation: long output (tests, searches) stays in the subagent; a summary comes back.
+- **The biggest saving** is keeping long output out of the context: `scripts/check.mjs` prints only failures, searches run in the `explorer` subagent.
 - **Tight Pro quota:** set `model: opus` → `model: sonnet` in `.claude/commands/{kickoff,architect,plan}.md`. For pure translation or formatting work, switch the session to sonnet with `/model sonnet`.
-- Pro quota: rolling 5-hour window + weekly limit, shared with the Claude chat. An interrupted `/build` run resumes on the next call (the state lives in the files).
+- Pro quota: rolling 5-hour window + weekly limit, shared with the Claude chat. An interrupted `/build` run resumes on the next call: `tickets.mjs resume` shows each ticket left `in_progress` and its next step, so finished work is not redone.
 
 ## Token economy
 - `/note` collects wishes almost for free; `/feedback` processes them in one batch.
-- `/clear` after each ticket or phase.
+- `/clear` after each ticket or phase. `/build` stops after each finished epic and recommends it.
+- Checks with `node scripts/check.mjs` and the `/build` bookkeeping (`start`, `report`, `finish`, `resume`) with `node scripts/tickets.mjs`: no tokens for work a script does better.
 - `node scripts/tickets.mjs` instead of reading all tickets.
 - Keep `AGENTS.md` and `AGENTS.project.md` short: they are loaded in every session. English text is also slightly cheaper in tokens than German.
 - CLI before MCP (see `mcp/README.md`).

@@ -16,6 +16,8 @@ design/tokens/base.json
 mcp/
 scripts/approve.sh
 scripts/tickets.mjs
+scripts/check.mjs
+scripts/lib/
 scripts/mcp.mjs
 scripts/run-backlog.sh
 .kit-manifest

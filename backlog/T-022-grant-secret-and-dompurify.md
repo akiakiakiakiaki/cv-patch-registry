@@ -2,7 +2,7 @@
 id: T-022
 title: Password grant needs a validated secret; pin dompurify to a fixed version
 type: bug
-status: draft        # set to ready after the merge to main; do not build before (developer's decision)
+status: done        # set to ready after the merge to main; do not build before (developer's decision)
 epic: E-02
 priority: P1
 complexity: S

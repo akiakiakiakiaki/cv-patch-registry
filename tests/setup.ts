@@ -11,6 +11,9 @@ expect.extend(toHaveNoViolations);
 process.env.STORAGE_PROVIDER = "local";
 process.env.STORAGE_LOCAL_DIR = path.join(tmpdir(), "patch-registry-test-uploads");
 
+// Password grants need a secret of at least 32 characters in every environment; tests use a throw-away one.
+process.env.BETTER_AUTH_SECRET = "test-secret-that-is-long-enough-for-better-auth-0123456789";
+
 afterEach(() => {
   cleanup();
 });

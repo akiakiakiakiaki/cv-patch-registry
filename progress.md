@@ -28,3 +28,4 @@
 - T-021 privacy texts and lockout message: typecheck, 1047 unit tests, auth e2e, build green; review OK; merged. Q-008 open.
 - T-017 manual check checklist (docs/manual-check-mi-common-libs.md): docs only, trivial, no review; merged. T-018 waits for the developer's manual check.
 - T-018 obsolete modules deleted (33 files, -778 lines): typecheck, 1023 unit tests, e2e, build green, no migration; review OK; merged. AC4 exception: old env names only in negative assertions in tests/unit/storage-wiring.test.ts.
+- T-022 Password grant needs a validated secret; pin dompurify to a fixed version: grantSecret() now throws without a 32+ char secret, dompurify override >=3.5.0; checks green, audit clean (implementer), review OK
