@@ -4,7 +4,7 @@ import { serverDatabase } from "@/lib/db/server";
 import { deleteSynth } from "@/lib/synths/synth-delete";
 import { getSynthView } from "@/lib/synths/synth-service";
 import { hasCapability, roleForUser } from "@/lib/auth/roles";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 
 export const runtime = "nodejs";
 

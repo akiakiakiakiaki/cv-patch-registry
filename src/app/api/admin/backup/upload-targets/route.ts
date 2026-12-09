@@ -1,10 +1,10 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { PASSWORD_GRANT_HEADER } from "@/lib/auth/password-grant";
 import { authorizeBackupRequest } from "@/lib/http/password-grant-guard";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import { getStorage } from "@/lib/storage";
 import { isValidUploadKey } from "@/lib/storage/upload-url";
 

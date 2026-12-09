@@ -1,3 +1,4 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { recordActivity } from "@/lib/activity/activity-log";
 import { z } from "zod";
@@ -9,8 +10,7 @@ import { authorizeBackupRequest } from "@/lib/http/password-grant-guard";
 import { listActiveOwners } from "@/lib/mail/admin-mail";
 import { getMailer } from "@/lib/mail/mailer";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 
 export const runtime = "nodejs";
 

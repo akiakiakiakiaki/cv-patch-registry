@@ -1,10 +1,10 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { serverDatabase } from "@/lib/db/server";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import { resolveLocale } from "@/i18n/config";
 import { getMailer } from "@/lib/mail/mailer";
 import { getStorage } from "@/lib/storage";

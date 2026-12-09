@@ -1,11 +1,11 @@
+import { readJsonLimited } from '@mi/http';
 import { NextResponse } from 'next/server';
 import { decodeInstrumentLayout } from '@/lib/adapters/instrument-layout-adapter';
 import { getInstrument } from '@/lib/instruments/registry';
 import { requireUser } from '@/lib/auth/session';
 import { hasCapability, roleForUser } from '@/lib/auth/roles';
 import { invalidJsonResponse } from '@/lib/http/patch-responses';
-import { readJsonLimited } from '@/lib/http/read-json-limited';
-import { rejectCrossOriginMutation } from '@/lib/http/mutation-origin';
+import { rejectCrossOriginMutation } from '@/lib/http/request-guards';
 import { legacySynthsVisible } from '@/lib/synths/legacy-visibility';
 
 export const runtime = 'nodejs';

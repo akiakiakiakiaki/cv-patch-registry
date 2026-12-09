@@ -1,7 +1,7 @@
+import { readBodyLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { authorizeBackupRequest } from "@/lib/http/password-grant-guard";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
-import { readBodyLimited } from "@/lib/http/read-limited";
+import { rejectCrossOriginMutation, tooLargeResponse } from "@/lib/http/request-guards";
 import { getStorage } from "@/lib/storage";
 import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
 import { isValidUploadKey } from "@/lib/storage/upload-url";
@@ -28,7 +28,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
   const { key } = await params;
   if (!isValidUploadKey(key)) return NextResponse.json({ error: "invalid" }, { status: 422 });
   const bytes = await readBodyLimited(request, MAX_BYTES);
-  if (!bytes) return NextResponse.json({ error: "too-large" }, { status: 413 });
+  if (!bytes) return tooLargeResponse();
   await storage.putAt(key, bytes);
   return new NextResponse(null, { status: 204 });
 }

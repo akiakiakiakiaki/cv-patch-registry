@@ -1,9 +1,9 @@
+import { readBodyLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { recordActivity } from "@/lib/activity/activity-log";
 import { requireUser } from "@/lib/auth/session";
 import { serverDatabase } from "@/lib/db/server";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
-import { readBodyLimited } from "@/lib/http/read-limited";
+import { rejectCrossOriginMutation, tooLargeResponse } from "@/lib/http/request-guards";
 import { getStorage } from "@/lib/storage";
 import { AVATAR_MAX_BYTES, removeAvatar, storeAvatar } from "@/lib/users/avatar";
 
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const bytes = await readBodyLimited(request, AVATAR_MAX_BYTES);
-  if (!bytes) return NextResponse.json({ error: "too-large" }, { status: 413 });
+  if (!bytes) return tooLargeResponse();
   const db = await serverDatabase();
   const result = await storeAvatar({ db, storage: getStorage() }, user.id, bytes);
   if (!result.ok) return NextResponse.json({ error: result.reason }, { status: result.reason === "quota" ? 409 : 422 });
