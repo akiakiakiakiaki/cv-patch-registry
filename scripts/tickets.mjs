@@ -128,6 +128,8 @@ function pickModel(t) {
 
 const reportFile = (id) => join(runs, `${id}.md`);
 const baseFile = (id) => join(runs, `${id}.base`);
+// Marker written by "start" when every other ticket of the epic was already done: a follow-up ticket.
+const followUpFile = (id) => join(runs, `${id}.follow-up`);
 const baseOf = (id) => (existsSync(baseFile(id)) ? readFileSync(baseFile(id), 'utf8').trim() : null);
 
 function uncommitted() {
@@ -261,6 +263,10 @@ switch (cmd) {
     mkdirSync(runs, { recursive: true });
     rmSync(reportFile(t.id), { force: true });
     writeFileSync(baseFile(t.id), base + '\n');
+    const epicMates = tickets.filter((x) => t.epic && x.epic === t.epic && x.id !== t.id);
+    const followUp = epicMates.length > 0 && epicMates.every((x) => x.status === 'done');
+    if (followUp) writeFileSync(followUpFile(t.id), `${t.epic}\n`);
+    else rmSync(followUpFile(t.id), { force: true });
     setStatus(t, 'in_progress');
     console.log(`${t.id}: ready → in_progress`);
     console.log(`Ticket: backlog/${t.fileName}`);
@@ -319,8 +325,14 @@ switch (cmd) {
       process.exit(1);
     }
     rmSync(baseFile(t.id), { force: true });
+    const followUp = existsSync(followUpFile(t.id));
+    rmSync(followUpFile(t.id), { force: true });
     console.log(`✔ ${t.id} done (merged into ${base}, progress.md updated)`);
-    if (epicDone(t.epic)) console.log(`Epic ${t.epic} is complete: epic review (per effort profile), then stop and recommend /clear before the next epic.`);
+    if (epicDone(t.epic)) {
+      console.log(followUp
+        ? `Follow-up ticket in the already finished epic ${t.epic}: no new epic review (its own review decision covers the diff). Continue with the next ticket.`
+        : `Epic ${t.epic} is complete: epic review (per effort profile), then stop and recommend /clear before the next epic.`);
+    }
     break;
   }
   case 'resume': {
@@ -351,7 +363,7 @@ switch (cmd) {
     if (blocked.length) console.log('\nBlocked:\n' + blocked.map(line).join('\n'));
     const af = join(root, 'assumptions.md');
     const open = existsSync(af) ? (readFileSync(af, 'utf8').match(/^- \[ \]/gm) || []).length : 0;
-    if (open) console.log(`\nUnconfirmed assumptions: ${open} (assumptions.md)`);
+    console.log(`\nUnconfirmed assumptions: ${open} (assumptions.md)`);
     break;
   }
   default:
