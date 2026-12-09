@@ -13,7 +13,7 @@ import type { MailContent } from "@/lib/mail/mail-templates";
 import type { Mailer } from "@/lib/mail/mailer";
 import { createPatch } from "@/lib/patches/patch-service";
 import { findUserById } from "@/lib/repositories/users-repository";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth } from "@/lib/synths/synth-service";
 import { deleteUserForGood, listUsersForAdminArea } from "@/lib/users/user-admin";
 
@@ -36,7 +36,7 @@ async function setup() {
   const handle = createDatabase("memory://");
   await ensureDatabase(handle);
   const db = handle.db;
-  const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "user-delete-")), mkdtempSync(path.join(tmpdir(), "user-delete-tmp-")));
+  const storage = new AppLocalStorage({ dir: mkdtempSync(path.join(tmpdir(), "user-delete-")) });
   await db.insert(user).values([
     { id: "owner", name: "Olli", email: "owner@example.test", emailVerified: true, role: "owner" },
     { id: "admin", name: "Ada", email: "admin@example.test", emailVerified: true, role: "admin" },

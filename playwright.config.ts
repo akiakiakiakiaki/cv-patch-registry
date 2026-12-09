@@ -40,9 +40,11 @@ export default defineConfig({
       PATCH_DB_DIR: E2E_DATABASE_DIRECTORY,
       DATABASE_URL: "",
       STORAGE_PROVIDER: "local",
+      // Local uploads are served under /assets/uploads (see src/app/assets/uploads).
+      STORAGE_LOCAL_DIR: "public/assets/uploads",
+      STORAGE_PUBLIC_URL_PREFIX: "",
       SUPABASE_URL: "",
       SUPABASE_SECRET_KEY: "",
-      SUPABASE_SERVICE_ROLE_KEY: "",
       MAIL_PROVIDER: "console",
       // `next start` runs as production: console mail is refused there unless this is set (mails stay in the log).
       MAIL_ALLOW_DEV_PROVIDER: "true",

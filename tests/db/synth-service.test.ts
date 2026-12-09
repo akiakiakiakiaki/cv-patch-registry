@@ -6,7 +6,7 @@ import path from "node:path";
 import { createDatabase, ensureDatabase, type DatabaseHandle } from "@/lib/db/client";
 import { user } from "@/lib/db/schema";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth, createSynthRevision, getSynthView, listSynthViews } from "@/lib/synths/synth-service";
 import { canEditSynth } from "@/lib/domain/policy";
 import { seedBuiltInSynths } from "@/lib/db/seed";
@@ -26,7 +26,7 @@ async function setup() {
   const handle: DatabaseHandle = createDatabase("memory://");
   await ensureDatabase(handle);
   const temporary = mkdtempSync(path.join(tmpdir(), "synth-tests-"));
-  const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "synth-uploads-")), temporary);
+  const storage = new AppLocalStorage({ dir: mkdtempSync(path.join(tmpdir(), "synth-uploads-")) });
   const owner = { id: randomUUID() };
   const other = { id: randomUUID() };
   await handle.db.insert(user).values([

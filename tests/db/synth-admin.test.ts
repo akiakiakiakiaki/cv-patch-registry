@@ -10,7 +10,7 @@ import { canEditSynth, canSeeSynth } from "@/lib/domain/policy";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import { createPatch, getPatchView, listOwnPatchStates, listPublicPatches } from "@/lib/patches/patch-service";
 import { findSynthBySlug } from "@/lib/repositories/synths-repository";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { listSynthsForAdminArea, purgeSynth, reduceRevisions, setApproval, setDeleted } from "@/lib/synths/synth-admin";
 import { deleteSynth } from "@/lib/synths/synth-delete";
 import { createSynth, createSynthRevision, getSynthView, listSynthViews } from "@/lib/synths/synth-service";
@@ -33,7 +33,7 @@ async function setup() {
   await ensureDatabase(handle);
   const db = handle.db;
   const uploadRoot = mkdtempSync(path.join(tmpdir(), "approval-up-"));
-  const storage = new LocalFsStorage(uploadRoot, mkdtempSync(path.join(tmpdir(), "approval-tmp-")));
+  const storage = new AppLocalStorage({ dir: uploadRoot });
   const owner = { id: randomUUID(), role: "user" };
   const stranger = { id: randomUUID(), role: "user" };
   const admin = { id: randomUUID(), role: "admin" };

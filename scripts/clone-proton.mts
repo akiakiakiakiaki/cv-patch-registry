@@ -33,7 +33,7 @@ try {
   const [owner] = await handle.db.select({ id: user.id, email: user.email }).from(user).where(eq(user.email, ownerEmail));
   if (!owner) throw new Error(`No account with e-mail ${ownerEmail}`);
 
-  console.log(`Database: ${handle.provider} · Storage: ${process.env.STORAGE_PROVIDER ?? "local"} · Mode: ${apply ? "APPLY" : "dry run"}`);
+  console.log(`Database: ${handle.provider} · Storage: ${process.env.STORAGE_PROVIDER ?? "(STORAGE_PROVIDER not set)"} · Mode: ${apply ? "APPLY" : "dry run"}`);
   const result = await cloneLegacyProton(
     { db: handle.db, storage: getStorage() },
     { ownerId: owner.id, panelBytes: new Uint8Array(readFileSync(panelPath)), apply },

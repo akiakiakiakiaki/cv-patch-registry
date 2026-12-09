@@ -1,28 +1,44 @@
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
-import { SupabaseStorage } from "@/lib/storage/supabase-storage";
-import type { StorageProvider } from "@/lib/storage/storage-provider";
+import {
+  ConfigError,
+  DEFAULT_PLATFORM_CHECKS,
+  MemoryStorageProvider,
+  STORAGE_PROVIDERS,
+  SupabaseStorageProvider,
+  readLocalStorageConfig,
+  readStorageConfig,
+  readSupabaseStorageConfig,
+  type StorageConfig,
+  type StorageProvider,
+} from "@mi/storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
+import { UPLOAD_CONTENT_TYPES } from "@/lib/storage/content-types";
 
 let instance: StorageProvider | undefined;
 
-/** The active server-side upload provider. Local disk remains the local-development default. */
-export function getStorage(): StorageProvider {
-  if (instance) return instance;
+/**
+ * The library's `createStorage` with the app's upload types. `createStorage` cannot pass `contentTypes` to its
+ * adapters (v0.1.0), so the same steps are done here: platform checks first, then the chosen adapter.
+ */
+function createAppStorage(config: StorageConfig): StorageProvider {
+  for (const check of DEFAULT_PLATFORM_CHECKS) check(config);
+  // Never fall back to the library's in-memory default: uploads would be lost on restart.
+  if (!config.explicit) {
+    throw new ConfigError("CONFIG_MISSING", "STORAGE_PROVIDER", `one of ${STORAGE_PROVIDERS.join(", ")}`);
+  }
+  const contentTypes = UPLOAD_CONTENT_TYPES;
+  switch (config.provider) {
+    case "memory":
+      return new MemoryStorageProvider({ contentTypes });
+    case "local":
+      return new AppLocalStorage(readLocalStorageConfig(config.env));
+    case "supabase":
+      return new SupabaseStorageProvider({ ...readSupabaseStorageConfig(config.env, { nodeEnv: config.nodeEnv }), contentTypes });
+  }
+}
 
-  const configuredProvider = process.env.STORAGE_PROVIDER;
-  if (process.env.VERCEL === "1" && !configuredProvider) {
-    throw new Error("STORAGE_PROVIDER=supabase must be configured on Vercel");
-  }
-  const provider = configuredProvider ?? "local";
-  if (provider === "local") {
-    if (process.env.VERCEL === "1") {
-      throw new Error("Local filesystem storage is not supported on Vercel; set STORAGE_PROVIDER=supabase");
-    }
-    instance = new LocalFsStorage();
-  } else if (provider === "supabase") {
-    instance = new SupabaseStorage();
-  } else {
-    throw new Error(`Unsupported STORAGE_PROVIDER: ${provider}`);
-  }
+/** The active server-side upload provider, chosen by STORAGE_PROVIDER. */
+export function getStorage(): StorageProvider {
+  instance ??= createAppStorage(readStorageConfig());
   return instance;
 }
 

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { authorizeBackupRequest } from "@/lib/http/password-grant-guard";
 import { rejectCrossOriginMutation, tooLargeResponse } from "@/lib/http/request-guards";
 import { getStorage } from "@/lib/storage";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { isValidUploadKey } from "@/lib/storage/upload-url";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
  * The owner after the password check, local file storage only: stores one of a backup's files under its key. With Supabase the browser
- * uploads straight to Supabase instead (see SupabaseStorage.uploadTarget).
+ * uploads straight to Supabase instead (see StorageProvider.uploadTarget).
  */
 export async function PUT(request: Request, { params }: RouteContext) {
   const originFailure = rejectCrossOriginMutation(request);
@@ -23,7 +23,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
   const access = await authorizeBackupRequest(request);
   if (!access.ok) return access.response;
   const storage = getStorage();
-  if (!(storage instanceof LocalFsStorage)) return NextResponse.json({ error: "not-found" }, { status: 404 });
+  if (!(storage instanceof AppLocalStorage)) return NextResponse.json({ error: "not-found" }, { status: 404 });
 
   const { key } = await params;
   if (!isValidUploadKey(key)) return NextResponse.json({ error: "invalid" }, { status: 422 });

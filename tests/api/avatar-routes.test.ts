@@ -9,8 +9,8 @@ const session = vi.hoisted(() => ({ user: null as { id: string; role: string } |
 const storageRoot = vi.hoisted(() => ({ dir: "" }));
 vi.mock("@/lib/auth/session", () => ({ requireUser: async () => session.user }));
 vi.mock("@/lib/storage", async () => {
-  const { LocalFsStorage } = await import("@/lib/storage/local-fs-storage");
-  const getStorage = () => new LocalFsStorage(storageRoot.dir, storageRoot.dir);
+  const { AppLocalStorage } = await import("@/lib/storage/app-local-storage");
+  const getStorage = () => new AppLocalStorage({ dir: storageRoot.dir });
   return { getStorage, storagePublicUrl: (key: string) => `/assets/uploads/${key}` };
 });
 

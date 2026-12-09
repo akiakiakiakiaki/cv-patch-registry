@@ -23,7 +23,7 @@ const backup = unpackBackup(new Uint8Array(readFileSync(file)));
 const database = process.env.PATCH_DB_PROVIDER === "postgres" ? new URL(process.env.DATABASE_URL ?? "postgres://unset").host : `PGlite ${process.env.PATCH_DB_DIR ?? ".data/pglite"}`;
 console.log(`Backup of ${backup.manifest.createdAt}, database version ${backup.manifest.migrations}`);
 console.log(`Rows: ${Object.entries(backup.manifest.rows).map(([table, count]) => `${table} ${count}`).join(", ")}; files: ${backup.files.size}`);
-console.log(`Target: database ${database}, storage ${process.env.STORAGE_PROVIDER ?? "local"}`);
+console.log(`Target: database ${database}, storage ${process.env.STORAGE_PROVIDER ?? "(STORAGE_PROVIDER not set)"}`);
 if (!apply) {
   console.log("Nothing changed. Run again with --apply to replace ALL data of this target with the backup.");
   process.exit(0);

@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { assets, user } from "@/lib/db/schema";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { AVATAR_MAX_BYTES, avatarPath, currentAvatarKey, removeAvatar, storeAvatar } from "@/lib/users/avatar";
 
 /** A PNG header with the given size; the avatar check reads headers only. */
@@ -25,7 +25,7 @@ async function setup() {
   await ensureDatabase(handle);
   const db = handle.db;
   await db.insert(user).values({ id: "pia", name: "Pia", email: "pia@example.test", emailVerified: true });
-  const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "avatar-")), mkdtempSync(path.join(tmpdir(), "avatar-tmp-")));
+  const storage = new AppLocalStorage({ dir: mkdtempSync(path.join(tmpdir(), "avatar-")) });
   const removed = vi.spyOn(storage, "remove");
   return { db, storage, removed, cleanup: () => handle.client.close() };
 }
