@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { MAX_PASSWORD_FAILURES } from "@/lib/auth/password-attempts";
+import { attemptsFor } from "@/lib/auth/attempts";
 import { ensureDatabase, type Database } from "@/lib/db/client";
 import { createTestDatabase } from "../helpers/database";
 import { activityLog, user, verification } from "@/lib/db/schema";
@@ -37,7 +37,7 @@ describe("first-run setup", () => {
 
   it("locks a client out after too many wrong tokens, but not other clients", async () => {
     const { db, cleanup } = await setup();
-    for (let attempt = 1; attempt < MAX_PASSWORD_FAILURES; attempt += 1) {
+    for (let attempt = 1; attempt < attemptsFor(db).maxFailures; attempt += 1) {
       expect(await verifySetupToken(db, { token: "wrong", client: "10.0.0.1" }, TOKEN)).toEqual({ ok: false, error: "wrong-token" });
     }
     expect(await verifySetupToken(db, { token: "wrong", client: "10.0.0.1" }, TOKEN)).toMatchObject({ ok: false, error: "locked" });

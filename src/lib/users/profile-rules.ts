@@ -12,14 +12,12 @@ export function displayNameProblem(name: unknown): string | null {
 }
 
 /**
- * What an account may change about itself through Better Auth's update-user is its display name only. The picture goes
- * through /api/account/avatar, so it is always an uploaded, checked file and never a foreign link. Answers why a
- * change is refused, or null.
+ * What an account may change about itself through Better Auth's update-user is its display name only (checked by the
+ * hook on the name). The picture goes through /api/account/avatar, so it is always an uploaded, checked file and never
+ * a foreign link. Answers why a body carrying a picture is refused, or null.
  */
 export function profileChangeProblem(body: unknown): string | null {
-  if (typeof body !== "object" || body === null) return null;
-  if ("image" in body) return "Change the picture through /api/account/avatar";
-  return "name" in body ? displayNameProblem(body.name) : null;
+  return typeof body === "object" && body !== null && "image" in body ? "Change the picture through /api/account/avatar" : null;
 }
 
 /** Error code when another account already uses the display name (compared without case and outer spaces). */
