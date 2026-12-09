@@ -121,8 +121,21 @@ describe("startup on an existing database", () => {
     // vi.resetModules() gives the app its own copy of the class, so compare by name and code.
     const failure = { name: MigrationFailedError.name, code: "DB_MIGRATION_FAILED" };
     await expect(ensureDatabase()).rejects.toMatchObject(failure);
-    // The failure stays: later requests do not run on a half-migrated database.
+    // A later request tries again and fails again: it never runs on a half-migrated database.
     await expect(ensureDatabase()).rejects.toMatchObject(failure);
     await (await getDatabase()).close();
+  }, 30_000);
+
+  it("tries again after a failed first migrate", async () => {
+    const { ensureDatabase, getDatabase } = await appDatabase({ DB_DRIVER: "pglite", DB_PGLITE_DIR: "memory://" });
+    const handle = await getDatabase();
+    const migration = vi.spyOn(handle, "migrate").mockRejectedValueOnce(new Error("connection lost"));
+
+    await expect(ensureDatabase()).rejects.toThrow("connection lost");
+    await expect(ensureDatabase()).resolves.toBeUndefined();
+    await ensureDatabase();
+
+    expect(migration).toHaveBeenCalledTimes(2);
+    await handle.close();
   }, 30_000);
 });

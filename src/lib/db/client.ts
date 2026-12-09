@@ -58,12 +58,19 @@ function registerShutdown(handle: DatabaseHandle): void {
 /**
  * Applies pending SQL migrations and mirrors built-in synths, once per database handle.
  * Server entry points (auth route, session helpers, data routes) await this before the first query.
+ * A failed run is not kept, so a transient connection error does not break the instance: the next call tries again.
  */
 export async function ensureDatabase(handle?: DatabaseHandle): Promise<void> {
   const target = handle ?? (await getDatabase());
   let migration = migrationsByHandle.get(target);
   if (!migration) {
-    migration = target.migrate().then(() => seedBuiltInSynths(target.db));
+    migration = target
+      .migrate()
+      .then(() => seedBuiltInSynths(target.db))
+      .catch((error: unknown) => {
+        migrationsByHandle.delete(target);
+        throw error;
+      });
     migrationsByHandle.set(target, migration);
   }
   return migration;
