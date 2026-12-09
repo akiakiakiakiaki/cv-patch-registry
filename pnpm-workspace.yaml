@@ -1,5 +1,12 @@
+# The app and the shared library (git submodule, ADR-012).
+packages:
+  - "."
+  - "libs/mi-common-libs/packages/*"
 # pnpm settings (npm's "overrides" and "allowScripts" moved here from package.json).
 overrides:
+  # Peers of the library: exactly the versions it is tested with (checked by mi-check-deps).
+  "better-auth": "1.7.29"
+  "drizzle-orm": "0.45.4"
   "@esbuild-kit/core-utils>esbuild": "^0.25.12"
 # Install scripts are allowed per exact version, as before.
 allowBuilds:
