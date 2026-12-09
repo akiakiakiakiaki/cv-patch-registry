@@ -5,9 +5,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    // The library's packages install their own copy of Next.js; the app's build resolves one, and so do the tests
-    // (otherwise a mock of `next/headers` misses what @mi/next imports).
-    dedupe: ["next"],
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },

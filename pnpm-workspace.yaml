@@ -8,6 +8,8 @@ overrides:
   "better-auth": "1.7.29"
   "drizzle-orm": "0.45.4"
   "@esbuild-kit/core-utils>esbuild": "^0.25.12"
+  # One @types/node for the app and the library, so that only one copy of next is installed (T-020).
+  "@types/node": "22.13.10"
 # Install scripts are allowed per exact version, as before.
 allowBuilds:
   "@parcel/watcher@2.6.0": true
