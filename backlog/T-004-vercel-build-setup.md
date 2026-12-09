@@ -2,7 +2,7 @@
 id: T-004
 title: Vercel build fetches the private library submodule
 type: chore
-status: in_progress
+status: done
 epic: E-00
 priority: P1
 complexity: S
