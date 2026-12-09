@@ -2,7 +2,7 @@
 id: T-012
 title: Auth mails in the app's texts, including "already registered"
 type: change
-status: in_progress
+status: done
 epic: E-01
 priority: P1
 complexity: M

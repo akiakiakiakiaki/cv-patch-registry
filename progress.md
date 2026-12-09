@@ -15,3 +15,4 @@
 - T-010 done: developer confirmed no migration (Q-002); review OK; merged.
 - T-011 auth through @mi/auth: typecheck, 983 unit tests (1 skipped until T-019), e2e (24 passed, 4 skipped), build green; review FIX round (tests). Do not deploy before T-019.
 - T-019 app auth rules: blocked on Q-003 (lockout logging); typecheck, 995 unit tests, 26 e2e, build green; review fixes done; not merged.
+- T-012 auth mail texts incl. "already registered": typecheck, 993 unit tests (1 skipped until T-019 merge), build green; review OK; merged.
