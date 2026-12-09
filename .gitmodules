@@ -1,0 +1,3 @@
+[submodule "libs/mi-common-libs"]
+	path = libs/mi-common-libs
+	url = https://github.com/akiakiakiakiaki/mi-common-libs.git

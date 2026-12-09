@@ -6,6 +6,8 @@ const uploadSecurityHeaders = JSON.parse(
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The shared library ships TypeScript sources (ADR-012).
+  transpilePackages: ["@mi/auth", "@mi/core", "@mi/db", "@mi/http", "@mi/mail", "@mi/next", "@mi/storage"],
   // PGlite ships optional Node-only code paths (socket server). Keep it external so the bundler does not resolve them.
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   // Drizzle loads SQL migrations from a runtime directory rather than static imports.
