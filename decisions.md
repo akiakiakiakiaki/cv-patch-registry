@@ -153,3 +153,11 @@ Project mode `adopted`: ADRs marked **(existing)** record what the code already 
 - **Decision:** Sign-in and failed sign-in entries come from the app plugin `patch-registry-auth`, not from `onEvent`. Sign-up, sign-out and password change stay with `onEvent`. A password reset is recorded by the plugin too, as its event has no user (covered by ADR-013's "detail the events do not carry").
 - **Alternatives:** `onEvent` only: entries would be missing. Changing the library: excluded by the spec.
 - **Consequences:** The plugin adds a `session.create.after` database hook through its `init`. The rest of ADR-013 stays. Accepted deviation (Q-003, 2026-12-08, recorded here instead of `spec.md` section 9): sign-in attempts refused during the library's lockout (429) get no activity entry, so the log does not fill up during an attack; the pattern of the five failed attempts stays visible.
+
+## ADR-019: Browser-shared role list stays in the app
+- **Status:** proposed
+- **Date:** 2026-12-08
+- **Context:** T-014 AC3 and the module mapping in `architecture.md` take the three roles from `defineRoles`. It is exported only from the `@mi/auth` root; importing it in `src/lib/auth/roles.ts`, which the browser loads too, put server code into the client bundle (1684 KB → 2144 KB, measured in T-014).
+- **Decision:** `roles.ts` names the three roles itself, type-pinned to `DEFAULT_ROLES` and tested against `defineRoles()`. The server access check uses `defineRoles`. Revisit once the library has a browser-safe roles export.
+- **Alternatives:** wait for a library patch release (blocks T-014 and the tickets after it); import from the root (server code in the browser).
+- **Consequences:** The list exists twice; the type and a test catch drift. `architecture.md` stays unchanged.
