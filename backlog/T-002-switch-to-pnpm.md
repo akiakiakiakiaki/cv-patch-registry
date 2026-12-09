@@ -2,7 +2,7 @@
 id: T-002
 title: Switch the package manager from npm to pnpm
 type: chore
-status: ready
+status: done
 epic: E-00
 priority: P0
 complexity: M
