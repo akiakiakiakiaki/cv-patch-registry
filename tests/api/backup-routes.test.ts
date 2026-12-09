@@ -122,12 +122,13 @@ describe("backup routes", () => {
 
   it("lock backups after too many wrong passwords, and tell every owner once", async () => {
     session.user = owner;
-    const { MAX_PASSWORD_FAILURES, clearPasswordFailures } = await import("@/lib/auth/password-attempts");
+    const { attemptsFor } = await import("@/lib/auth/attempts");
     const { getDatabase } = await import("@/lib/db/client");
-    await clearPasswordFailures((await getDatabase()).db, owner.id);
+    const attempts = attemptsFor((await getDatabase()).db);
+    await attempts.clearPasswordFailures(owner.id);
     const attempt = async (password: string) => (await unlockRoute()).POST(post("http://localhost/x", { password }));
 
-    for (let failure = 1; failure < MAX_PASSWORD_FAILURES; failure += 1) expect((await attempt("guessing")).status).toBe(403);
+    for (let failure = 1; failure < attempts.maxFailures; failure += 1) expect((await attempt("guessing")).status).toBe(403);
     expect(sent).toEqual([]);
     const locked = await attempt("guessing");
     expect(locked.status).toBe(429);
@@ -139,7 +140,7 @@ describe("backup routes", () => {
     expect((await attempt(PASSWORD)).status).toBe(429);
     expect(sent).toHaveLength(1);
 
-    await clearPasswordFailures((await getDatabase()).db, owner.id);
+    await attempts.clearPasswordFailures(owner.id);
     expect((await attempt(PASSWORD)).status).toBe(200);
   });
 

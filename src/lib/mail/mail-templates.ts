@@ -1,14 +1,8 @@
 import type { Locale } from "@/i18n/config";
-import type { MailAttachment } from "@mi/mail";
+import type { MailAttachment, MailContent } from "@mi/mail";
 import { translate } from "@/i18n/messages";
 
-/** What a mail says; the service only delivers it. */
-export interface MailContent {
-  subject: string;
-  text: string;
-  html: string;
-  attachments?: readonly MailAttachment[];
-}
+export type { MailContent };
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);

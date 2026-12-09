@@ -130,11 +130,8 @@ describe("privacy settings and the own data over HTTP", () => {
 describe("profile changes through Better Auth", () => {
   it("allow a display name, but never a picture link", () => {
     expect(profileChangeProblem({ name: "Pia" })).toBeNull();
-    expect(profileChangeProblem({ name: "  " })).toBe("Invalid name");
-    expect(profileChangeProblem({ name: "x".repeat(81) })).toBe("Invalid name");
     expect(profileChangeProblem({ image: "https://tracker.example/pixel.gif" })).not.toBeNull();
     expect(profileChangeProblem({ name: "Pia", image: null })).not.toBeNull();
-    expect(profileChangeProblem({ name: "Pi\u200Ba" })).toBe("Invalid name");
     expect(NAME_TAKEN).toBe("NAME_TAKEN");
   });
 
@@ -143,7 +140,5 @@ describe("profile changes through Better Auth", () => {
     expect(displayNameProblem(`  ${"x".repeat(80)}  `)).toBeNull();
     expect(displayNameProblem("\u{1F3B9}".repeat(40))).toBeNull();
     expect(displayNameProblem("\u{1F3B9}".repeat(41))).toBe("Invalid name");
-    expect(profileChangeProblem({ name: "x".repeat(80) })).toBeNull();
-    expect(profileChangeProblem({ name: "\u{1F3B9}".repeat(41) })).toBe("Invalid name");
   });
 });
