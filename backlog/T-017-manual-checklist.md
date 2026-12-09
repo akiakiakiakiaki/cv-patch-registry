@@ -2,7 +2,7 @@
 id: T-017
 title: Manual checklist for the developer's integration check
 type: chore
-status: in_progress
+status: done
 epic: E-02
 priority: P1
 complexity: S
