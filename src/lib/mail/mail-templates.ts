@@ -39,7 +39,7 @@ ${action}${parts.note ? `<p style="margin:16px 0 0;font-size:12px;color:#526579"
 }
 
 /** The standard mail: subject, heading, one paragraph, a button and an optional note, all from mail.<name>.* keys. */
-function standardMail(locale: Locale, name: "verify" | "reset", url: string): MailContent {
+function standardMail(locale: Locale, name: "verify" | "reset" | "alreadyRegistered", url: string): MailContent {
   const t = (part: "subject" | "heading" | "body" | "action" | "note") => translate(locale, `mail.${name}.${part}`);
   return {
     subject: t("subject"),
@@ -53,6 +53,11 @@ export function emailVerificationMail(locale: Locale, url: string): MailContent 
 
 export function passwordResetMail(locale: Locale, url: string): MailContent {
   return standardMail(locale, "reset", url);
+}
+
+/** To the owner of an address someone tried to register a second time. */
+export function alreadyRegisteredMail(locale: Locale, forgotPasswordUrl: string): MailContent {
+  return standardMail(locale, "alreadyRegistered", forgotPasswordUrl);
 }
 
 /** To admins: a new synth awaits approval. */
