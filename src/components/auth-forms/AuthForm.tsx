@@ -18,8 +18,8 @@ import { AuthCard } from "@/components/auth-forms/AuthCard";
 import { VerificationSent } from "@/components/auth-forms/VerificationSent";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
 import { SETUP_REQUIRED } from "@/lib/setup/setup-codes";
-import { displayNameProblem, MAX_NAME_LENGTH } from "@mi/core/rules";
-import { NAME_TAKEN } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH } from "@mi/core/rules";
+import { displayNameProblem, NAME_TAKEN } from "@/lib/users/profile-rules";
 
 export type AuthMode = "login" | "register";
 

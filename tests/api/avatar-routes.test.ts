@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { NAME_TAKEN, profileChangeProblem } from "@/lib/users/profile-rules";
+import { displayNameProblem, NAME_TAKEN, profileChangeProblem } from "@/lib/users/profile-rules";
 
 const session = vi.hoisted(() => ({ user: null as { id: string; role: string } | null }));
 const storageRoot = vi.hoisted(() => ({ dir: "" }));
@@ -83,6 +83,8 @@ describe("checking a display name while typing", () => {
     expect(await check("Pia2")).toEqual({ available: true });
     expect(await check("   ")).toEqual({ available: false, reason: "invalid" });
     expect(await check("Pi\u200Ba")).toEqual({ available: false, reason: "invalid" });
+    expect(await check("x".repeat(80))).toEqual({ available: true });
+    expect(await check("\u{1F3B9}".repeat(41))).toEqual({ available: false, reason: "invalid" });
     session.user = pia;
     expect(await check("pia")).toEqual({ available: true });
 
@@ -133,5 +135,14 @@ describe("profile changes through Better Auth", () => {
     expect(profileChangeProblem({ name: "Pia", image: null })).not.toBeNull();
     expect(profileChangeProblem({ name: "Pi\u200Ba" })).toBe("Invalid name");
     expect(NAME_TAKEN).toBe("NAME_TAKEN");
+  });
+
+  it("keep the app's name limit, counted in UTF-16 units, on top of the library rules", () => {
+    expect(displayNameProblem("x".repeat(80))).toBeNull();
+    expect(displayNameProblem(`  ${"x".repeat(80)}  `)).toBeNull();
+    expect(displayNameProblem("\u{1F3B9}".repeat(40))).toBeNull();
+    expect(displayNameProblem("\u{1F3B9}".repeat(41))).toBe("Invalid name");
+    expect(profileChangeProblem({ name: "x".repeat(80) })).toBeNull();
+    expect(profileChangeProblem({ name: "\u{1F3B9}".repeat(41) })).toBe("Invalid name");
   });
 });

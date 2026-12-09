@@ -13,7 +13,8 @@ import { HiddenUsername } from "@/components/hidden-username/HiddenUsername";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/messages";
 import { api, type ApiResult } from "@/lib/api/client";
-import { displayNameProblem, MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
+import { displayNameProblem } from "@/lib/users/profile-rules";
 
 /** What a refused step tells the person; anything unexpected as a server error. */
 function failureMessage(result: Extract<ApiResult<unknown>, { ok: false }>): MessageKey {

@@ -23,8 +23,8 @@ import { HiddenUsername } from "@/components/hidden-username/HiddenUsername";
 import { api } from "@/lib/api/client";
 import { authClient } from "@/lib/auth/client";
 import { roleForUser } from "@/lib/auth/roles";
-import { displayNameProblem, MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
-import { NAME_TAKEN } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
+import { displayNameProblem, NAME_TAKEN } from "@/lib/users/profile-rules";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
 import { useI18n } from "@/i18n/provider";
 

@@ -136,6 +136,7 @@ describe("registering with a display name", () => {
     ["a blank name", "   "],
     ["a zero-width character", "No\u200Bra"],
     ["a control character", "No\u0007ra"],
+    ["a name of 41 emoji (82 characters)", "\u{1F3B9}".repeat(41)],
   ])("does not send %s and says that the account could not be created", async (_case, value) => {
     const user = userEvent.setup();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ available: false, reason: "invalid" }))));

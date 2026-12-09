@@ -134,6 +134,7 @@ describe("settings", () => {
     ["a blank name", "   "],
     ["a zero-width character", "Pi\u200Ba P"],
     ["a control character", "Pi\u0007a P"],
+    ["a name of 41 emoji (82 characters)", "\u{1F3B9}".repeat(41)],
   ])("mark %s as invalid and do not save it", (_case, value) => {
     renderView();
     const field = screen.getByRole("textbox", { name: "Display name" });

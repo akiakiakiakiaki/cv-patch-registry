@@ -4,7 +4,7 @@ import { attemptsLockedUntil, clearAttemptFailures, MAX_PASSWORD_FAILURES, recor
 import type { Database } from "@/lib/db/client";
 import { user, verification } from "@/lib/db/schema";
 import { matchesSetupToken, setupTokenState } from "@/lib/setup/setup-token";
-import { displayNameProblem } from "@mi/core/rules";
+import { displayNameProblem } from "@/lib/users/profile-rules";
 
 /**
  * The first-run setup: while the instance has no account at all, whoever knows SETUP_TOKEN creates the owner. Once
