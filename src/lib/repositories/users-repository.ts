@@ -15,11 +15,11 @@ export async function listUsers(db: Database): Promise<UserRow[]> {
   return db.select().from(user).where(isNull(user.deletedAt)).orderBy(desc(user.createdAt));
 }
 
-/** Changes what an admin may change on an account; false when it does not exist. */
+/** Changes the account state an admin may change (roles: see changeUser); false when the account does not exist. */
 export async function updateUserAdminFields(
   db: Database,
   userId: string,
-  change: Partial<{ disabledAt: Date | null; emailVerified: boolean; role: MemberRole }>,
+  change: Partial<{ disabledAt: Date | null; emailVerified: boolean }>,
 ): Promise<boolean> {
   const updated = await db.update(user).set({ ...change, updatedAt: new Date() }).where(eq(user.id, userId)).returning({ id: user.id });
   return updated.length === 1;
