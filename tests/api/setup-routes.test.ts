@@ -33,12 +33,18 @@ const post = (path: string, body: unknown, client = "10.1.0.1") =>
   new Request(`http://localhost:3000${path}`, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": client }, body: JSON.stringify(body) });
 
 describe("first-run setup over HTTP", () => {
-  // T-019 brings the setup lock back (app plugin). Must stay before the owner is created.
-  it.skip("closes registration until the owner exists (T-019)", async () => {
-    const { getAuth } = await import("@/lib/auth");
-    await expect((await getAuth()).api.signUpEmail({ body: { name: "Early", email: "early@example.test", password: "early-password-1" } })).rejects.toMatchObject({
-      body: { code: "SETUP_REQUIRED" },
-    });
+  // Must stay before the owner is created.
+  it("closes registration until the owner exists", async () => {
+    const authRoute = await import("@/app/api/auth/[...all]/route");
+    const response = await authRoute.POST(
+      new Request("http://localhost:3000/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+        body: JSON.stringify({ name: "Early", email: "early@example.test", password: "early-password-1" }),
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ code: "SETUP_REQUIRED" });
   });
 
   it("creates the owner once, and registration stays open afterwards", async () => {
@@ -64,6 +70,10 @@ describe("first-run setup over HTTP", () => {
     expect(accounts[0]).toMatchObject({ name: "Olga Owner", email: OWNER.email, role: "owner", emailVerified: true });
     const signedIn = await (await getAuth()).api.signInEmail({ body: { email: OWNER.email, password: OWNER.password } });
     expect(signedIn.user.id).toBe(accounts[0]!.id);
+    const { activityLog } = await import("@/lib/db/schema");
+    const recorded = await (await getDatabase()).db.select().from(activityLog);
+    const ownerActions = recorded.filter((entry) => entry.actorId === accounts[0]!.id).map((entry) => entry.action);
+    expect(ownerActions).toEqual(expect.arrayContaining(["auth.sign-up", "auth.setup", "auth.sign-in"]));
     expect((await findSynthBySlug((await getDatabase()).db, "behringer-proton-v2"))?.ownerId).toBe(accounts[0]!.id);
 
     // Closed for good: both steps answer 404, and registration is open.

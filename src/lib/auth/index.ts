@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { APP_SENDER_NAME, getMailer, type Mailer } from "../mail/mailer";
 import { getDatabase, type Database } from "../db/client";
 import * as authSchema from "../db/auth-schema";
-import { patchRegistryAuth } from "./patch-registry-auth";
+import { patchRegistryAuth, patchRegistryHooks } from "./patch-registry-auth";
 
 /**
  * The environment `readAuthConfig` reads, with the two things the library leaves to the app: a Vercel preview has a
@@ -23,6 +23,7 @@ function authEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 const mailer: Mailer = { send: (to, content) => getMailer().send(to, content) };
 
 function authOptions(db: Database): CreateAuthOptions {
+  const rules = { db, mailer: getMailer };
   return {
     db,
     tables: authSchema,
@@ -32,10 +33,9 @@ function authOptions(db: Database): CreateAuthOptions {
     clientIpHeader: readHttpConfig().clientIpHeader,
     // Mails leave after the response; `after` keeps a serverless function alive until they are sent.
     defer: (task) => after(task),
-    // The app's `validateProfile` and `onEvent` go here.
-    hooks: {},
+    hooks: patchRegistryHooks(rules),
     // App rules go into patchRegistryAuth. The Next.js cookie plugin must stay last.
-    plugins: [patchRegistryAuth(), ...nextAuthPlugins()],
+    plugins: [patchRegistryAuth(rules), ...nextAuthPlugins()],
   };
 }
 
