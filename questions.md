@@ -22,4 +22,4 @@ Answer: akzeptiert. Während der Sperre abgewiesene Versuche werden nicht protok
 
 ### Q-004 (T-014, blocked): `defineRoles` exists only in the `@mi/auth` root, which would pull server code into the browser bundle. May `roles.ts` keep its own role list (type-pinned and tested against the library) instead of taking it from `defineRoles` as AC3 and `architecture.md` say?
 Proposal: yes, accept ADR-019 (`architecture.md` stays unchanged, approval stays valid). Alternative: hold T-014 until a library patch offers a browser-safe export. The work is finished on branch `t/T-014-session-roles-attempts`, not merged.
-Answer:
+Answer: Vorschlag, ADR-019 angenommen. Rollen als feste Liste in der App, abgesichert durch einen Test gegen die Library. (2026-12-08)
