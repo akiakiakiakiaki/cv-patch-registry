@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { axe } from "jest-axe";
@@ -66,6 +66,27 @@ describe("PrivacyPolicy", () => {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
     expect(screen.getByText(/keine IP-Adressen/)).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "de",
+      "Besuch der Website, auch ohne Konto",
+      "Anmeldesperre: Zum Schutz vor dem Durchprobieren von Passwörtern zählen wir Anmeldeversuche. Dafür speichern wir eine Prüfsumme (Hash) der eingegebenen E-Mail-Adresse und eine Prüfsumme deiner IP-Adresse, auch wenn zu der E-Mail-Adresse kein Konto existiert. Nach 5 falschen Passwörtern ist die Anmeldung für bis zu 15 Minuten gesperrt. Ein Zähler wirkt höchstens 15 Minuten und wird danach bei einer späteren automatischen Bereinigung gelöscht. Nach einer erfolgreichen Anmeldung löschen wir den Zähler zur E-Mail-Adresse sofort.",
+      "Versucht jemand, mit deiner bereits registrierten E-Mail-Adresse ein neues Konto anzulegen, bekommst du an diese Adresse einen Hinweis mit einem Link zu „Passwort vergessen“, damit du davon erfährst und wieder in dein Konto kommst.",
+    ],
+    [
+      "en",
+      "Visiting the website, also without an account",
+      "Sign-in lock: to protect against password guessing, we count sign-in attempts. For this we store a checksum (hash) of the email address entered and a checksum of your IP address, also if no account exists for that email address. After 5 wrong passwords, sign-in is locked for up to 15 minutes. A counter is effective for at most 15 minutes and is deleted afterwards during a later automatic clean-up. After a successful sign-in, we delete the counter for the email address immediately.",
+      "If someone tries to create a new account with your already registered email address, you receive a notice at that address with a link to \"Forgot password\", so that you know about it and can get back into your account.",
+    ],
+  ] as const)("describes the sign-in lock and the already-registered mail (%s)", (locale, visit, signInLock, mailSentence) => {
+    renderPolicy(null, locale);
+    const items = within(screen.getByRole("region", { name: visit })).getAllByRole("listitem");
+    // Right after the abuse protection, still above the section's legal basis.
+    expect(items[2]).toHaveTextContent(signInLock);
+    expect(screen.getByRole("region", { name: locale === "de" ? "E-Mails" : "Emails" })).toHaveTextContent(mailSentence);
   });
 
   it("has no axe violations", async () => {

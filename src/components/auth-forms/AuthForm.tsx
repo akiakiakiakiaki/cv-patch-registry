@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -38,11 +38,24 @@ function PrivacyNotice() {
   );
 }
 
+/** The library's sign-in lock: how long it lasts, and the way out. */
+function SignInLockedMessage() {
+  const { t } = useI18n();
+  return (
+    <>
+      {t("auth.signInLocked")}{" "}
+      <Link component={NextLink} href="/forgot-password" color="inherit">
+        {t("auth.forgotPassword")}
+      </Link>
+    </>
+  );
+}
+
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { t } = useI18n();
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReactNode>(null);
   /** Where the confirmation mail went; the form gives way to VerificationSent then. */
   const [mailSentTo, setMailSentTo] = useState<string | null>(null);
   // Registering: the name is checked while typing, so a taken one shows before sending.
@@ -90,6 +103,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       if (signInError.code === "ACCOUNT_DISABLED") setError(t("auth.accountDisabled"));
       else if (signInError.status === 401) setError(t("auth.invalidCredentials"));
       else if (signInError.status === 403) setError(t("auth.notVerified"));
+      else if (signInError.code === "TOO_MANY_ATTEMPTS") setError(<SignInLockedMessage />);
       else if (signInError.status === 429) setError(t("auth.tooManyAttempts"));
       else setError(t("auth.serverError"));
       return;
