@@ -21,7 +21,7 @@ async function signOutAndLeave() {
 export function AccountDisabledNotice() {
   const { t } = useI18n();
   const { data: session, refetch } = authClient.useSession();
-  const disabled = Boolean(session?.user && (session.user as { disabledAt?: unknown }).disabledAt);
+  const disabled = Boolean(session?.user.disabledAt);
 
   useEffect(() => {
     if (!session) return;
