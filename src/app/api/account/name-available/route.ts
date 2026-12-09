@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import { serverDatabase } from "@/lib/db/server";
 import { isDisplayNameTaken } from "@/lib/repositories/users-repository";
-import { displayNameProblem } from "@/lib/users/profile-rules";
+import { displayNameProblem } from "@mi/core/rules";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

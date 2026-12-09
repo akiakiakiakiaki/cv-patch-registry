@@ -1,7 +1,7 @@
 import type { EditorControl } from "@/components/synth-editor/draft-state";
 import { CATEGORY_COLOR_PATTERN, categoryIssues, type CategoryIssue } from "@/lib/domain/switch-categories";
 import type { CategoryScale, ControlCategory } from "@/lib/instrument/layout";
-import { withOptional } from "@/lib/utils/objects";
+import { withOptional } from "@mi/core";
 
 /** Colors offered for new categories, in turn. The user can change them with the color picker. */
 const CATEGORY_PALETTE = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#00897b"] as const;

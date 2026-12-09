@@ -5,7 +5,7 @@ import { axe } from "jest-axe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PrivacyPolicy } from "@/components/legal/PrivacyPolicy";
 import { I18nProvider } from "@/i18n/provider";
-import { obscureEmail } from "@/lib/utils/obscured-email";
+import { obscureEmail } from "@mi/core";
 
 const CONTACT = { name: "Jane Doe", obscuredEmail: obscureEmail("privacy@example.com") };
 

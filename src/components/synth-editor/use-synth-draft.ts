@@ -34,7 +34,7 @@ import {
   type EditorControl,
 } from "@/components/synth-editor/draft-state";
 import { generateControlId, layoutElementKindOf } from "@/lib/domain/control-ids";
-import { withOptional } from "@/lib/utils/objects";
+import { withOptional } from "@mi/core";
 
 export interface SynthDraftSource {
   slug: string;

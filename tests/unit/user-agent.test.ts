@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeUserAgent } from "@/lib/utils/user-agent";
+import { describeUserAgent } from "@mi/core";
 
 describe("signed-in devices", () => {
   it.each([

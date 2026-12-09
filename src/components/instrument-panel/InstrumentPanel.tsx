@@ -15,7 +15,7 @@ import styles from "./InstrumentPanel.module.scss";
 import type { InstrumentPanelProps } from "./types";
 import { useInstrumentPanelInteractions } from "./useInstrumentPanelInteractions";
 import { eventPoint } from "./utils";
-import { NOOP } from "@/lib/utils/noop";
+import { NOOP } from "@mi/core";
 
 interface LayoutDrag {
   target: FocusedLayoutElement;

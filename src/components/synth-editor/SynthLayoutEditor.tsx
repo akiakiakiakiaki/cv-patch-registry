@@ -31,7 +31,7 @@ import { EMPTY_PATCH_DATA } from "@/lib/domain/patch-library";
 import type { ControlCategory, FocusedLayoutElement, Point } from "@/lib/instrument/layout";
 import { createLayoutSwitchAdapter } from "@/lib/instruments/generic-switch-adapter";
 import type { InstrumentDefinition } from "@/lib/instruments/types";
-import { NOOP } from "@/lib/utils/noop";
+import { NOOP } from "@mi/core";
 import { useI18n } from "@/i18n/provider";
 import { PAGE_GUTTER } from "@/components/app-shell/layout";
 

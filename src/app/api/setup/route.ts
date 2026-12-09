@@ -10,7 +10,7 @@ import { createOwnerAccount } from "@/lib/setup/owner-account";
 import { setUpOwner } from "@/lib/setup/setup-service";
 import { installStarterPack } from "@/lib/setup/starter-pack";
 import { getStorage } from "@/lib/storage";
-import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
 import { setupFailureResponse } from "@/lib/http/setup-responses";
 
 export const runtime = "nodejs";

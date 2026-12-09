@@ -23,7 +23,8 @@ import { HiddenUsername } from "@/components/hidden-username/HiddenUsername";
 import { api } from "@/lib/api/client";
 import { authClient } from "@/lib/auth/client";
 import { roleForUser } from "@/lib/auth/roles";
-import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
+import { displayNameProblem, MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
+import { NAME_TAKEN } from "@/lib/users/profile-rules";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
 import { useI18n } from "@/i18n/provider";
 
@@ -123,7 +124,7 @@ function ProfileSection({ name, image, onChanged }: { name: string; image: strin
     if (!error) onChanged();
   }
 
-  const nameBlank = !draftName.trim();
+  const nameInvalid = displayNameProblem(draftName) !== null;
   return (
     <Section id="profile" title={t("settings.profileTitle")}>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ alignItems: { sm: "center" } }}>
@@ -165,14 +166,14 @@ function ProfileSection({ name, image, onChanged }: { name: string; image: strin
             label={t("settings.name")}
             value={draftName}
             onChange={(event) => setDraftName(event.target.value)}
-            error={nameBlank || availabilityHint?.error}
+            error={nameInvalid || availabilityHint?.error}
             helperText={availabilityHint ? t(availabilityHint.key) : t("settings.nameHint")}
             autoComplete="nickname"
             size="small"
             fullWidth
             slotProps={{ htmlInput: { maxLength: MAX_NAME_LENGTH } }}
           />
-          <Button type="submit" variant="contained" disabled={nameBlank || savingName || availability !== "available"} sx={{ flexShrink: 0, mt: { sm: 0.25 } }}>
+          <Button type="submit" variant="contained" disabled={nameInvalid || savingName || availability !== "available"} sx={{ flexShrink: 0, mt: { sm: 0.25 } }}>
             {t("settings.nameSave")}
           </Button>
         </Stack>

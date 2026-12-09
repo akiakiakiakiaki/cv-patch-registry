@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -129,6 +129,23 @@ describe("registering with a display name", () => {
     await user.type(screen.getByRole("textbox", { name: "Name" }), "2");
     expect(await screen.findByText("This name is free.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create account" })).toBeEnabled();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["a blank name", "   "],
+    ["a zero-width character", "No\u200Bra"],
+    ["a control character", "No\u0007ra"],
+  ])("does not send %s and says that the account could not be created", async (_case, value) => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ available: false, reason: "invalid" }))));
+    renderWithLocale(<AuthForm mode="register" />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value } });
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "nora@example.test");
+    await user.type(screen.getByLabelText(/Password/), "nora-password");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The account could not be created.");
+    expect(signUpEmail).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 

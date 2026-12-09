@@ -5,7 +5,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import { revealEmail } from "@/lib/utils/obscured-email";
+import { revealEmail } from "@mi/core";
 
 /**
  * A button that opens the mail app for an address the page only holds obscured (see obscureEmail). The address is

@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { profileChangeProblem } from "@/lib/users/profile-rules";
+import { NAME_TAKEN, profileChangeProblem } from "@/lib/users/profile-rules";
 
 const session = vi.hoisted(() => ({ user: null as { id: string; role: string } | null }));
 const storageRoot = vi.hoisted(() => ({ dir: "" }));
@@ -82,6 +82,7 @@ describe("checking a display name while typing", () => {
     expect(await check("  pIA ")).toEqual({ available: false });
     expect(await check("Pia2")).toEqual({ available: true });
     expect(await check("   ")).toEqual({ available: false, reason: "invalid" });
+    expect(await check("Pi\u200Ba")).toEqual({ available: false, reason: "invalid" });
     session.user = pia;
     expect(await check("pia")).toEqual({ available: true });
 
@@ -130,5 +131,7 @@ describe("profile changes through Better Auth", () => {
     expect(profileChangeProblem({ name: "x".repeat(81) })).toBe("Invalid name");
     expect(profileChangeProblem({ image: "https://tracker.example/pixel.gif" })).not.toBeNull();
     expect(profileChangeProblem({ name: "Pia", image: null })).not.toBeNull();
+    expect(profileChangeProblem({ name: "Pi\u200Ba" })).toBe("Invalid name");
+    expect(NAME_TAKEN).toBe("NAME_TAKEN");
   });
 });
