@@ -17,3 +17,4 @@
 - T-019 app auth rules: blocked on Q-003 (lockout logging); typecheck, 995 unit tests, 26 e2e, build green; review fixes done; not merged.
 - T-012 auth mail texts incl. "already registered": typecheck, 993 unit tests (1 skipped until T-019 merge), build green; review OK; merged.
 - T-019 done: Q-003 accepted (ADR-018); merged; typecheck, 1004 unit tests, 26 e2e (2 WebKit skips), build green.
+- T-013 auth forms follow the sign-up answer: typecheck, 1009 unit tests, 27 e2e (2 WebKit skips), build green; review OK; merged.

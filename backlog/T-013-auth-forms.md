@@ -2,7 +2,7 @@
 id: T-013
 title: Sign-up and sign-in forms handle the library's responses
 type: change
-status: in_progress
+status: done
 epic: E-01
 priority: P1
 complexity: M

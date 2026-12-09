@@ -34,7 +34,7 @@ As the developer I want one verified list of every environment variable change s
 
 ## Implementation notes
 - From the T-011 review: the library rejects a `BETTER_AUTH_SECRET` shorter than 32 characters, and `BETTER_AUTH_URL` is required locally too. List both in "Verified changeover"; replacing the secret signs everyone out (spec section 11).
-- From the T-011 review: state which values `AUTH_REQUIRE_EMAIL_VERIFICATION` and its `NEXT_PUBLIC_` counterpart need in Preview and Production.
+- From the T-011 review: state which value `AUTH_REQUIRE_EMAIL_VERIFICATION` needs in Preview and Production. Its `NEXT_PUBLIC_` counterpart was removed in T-013: list it under the differences to the spec table, to be deleted from Vercel only after production is verified and no branch with the old form is still built.
 - Never read `.env*` files other than `.env.example`.
 - Variable names only; never values of secrets.
 
