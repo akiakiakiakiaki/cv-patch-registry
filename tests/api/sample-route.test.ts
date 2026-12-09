@@ -18,14 +18,15 @@ function upload(bytes: Uint8Array, query = "title=Pad&license=CC0&rights=true") 
 beforeAll(async () => {
   // The fixtures use the legacy Proton, which is hidden by default.
   vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   const { createPatch } = await import("@/lib/patches/patch-service");
   await serverDatabase();
-  await getDatabase().db.insert(user).values({ id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true });
-  const created = await createPatch(getDatabase().db, owner, { synthSlug: "behringer-proton", name: "Sample host" });
+  await (await getDatabase()).db.insert(user).values({ id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true });
+  const created = await createPatch((await getDatabase()).db, owner, { synthSlug: "behringer-proton", name: "Sample host" });
   if (!created.ok) throw new Error("setup failed");
   patchId = created.id;
 });

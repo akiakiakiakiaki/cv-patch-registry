@@ -2,7 +2,8 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { capChanges, DETAIL_KEY_LIMIT, EDIT_GAP_MS, EDIT_MAX_SPAN_MS, listActivity, maintainActivityLog, recordActivity, recordEditActivity } from "@/lib/activity/activity-log";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { activityLog, user } from "@/lib/db/schema";
 
 const T0 = new Date("2026-11-28T09:00:00Z");
@@ -11,10 +12,10 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   await handle.db.insert(user).values({ id: "pia", name: "Pia", email: "pia@example.test", emailVerified: true });
-  return { db: handle.db, cleanup: () => handle.client.close() };
+  return { db: handle.db, cleanup: () => handle.close() };
 }
 
 const edit = (details: Record<string, string | number>, ms: number, target = "p1") =>

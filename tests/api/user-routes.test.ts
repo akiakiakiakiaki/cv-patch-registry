@@ -3,6 +3,18 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ user: null as { id: string; role: string } | null }));
 vi.mock("@/lib/auth/session", () => ({ requireUser: async () => session.user }));
+// The real role change, unless a test makes it fail: lock contention cannot be produced on a single connection.
+const roleChange = vi.hoisted(() => ({ failure: null as "ADMIN_ACTION_BUSY" | null }));
+vi.mock("@mi/auth", async (importOriginal) => {
+  const library = await importOriginal<typeof import("@mi/auth")>();
+  return {
+    ...library,
+    changeUserRole: async (input: Parameters<typeof library.changeUserRole>[0]) => {
+      if (roleChange.failure) throw new library.AuthError(roleChange.failure);
+      return library.changeUserRole(input);
+    },
+  };
+});
 
 const owner = { id: "route-owner", role: "owner" };
 const admin = { id: "route-admin", role: "admin" };
@@ -10,12 +22,13 @@ const member = { id: "route-member", role: "user" };
 const leaver = { id: "route-leaver", role: "user" };
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values(
+  await (await getDatabase()).db.insert(user).values(
     [owner, admin, member, leaver].map((account) => ({ ...account, role: account.role as "user" | "admin" | "owner", name: account.id, email: `${account.id}@example.test`, emailVerified: false })),
   );
 });
@@ -73,6 +86,16 @@ describe("user management over HTTP", () => {
     session.user = owner;
     expect((await patch(member.id, { active: false }, "https://evil.example")).status).toBe(403);
   });
+
+  it("answers a busy role change with a retryable error", async () => {
+    session.user = owner;
+    roleChange.failure = "ADMIN_ACTION_BUSY";
+    const response = await patch(member.id, { role: "admin" }, undefined, await grantFor(owner.id));
+    roleChange.failure = null;
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("1");
+    expect(await response.json()).toEqual({ error: "busy" });
+  });
 });
 
 describe("deleting accounts over HTTP", () => {
@@ -101,7 +124,7 @@ describe("deleting accounts over HTTP", () => {
   });
 
   it("answers 502 and keeps the account when the data mail fails, and deletes it once the mail is out", async () => {
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     const send = vi.spyOn(ConsoleMailProvider.prototype, "send").mockRejectedValueOnce(new Error("down")).mockResolvedValue();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     session.user = admin;

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createDatabase, ensureDatabase, type Database } from "@/lib/db/client";
+import { ensureDatabase, type Database } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { eq } from "drizzle-orm";
 import { synths, tags, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
@@ -19,10 +20,10 @@ beforeEach(() => {
 });
 
 beforeEach(async () => {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   db = handle.db;
-  close = () => handle.client.close();
+  close = () => handle.close();
   await db.insert(user).values([
     { id: me.id, name: "Me", email: `${me.id}@example.test`, emailVerified: true },
     { id: other.id, name: "Other", email: `${other.id}@example.test`, emailVerified: true },

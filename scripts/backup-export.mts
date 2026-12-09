@@ -2,20 +2,20 @@
  * Saves a complete backup (data and files) to this computer, without the app running: for when the admin area is
  * not reachable. Reads only; the database is not migrated. Same file format as Admin → Import/Export.
  *
- *   npm run backup:export -- [--out backups]
- * Another environment: node --env-file=<env file> node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-export.mts
+ *   pnpm backup:export [--out backups]
+ * Another environment: node --env-file=<env file> node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-export.mts
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { backupFileName, packBackup } from "@/lib/backup/backup-format";
 import { exportBackupData } from "@/lib/backup/backup-service";
-import { closeDatabase, getDatabase } from "@/lib/db/client";
+import { getDatabase } from "@/lib/db/client";
 import { getStorage } from "@/lib/storage";
 
 const outIndex = process.argv.indexOf("--out");
 const outDir = outIndex >= 0 ? process.argv[outIndex + 1]! : "backups";
 
-const handle = getDatabase();
+const handle = await getDatabase();
 try {
   const data = await exportBackupData(handle.db);
   const storage = getStorage();
@@ -40,5 +40,5 @@ try {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }

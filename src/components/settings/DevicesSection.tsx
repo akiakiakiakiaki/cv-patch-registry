@@ -9,7 +9,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import { Notice, Section, type Message } from "@/components/settings/SettingsSection";
 import { authClient } from "@/lib/auth/client";
-import { describeUserAgent } from "@/lib/utils/user-agent";
+import { describeUserAgent } from "@mi/core";
 import { formatTimestamp } from "@/lib/utils/date-format";
 import { useI18n } from "@/i18n/provider";
 

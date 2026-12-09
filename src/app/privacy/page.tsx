@@ -1,6 +1,6 @@
 import { PrivacyPolicy } from "@/components/legal/PrivacyPolicy";
 import { privacyContact } from "@/lib/legal/privacy-contact";
-import { obscureEmail } from "@/lib/utils/obscured-email";
+import { obscureEmail } from "@mi/core";
 
 // The contact comes from the instance's environment at request time, not from the build.
 export const dynamic = "force-dynamic";

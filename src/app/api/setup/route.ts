@@ -1,16 +1,15 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuth } from "@/lib/auth";
 import { serverDatabase } from "@/lib/db/server";
-import { clientAddress } from "@/lib/http/client-address";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { clientAddress, rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
 import { createOwnerAccount } from "@/lib/setup/owner-account";
 import { setUpOwner } from "@/lib/setup/setup-service";
 import { installStarterPack } from "@/lib/setup/starter-pack";
 import { getStorage } from "@/lib/storage";
-import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@mi/core/rules";
 import { setupFailureResponse } from "@/lib/http/setup-responses";
 
 export const runtime = "nodejs";
@@ -47,8 +46,9 @@ export async function POST(request: Request) {
     starter = installed.ok ? "installed" : "failed";
   }
   // Signed in right away; if that fails the account still exists and the sign-in page works.
-  const signedIn = await getAuth()
-    .api.signInEmail({ body: { email: body.data.email.trim().toLowerCase(), password: body.data.password }, headers: request.headers })
+  const auth = await getAuth();
+  const signedIn = await auth.api
+    .signInEmail({ body: { email: body.data.email.trim().toLowerCase(), password: body.data.password }, headers: request.headers })
     .then(() => true)
     .catch(() => false);
   return NextResponse.json({ ok: true, signedIn, starterPack: starter }, { status: 201, headers: { "Cache-Control": "no-store" } });

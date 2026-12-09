@@ -1,0 +1,5 @@
+{
+  "type": "http",
+  "url": "https://mcp.figma.com/mcp",
+  "_notes": "Remote server, sign-in via OAuth through /mcp. Figma Starter (free): very few calls per month, read-only. Meant for a one-time import at design handover."
+}

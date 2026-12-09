@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "prepare": "git config core.hooksPath .githooks || true",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
@@ -18,23 +19,30 @@
     "db:set-role": "node --env-file=.env.development.local scripts/set-user-role.mjs",
     "db:set-role:prod": "node --env-file=.env.prod-scripts.local scripts/set-user-role.mjs",
     "storage:migrate-local": "node --env-file=.env.development.local scripts/migrate-local-uploads-to-supabase.mjs",
-    "proton:clone": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/clone-proton.mts",
-    "tags:capitalize": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/capitalize-tag-labels.mts",
-    "backup:export": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-export.mts",
-    "backup:export:prod": "node --env-file=.env.prod-scripts.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-export.mts",
-    "backup:restore": "node --env-file=.env.development.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts",
-    "backup:restore:prod": "node --env-file=.env.prod-scripts.local node_modules/.bin/tsx --tsconfig tsconfig.json scripts/backup-restore.mts"
+    "proton:clone": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/clone-proton.mts",
+    "tags:capitalize": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/capitalize-tag-labels.mts",
+    "backup:export": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-export.mts",
+    "backup:export:prod": "node --env-file=.env.prod-scripts.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-export.mts",
+    "backup:restore": "node --env-file=.env.development.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts",
+    "backup:restore:prod": "node --env-file=.env.prod-scripts.local node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.10",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@mi/auth": "workspace:*",
+    "@mi/core": "workspace:*",
+    "@mi/db": "workspace:*",
+    "@mi/http": "workspace:*",
+    "@mi/mail": "workspace:*",
+    "@mi/next": "workspace:*",
+    "@mi/storage": "workspace:*",
     "@mui/icons-material": "^9.4.0",
     "@mui/material": "^9.4.0",
     "@mui/material-nextjs": "^9.4.0",
-    "better-auth": "^1.7.10",
-    "drizzle-orm": "^0.45.4",
+    "better-auth": "1.7.29",
+    "drizzle-orm": "0.45.4",
     "fflate": "0.8.3",
     "isomorphic-dompurify": "^4.5.0",
     "next": "16.4.6",
@@ -60,18 +68,9 @@
     "jest-axe": "^11.0.0",
     "jsdom": "^29.1.1",
     "sass": "^1.105.0",
+    "tsx": "^4.23.15",
     "typescript": "5.8.2",
     "vitest": "^4.1.12"
   },
-  "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.12"
-    }
-  },
-  "allowScripts": {
-    "esbuild@0.25.12": true,
-    "esbuild@0.28.2": true,
-    "@parcel/watcher@2.6.0": true,
-    "fsevents@2.3.3": true
-  }
+  "packageManager": "pnpm@12.26.0"
 }

@@ -3,13 +3,14 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PANEL_MAX_COUNT, STORAGE_QUOTA_BYTES, UNUSED_PANEL_TTL_MS } from "@/lib/assets/asset-quota";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, user } from "@/lib/db/schema";
 import { insertAsset } from "@/lib/repositories/assets-repository";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth } from "@/lib/synths/synth-service";
 
 const PNG = (() => {
@@ -23,14 +24,14 @@ const PNG = (() => {
 })();
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const owner = { id: randomUUID() };
   await db.insert(user).values({ id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true });
   const uploadRoot = mkdtempSync(path.join(tmpdir(), "panel-up-"));
-  const storage = new LocalFsStorage(uploadRoot, mkdtempSync(path.join(tmpdir(), "panel-tmp-")));
-  return { db, owner, storage, uploadRoot, cleanup: () => handle.client.close() };
+  const storage = new AppLocalStorage({ dir: uploadRoot });
+  return { db, owner, storage, uploadRoot, cleanup: () => handle.close() };
 }
 
 type Env = Awaited<ReturnType<typeof setup>>;
@@ -100,5 +101,23 @@ describe("panel upload limits", () => {
     expect(remaining).toEqual(expect.arrayContaining([used.id, recent.id]));
     expect(existsSync(path.join(env.uploadRoot, used.storageKey))).toBe(true);
     env.cleanup();
+  });
+});
+
+describe("panel upload of an SVG", () => {
+  const upload = async (env: Env, body: string) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400">${body}</svg>`;
+    return storePanelUpload({ db: env.db, storage: env.storage }, env.owner, new TextEncoder().encode(svg));
+  };
+
+  it("runs the sanitizer before the storage: unsafe files never reach it", async () => {
+    const env = await setup();
+    const put = vi.spyOn(env.storage, "put");
+    expect(await upload(env, "<script>alert(1)</script>")).toEqual({ ok: false, reason: "unsupported-content" });
+    expect(put).not.toHaveBeenCalled();
+    const accepted = await upload(env, '<rect width="10" height="10"/>');
+    expect(accepted).toMatchObject({ ok: true, panel: { mime: "image/svg+xml" } });
+    expect(put).toHaveBeenCalledWith(expect.anything(), "svg");
+    await env.cleanup();
   });
 });

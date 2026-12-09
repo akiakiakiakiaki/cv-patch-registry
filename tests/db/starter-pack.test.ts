@@ -3,21 +3,22 @@ import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, user } from "@/lib/db/schema";
 import { listPatchesWithSynth } from "@/lib/repositories/patches-repository";
 import { findSynthBySlug } from "@/lib/repositories/synths-repository";
 import { installStarterPack } from "@/lib/setup/starter-pack";
 import starterPatch from "@/lib/setup/starter-pack/misty.json";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const uploadRoot = mkdtempSync(path.join(tmpdir(), "starter-up-"));
-  const storage = new LocalFsStorage(uploadRoot, mkdtempSync(path.join(tmpdir(), "starter-tmp-")));
+  const storage = new AppLocalStorage({ dir: uploadRoot });
   await handle.db.insert(user).values({ id: "olga", name: "Olga", email: "olga@example.test", emailVerified: true, role: "owner" });
-  return { db: handle.db, storage, uploadRoot, cleanup: () => handle.client.close() };
+  return { db: handle.db, storage, uploadRoot, cleanup: () => handle.close() };
 }
 
 describe("the starter pack", () => {

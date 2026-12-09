@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { MAX_PASSWORD_FAILURES } from "@/lib/auth/password-attempts";
-import { createDatabase, ensureDatabase, type Database } from "@/lib/db/client";
+import { attemptsFor } from "@/lib/auth/attempts";
+import { ensureDatabase, type Database } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { activityLog, user, verification } from "@/lib/db/schema";
 import { setupStatus, setUpOwner, verifySetupToken, type CreateOwnerAccount } from "@/lib/setup/setup-service";
 
@@ -10,9 +11,9 @@ const TOKEN = "s3tup-token-with-enough-random-characters-0123456789";
 const OWNER = { name: "Olga Owner", email: "Olga@Example.test ", password: "olga-password-1" };
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
-  return { db: handle.db, cleanup: () => handle.client.close() };
+  return { db: handle.db, cleanup: () => handle.close() };
 }
 
 /** Stands in for Better Auth: stores the account as the real one would (role owner, verified address). */
@@ -36,7 +37,7 @@ describe("first-run setup", () => {
 
   it("locks a client out after too many wrong tokens, but not other clients", async () => {
     const { db, cleanup } = await setup();
-    for (let attempt = 1; attempt < MAX_PASSWORD_FAILURES; attempt += 1) {
+    for (let attempt = 1; attempt < attemptsFor(db).maxFailures; attempt += 1) {
       expect(await verifySetupToken(db, { token: "wrong", client: "10.0.0.1" }, TOKEN)).toEqual({ ok: false, error: "wrong-token" });
     }
     expect(await verifySetupToken(db, { token: "wrong", client: "10.0.0.1" }, TOKEN)).toMatchObject({ ok: false, error: "locked" });

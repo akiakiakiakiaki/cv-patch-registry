@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createDatabase, ensureDatabase, type DatabaseHandle } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase, type TestDatabaseHandle } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth, createSynthRevision, getSynthView, listSynthViews } from "@/lib/synths/synth-service";
 import { canEditSynth } from "@/lib/domain/policy";
 import { seedBuiltInSynths } from "@/lib/db/seed";
@@ -23,17 +24,17 @@ const PNG_800x400 = (() => {
 })();
 
 async function setup() {
-  const handle: DatabaseHandle = createDatabase("memory://");
+  const handle: TestDatabaseHandle = await createTestDatabase();
   await ensureDatabase(handle);
   const temporary = mkdtempSync(path.join(tmpdir(), "synth-tests-"));
-  const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "synth-uploads-")), temporary);
+  const storage = new AppLocalStorage({ dir: mkdtempSync(path.join(tmpdir(), "synth-uploads-")) });
   const owner = { id: randomUUID() };
   const other = { id: randomUUID() };
   await handle.db.insert(user).values([
     { id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true },
     { id: other.id, name: "Other", email: `${other.id}@example.test`, emailVerified: true },
   ]);
-  return { handle, db: handle.db, storage, owner, other, cleanup: () => handle.client.close() };
+  return { handle, db: handle.db, storage, owner, other, cleanup: () => handle.close() };
 }
 
 function draft(slug: string, extra: Record<string, unknown> = {}) {

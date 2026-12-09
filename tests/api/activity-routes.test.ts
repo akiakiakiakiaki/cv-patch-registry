@@ -8,13 +8,14 @@ const owner = { id: "activity-owner", role: "owner" };
 const admin = { id: "activity-admin", role: "admin" };
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   const { recordActivity } = await import("@/lib/activity/activity-log");
   await serverDatabase();
-  const db = getDatabase().db;
+  const db = (await getDatabase()).db;
   await db.insert(user).values([owner, admin].map((entry) => ({ ...entry, role: entry.role as "admin" | "owner", name: entry.id, email: `${entry.id}@example.test`, emailVerified: true })));
   // A minute apart, so the order does not depend on both landing in different milliseconds.
   const signedInAt = new Date(Date.now() - 60_000);

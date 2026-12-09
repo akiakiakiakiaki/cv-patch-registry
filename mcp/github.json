@@ -1,0 +1,8 @@
+{
+  "type": "http",
+  "url": "https://api.githubcopilot.com/mcp/",
+  "headers": {
+    "Authorization": "Bearer ${GITHUB_MCP_PAT}"
+  },
+  "_notes": "Only needed once issues/PRs are automated. Until then the gh CLI is enough. Set GITHUB_MCP_PAT as a fine-grained token with minimal rights in the shell environment, never in files."
+}

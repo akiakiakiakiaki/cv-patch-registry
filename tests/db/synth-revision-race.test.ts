@@ -2,19 +2,20 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
-import { closeDatabase, createDatabase, ensureDatabase, type DatabaseHandle } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase, type TestDatabaseHandle } from "../helpers/database";
 import { synthRevisions, synths, user } from "@/lib/db/schema";
 import { appendSynthRevision } from "@/lib/repositories/synths-repository";
 
-const handles: DatabaseHandle[] = [];
+const handles: TestDatabaseHandle[] = [];
 
 afterEach(async () => {
-  await Promise.all(handles.splice(0).map((handle) => closeDatabase(handle)));
+  await Promise.all(handles.splice(0).map((handle) => handle.close()));
 });
 
 describe("concurrent synth revisions", () => {
   it("allows only one writer from the same expected revision", async () => {
-    const handle = createDatabase("memory://");
+    const handle = await createTestDatabase();
     handles.push(handle);
     await ensureDatabase(handle);
 

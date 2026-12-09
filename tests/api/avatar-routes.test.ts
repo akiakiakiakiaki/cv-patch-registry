@@ -3,14 +3,14 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { profileChangeProblem } from "@/lib/users/profile-rules";
+import { displayNameProblem, NAME_TAKEN, profileChangeProblem } from "@/lib/users/profile-rules";
 
 const session = vi.hoisted(() => ({ user: null as { id: string; role: string } | null }));
 const storageRoot = vi.hoisted(() => ({ dir: "" }));
 vi.mock("@/lib/auth/session", () => ({ requireUser: async () => session.user }));
 vi.mock("@/lib/storage", async () => {
-  const { LocalFsStorage } = await import("@/lib/storage/local-fs-storage");
-  const getStorage = () => new LocalFsStorage(storageRoot.dir, storageRoot.dir);
+  const { AppLocalStorage } = await import("@/lib/storage/app-local-storage");
+  const getStorage = () => new AppLocalStorage({ dir: storageRoot.dir });
   return { getStorage, storagePublicUrl: (key: string) => `/assets/uploads/${key}` };
 });
 
@@ -27,13 +27,14 @@ function png(size: number): Uint8Array {
 }
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   storageRoot.dir = mkdtempSync(path.join(tmpdir(), "avatar-routes-"));
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values({ ...pia, role: "user", name: "Pia", email: "pia@example.test", emailVerified: true });
+  await (await getDatabase()).db.insert(user).values({ ...pia, role: "user", name: "Pia", email: "pia@example.test", emailVerified: true });
 });
 
 const ownRoute = () => import("@/app/api/account/avatar/route");
@@ -82,12 +83,15 @@ describe("checking a display name while typing", () => {
     expect(await check("  pIA ")).toEqual({ available: false });
     expect(await check("Pia2")).toEqual({ available: true });
     expect(await check("   ")).toEqual({ available: false, reason: "invalid" });
+    expect(await check("Pi\u200Ba")).toEqual({ available: false, reason: "invalid" });
+    expect(await check("x".repeat(80))).toEqual({ available: true });
+    expect(await check("\u{1F3B9}".repeat(41))).toEqual({ available: false, reason: "invalid" });
     session.user = pia;
     expect(await check("pia")).toEqual({ available: true });
 
     const { getDatabase } = await import("@/lib/db/client");
     const { user } = await import("@/lib/db/schema");
-    await getDatabase().db.insert(user).values({ id: "gone", name: "Gone", email: "gone@deleted.invalid", emailVerified: false, deletedAt: new Date() });
+    await (await getDatabase()).db.insert(user).values({ id: "gone", name: "Gone", email: "gone@deleted.invalid", emailVerified: false, deletedAt: new Date() });
     expect(await check("Gone")).toEqual({ available: true });
   });
 });
@@ -104,7 +108,7 @@ describe("privacy settings and the own data over HTTP", () => {
     expect(await (await patch({ showNameOnPublicPatches: false })).json()).toEqual({ showNameOnPublicPatches: false });
     const { findUserById } = await import("@/lib/repositories/users-repository");
     const { getDatabase } = await import("@/lib/db/client");
-    expect(await findUserById(getDatabase().db, pia.id)).toMatchObject({ showNameOnPublicPatches: false, role: "user" });
+    expect(await findUserById((await getDatabase()).db, pia.id)).toMatchObject({ showNameOnPublicPatches: false, role: "user" });
   });
 
   it("download everything stored about the own account as a ZIP", async () => {
@@ -126,9 +130,15 @@ describe("privacy settings and the own data over HTTP", () => {
 describe("profile changes through Better Auth", () => {
   it("allow a display name, but never a picture link", () => {
     expect(profileChangeProblem({ name: "Pia" })).toBeNull();
-    expect(profileChangeProblem({ name: "  " })).toBe("Invalid name");
-    expect(profileChangeProblem({ name: "x".repeat(81) })).toBe("Invalid name");
     expect(profileChangeProblem({ image: "https://tracker.example/pixel.gif" })).not.toBeNull();
     expect(profileChangeProblem({ name: "Pia", image: null })).not.toBeNull();
+    expect(NAME_TAKEN).toBe("NAME_TAKEN");
+  });
+
+  it("keep the app's name limit, counted in UTF-16 units, on top of the library rules", () => {
+    expect(displayNameProblem("x".repeat(80))).toBeNull();
+    expect(displayNameProblem(`  ${"x".repeat(80)}  `)).toBeNull();
+    expect(displayNameProblem("\u{1F3B9}".repeat(40))).toBeNull();
+    expect(displayNameProblem("\u{1F3B9}".repeat(41))).toBe("Invalid name");
   });
 });

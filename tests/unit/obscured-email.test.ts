@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { obscureEmail, revealEmail } from "@/lib/utils/obscured-email";
+import { obscureEmail, revealEmail } from "@mi/core";
 
 describe("obscured email addresses", () => {
   it.each(["privacy@example.com", "jürgen.müller+patches@example.de"])("do not read as an address and come back unchanged: %s", (email) => {

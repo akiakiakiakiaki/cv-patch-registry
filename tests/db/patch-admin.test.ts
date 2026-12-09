@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, patchSamples, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import { createPatch, updatePatch } from "@/lib/patches/patch-service";
@@ -12,7 +13,7 @@ beforeEach(() => {
 
 describe("patch overview", () => {
   it("lists every patch, private ones too, with owner, tags, sample and revisions, for admins only", async () => {
-    const handle = createDatabase("memory://");
+    const handle = await createTestDatabase();
     await ensureDatabase(handle);
     const db = handle.db;
     await db.insert(user).values([
@@ -42,6 +43,6 @@ describe("patch overview", () => {
     } finally {
       vi.unstubAllEnvs();
     }
-    await handle.client.close();
+    await handle.close();
   });
 });

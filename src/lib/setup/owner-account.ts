@@ -7,7 +7,7 @@ import type { CreateOwnerAccount } from "@/lib/setup/setup-service";
  * setup token runs the instance, and mail may not be set up yet.
  */
 export const createOwnerAccount: CreateOwnerAccount = async ({ name, email, password }) => {
-  const context = await getAuth().$context;
+  const context = await (await getAuth()).$context;
   const hash = await context.password.hash(password);
   const created = await context.internalAdapter.createUser({ name, email, emailVerified: true, role: "owner" }, { method: "email-password" });
   await context.internalAdapter.linkAccount({ userId: created.id, providerId: "credential", accountId: created.id, password: hash });

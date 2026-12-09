@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import { insertAsset } from "@/lib/repositories/assets-repository";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { attachSample } from "@/lib/patches/sample-service";
 import { createPatch, getPatchView } from "@/lib/patches/patch-service";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
@@ -21,16 +22,16 @@ const META = { title: "Sub drone", license: "CC BY 4.0", rightsConfirmed: true }
 
 let handleClose: () => Promise<void>;
 let db: Awaited<ReturnType<typeof setupDatabase>>["db"];
-let storage: LocalFsStorage;
+let storage: AppLocalStorage;
 let owner: { id: string };
 let stranger: { id: string };
 let patchId: string;
 let uploadRoot: string;
 
 async function setupDatabase() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
-  return { db: handle.db, close: () => handle.client.close() };
+  return { db: handle.db, close: () => handle.close() };
 }
 
 // The fixtures use the legacy Proton, which is hidden by default.
@@ -44,7 +45,7 @@ beforeEach(async () => {
   db = setup.db;
   handleClose = async () => setup.close();
   uploadRoot = mkdtempSync(path.join(tmpdir(), "sample-up-"));
-  storage = new LocalFsStorage(uploadRoot, mkdtempSync(path.join(tmpdir(), "sample-tmp-")));
+  storage = new AppLocalStorage({ dir: uploadRoot });
   owner = { id: randomUUID() };
   stranger = { id: randomUUID() };
   await db.insert(user).values([

@@ -1,0 +1,7 @@
+# Folders outside this project that agents may READ but never change,
+# e.g. an existing app used as source. One path per line, ~ allowed.
+# Maintained by the developer only (agents are blocked from editing this file).
+# Secret files (.env*) are never read anywhere, listed here or not.
+#
+# ~/code/existing-app
+~/code/mi-common-libs

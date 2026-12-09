@@ -23,7 +23,7 @@ const SECTIONS: ReadonlyArray<PolicySection | typeof CONTROLLER> = [
   {
     title: "privacy.visit.title",
     blocks: [
-      { items: ["privacy.visit.serverLogs", "privacy.visit.rateLimit", "privacy.visit.browser"] },
+      { items: ["privacy.visit.serverLogs", "privacy.visit.rateLimit", "privacy.visit.signInLock", "privacy.visit.browser"] },
       { text: "privacy.visit.basis" },
     ],
   },

@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth, createSynthRevision, getSynthView, listSynthViews } from "@/lib/synths/synth-service";
 import { deleteSynth } from "@/lib/synths/synth-delete";
 import { createPatch, getPatchView, listPublicPatches, updatePatch } from "@/lib/patches/patch-service";
@@ -23,7 +24,7 @@ const PNG = (() => {
 })();
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const owner = { id: randomUUID() };
@@ -33,12 +34,12 @@ async function setup() {
     { id: stranger.id, name: "Stranger", email: `${stranger.id}@example.test`, emailVerified: true },
   ]);
   const root = mkdtempSync(path.join(tmpdir(), "del-up-"));
-  const storage = new LocalFsStorage(root, mkdtempSync(path.join(tmpdir(), "del-tmp-")));
+  const storage = new AppLocalStorage({ dir: root });
   const stored = await storePanelUpload({ db, storage }, owner, PNG);
   if (!stored.ok) throw new Error("upload failed");
   const created = await createSynth(db, owner, { displayName: "Gone", slug: "gone-synth", panelAssetId: stored.panel.id, controls: [] });
   if (!created.ok) throw new Error("create failed");
-  return { handle, db, owner, stranger, root, panelKey: stored.panel.url.split("/").pop()!, cleanup: () => handle.client.close() };
+  return { handle, db, owner, stranger, root, panelKey: stored.panel.url.split("/").pop()!, cleanup: () => handle.close() };
 }
 
 describe("soft-deleting a user synth", () => {

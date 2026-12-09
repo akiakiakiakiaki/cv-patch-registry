@@ -1,21 +1,21 @@
-import { toNextJsHandler } from "better-auth/next-js";
+import { authRouteHandlers } from "@mi/next";
 import { getAuth } from "@/lib/auth";
 import { ensureDatabase } from "@/lib/db/client";
 
 export const runtime = "nodejs";
 
-let handler: ReturnType<typeof toNextJsHandler> | undefined;
-function authHandler() {
-  handler ??= toNextJsHandler(getAuth());
+let handler: ReturnType<typeof authRouteHandlers> | undefined;
+async function authHandler() {
+  handler ??= authRouteHandlers(await getAuth());
   return handler;
 }
 
 export async function GET(request: Request) {
   await ensureDatabase();
-  return authHandler().GET(request);
+  return (await authHandler()).GET(request);
 }
 
 export async function POST(request: Request) {
   await ensureDatabase();
-  return authHandler().POST(request);
+  return (await authHandler()).POST(request);
 }

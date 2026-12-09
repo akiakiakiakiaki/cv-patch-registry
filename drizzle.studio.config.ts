@@ -1,11 +1,15 @@
 import path from "node:path";
 import { defineConfig } from "drizzle-kit";
 
-if (process.env.PATCH_DB_PROVIDER && process.env.PATCH_DB_PROVIDER !== "pglite") {
+if (process.env.DB_DRIVER && process.env.DB_DRIVER !== "pglite") {
   throw new Error("Drizzle Studio config points to the local PGlite database only.");
 }
 
-const dataDirectory = process.env.PATCH_DB_DIR ?? path.join(process.cwd(), ".data", "pglite");
+const dataDirectory = process.env.DB_PGLITE_DIR;
+
+if (!dataDirectory) {
+  throw new Error("Set DB_PGLITE_DIR to the local PGlite database directory.");
+}
 
 if (dataDirectory.startsWith("memory://")) {
   throw new Error("Drizzle Studio requires the file-backed PGlite database.");

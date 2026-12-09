@@ -1,0 +1,3 @@
+{
+  "$description": "PROJECT-OWNED. Client CI. Overrides values from base.json (same paths). Leave empty = neutral base theme. Example: examples/booking-app/design/tokens/brand.json in the kit repo."
+}

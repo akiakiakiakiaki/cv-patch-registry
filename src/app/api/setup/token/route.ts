@@ -1,10 +1,9 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { serverDatabase } from "@/lib/db/server";
-import { clientAddress } from "@/lib/http/client-address";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { clientAddress, rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
 import { verifySetupToken } from "@/lib/setup/setup-service";
 import { setupFailureResponse } from "@/lib/http/setup-responses";
 

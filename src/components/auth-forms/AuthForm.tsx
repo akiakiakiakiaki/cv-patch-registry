@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -18,11 +18,10 @@ import { AuthCard } from "@/components/auth-forms/AuthCard";
 import { VerificationSent } from "@/components/auth-forms/VerificationSent";
 import { nameAvailabilityHint, useNameAvailability } from "@/hooks/use-name-availability";
 import { SETUP_REQUIRED } from "@/lib/setup/setup-codes";
-import { MAX_NAME_LENGTH, NAME_TAKEN } from "@/lib/users/profile-rules";
+import { MAX_NAME_LENGTH } from "@mi/core/rules";
+import { displayNameProblem, NAME_TAKEN } from "@/lib/users/profile-rules";
 
 export type AuthMode = "login" | "register";
-
-const REQUIRE_EMAIL_VERIFICATION = process.env.NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION === "true";
 
 /** Below the sign-up button: where the privacy policy is (a notice, no consent asked). */
 function PrivacyNotice() {
@@ -39,11 +38,24 @@ function PrivacyNotice() {
   );
 }
 
+/** The library's sign-in lock: how long it lasts, and the way out. */
+function SignInLockedMessage() {
+  const { t } = useI18n();
+  return (
+    <>
+      {t("auth.signInLocked")}{" "}
+      <Link component={NextLink} href="/forgot-password" color="inherit">
+        {t("auth.forgotPassword")}
+      </Link>
+    </>
+  );
+}
+
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const { t } = useI18n();
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReactNode>(null);
   /** Where the confirmation mail went; the form gives way to VerificationSent then. */
   const [mailSentTo, setMailSentTo] = useState<string | null>(null);
   // Registering: the name is checked while typing, so a taken one shows before sending.
@@ -56,11 +68,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "");
     const password = String(form.get("password") ?? "");
+    // The server refuses such a name with the same message; no need to ask it.
+    if (mode === "register" && displayNameProblem(name)) return setError(t("auth.registerError"));
     setPending(true);
     setError(null);
 
     if (mode === "register") {
-      const { error: signUpError } = await authClient.signUp.email({ name: name.trim(), email, password, callbackURL: WELCOME_PATH });
+      const { data, error: signUpError } = await authClient.signUp.email({ name: name.trim(), email, password, callbackURL: WELCOME_PATH });
       setPending(false);
       if (signUpError) {
         setError(t(signUpError.code === NAME_TAKEN ? "account.nameTaken" : signUpError.code === SETUP_REQUIRED ? "setup.pending" : "auth.registerError"));
@@ -68,7 +82,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       }
       // This browser's guest patches move into the new account at its first sign-in here.
       markGuestTransferPending(email);
-      if (REQUIRE_EMAIL_VERIFICATION) {
+      // With verification on, the server answers this status only (no user, no session), also for a known address.
+      if ((data as { status?: unknown } | null)?.status === "verification-sent") {
         setMailSentTo(email);
         return;
       }
@@ -88,6 +103,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       if (signInError.code === "ACCOUNT_DISABLED") setError(t("auth.accountDisabled"));
       else if (signInError.status === 401) setError(t("auth.invalidCredentials"));
       else if (signInError.status === 403) setError(t("auth.notVerified"));
+      else if (signInError.code === "TOO_MANY_ATTEMPTS") setError(<SignInLockedMessage />);
       else if (signInError.status === 429) setError(t("auth.tooManyAttempts"));
       else setError(t("auth.serverError"));
       return;

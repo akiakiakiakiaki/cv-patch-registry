@@ -8,12 +8,13 @@ const owner = { id: "account-owner", role: "owner" };
 const member = { id: "account-member", role: "user" };
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values(
+  await (await getDatabase()).db.insert(user).values(
     [owner, member].map((account) => ({ ...account, role: account.role as "user" | "owner", name: account.id, email: `${account.id}@example.test`, emailVerified: true })),
   );
 });
@@ -34,7 +35,7 @@ describe("asking for deletion over HTTP", () => {
   });
 
   it("answers 502 when no admin could be told, and 204 once they were", async () => {
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     const send = vi.spyOn(ConsoleMailProvider.prototype, "send").mockRejectedValueOnce(new Error("down")).mockResolvedValue();
     session.user = member;
     expect((await request()).status).toBe(502);

@@ -14,7 +14,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   await serverDatabase();
 });

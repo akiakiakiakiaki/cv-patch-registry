@@ -1,0 +1,115 @@
+{
+  "$description": "KIT-OWNED. Neutral base theme (W3C design tokens). Project values belong in brand.json. Components use only 'semantic.*', 'space.*', 'radius.*', 'font.*', 'elevation.*', 'motion.*'.",
+  "primitive": {
+    "neutral": {
+      "0":   { "$type": "color", "$value": "#FFFFFF" },
+      "50":  { "$type": "color", "$value": "#F7F8FA" },
+      "100": { "$type": "color", "$value": "#EEF0F3" },
+      "200": { "$type": "color", "$value": "#DDE1E6" },
+      "300": { "$type": "color", "$value": "#C1C7CF" },
+      "400": { "$type": "color", "$value": "#9AA2AD" },
+      "500": { "$type": "color", "$value": "#6E7783" },
+      "600": { "$type": "color", "$value": "#525B66" },
+      "700": { "$type": "color", "$value": "#3B424B" },
+      "800": { "$type": "color", "$value": "#262B31" },
+      "900": { "$type": "color", "$value": "#171A1E" },
+      "950": { "$type": "color", "$value": "#0E1013" }
+    },
+    "accent": {
+      "200": { "$type": "color", "$value": "#B9CCFF" },
+      "300": { "$type": "color", "$value": "#8EADFF" },
+      "500": { "$type": "color", "$value": "#2F5FE0" },
+      "600": { "$type": "color", "$value": "#244BB8" },
+      "700": { "$type": "color", "$value": "#1C3A8F" }
+    },
+    "red":   { "300": { "$type": "color", "$value": "#FF9C94" }, "600": { "$type": "color", "$value": "#C62828" } },
+    "green": { "300": { "$type": "color", "$value": "#86D6A0" }, "600": { "$type": "color", "$value": "#2E7D32" } },
+    "amber": { "300": { "$type": "color", "$value": "#FFD27A" }, "600": { "$type": "color", "$value": "#B26A00" } }
+  },
+  "semantic": {
+    "light": {
+      "background":      { "$type": "color", "$value": "{primitive.neutral.50}" },
+      "surface":         { "$type": "color", "$value": "{primitive.neutral.0}" },
+      "surfaceVariant":  { "$type": "color", "$value": "{primitive.neutral.100}" },
+      "border":          { "$type": "color", "$value": "{primitive.neutral.200}" },
+      "textPrimary":     { "$type": "color", "$value": "{primitive.neutral.900}" },
+      "textSecondary":   { "$type": "color", "$value": "{primitive.neutral.600}" },
+      "primary":         { "$type": "color", "$value": "{primitive.accent.500}" },
+      "primaryHover":    { "$type": "color", "$value": "{primitive.accent.600}" },
+      "onPrimary":       { "$type": "color", "$value": "{primitive.neutral.0}" },
+      "error":           { "$type": "color", "$value": "{primitive.red.600}" },
+      "success":         { "$type": "color", "$value": "{primitive.green.600}" },
+      "warning":         { "$type": "color", "$value": "{primitive.amber.600}" },
+      "focusRing":       { "$type": "color", "$value": "{primitive.accent.500}" }
+    },
+    "dark": {
+      "background":      { "$type": "color", "$value": "{primitive.neutral.950}" },
+      "surface":         { "$type": "color", "$value": "{primitive.neutral.900}" },
+      "surfaceVariant":  { "$type": "color", "$value": "{primitive.neutral.800}" },
+      "border":          { "$type": "color", "$value": "{primitive.neutral.700}" },
+      "textPrimary":     { "$type": "color", "$value": "{primitive.neutral.50}" },
+      "textSecondary":   { "$type": "color", "$value": "{primitive.neutral.300}" },
+      "primary":         { "$type": "color", "$value": "{primitive.accent.300}" },
+      "primaryHover":    { "$type": "color", "$value": "{primitive.accent.200}" },
+      "onPrimary":       { "$type": "color", "$value": "{primitive.neutral.950}" },
+      "error":           { "$type": "color", "$value": "{primitive.red.300}" },
+      "success":         { "$type": "color", "$value": "{primitive.green.300}" },
+      "warning":         { "$type": "color", "$value": "{primitive.amber.300}" },
+      "focusRing":       { "$type": "color", "$value": "{primitive.accent.300}" }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "xxs": { "$value": "2px" },
+    "xs":  { "$value": "4px" },
+    "sm":  { "$value": "8px" },
+    "md":  { "$value": "16px" },
+    "lg":  { "$value": "24px" },
+    "xl":  { "$value": "32px" },
+    "xxl": { "$value": "48px" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm":   { "$value": "4px" },
+    "md":   { "$value": "8px" },
+    "lg":   { "$value": "16px" },
+    "full": { "$value": "9999px" }
+  },
+  "font": {
+    "family": {
+      "base": { "$type": "fontFamily", "$value": ["Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"] },
+      "mono": { "$type": "fontFamily", "$value": ["JetBrains Mono", "ui-monospace", "Menlo", "monospace"] }
+    },
+    "size": {
+      "$type": "dimension",
+      "caption":  { "$value": "12px" },
+      "body":     { "$value": "16px" },
+      "subtitle": { "$value": "18px" },
+      "title":    { "$value": "22px" },
+      "headline": { "$value": "28px" },
+      "display":  { "$value": "36px" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular":  { "$value": 400 },
+      "medium":   { "$value": 500 },
+      "bold":     { "$value": 700 }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "1": { "$value": { "offsetX": "0px", "offsetY": "1px", "blur": "3px", "spread": "0px", "color": "#0000001F" } },
+    "2": { "$value": { "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "0px", "color": "#00000024" } }
+  },
+  "motion": {
+    "$type": "duration",
+    "fast":   { "$value": "120ms" },
+    "normal": { "$value": "200ms" }
+  },
+  "size": {
+    "$type": "dimension",
+    "touchTarget": { "$value": "48px" },
+    "breakpointMedium":   { "$value": "600px" },
+    "breakpointExpanded": { "$value": "840px" }
+  }
+}

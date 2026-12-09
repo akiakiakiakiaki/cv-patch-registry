@@ -5,7 +5,8 @@ import { eq } from "drizzle-orm";
 import { strFromU8, unzipSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { account, assets, patchSamples, patches, session, synths, user, verification } from "@/lib/db/schema";
 import { canDeleteUser } from "@/lib/domain/policy";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
@@ -13,7 +14,7 @@ import type { MailContent } from "@/lib/mail/mail-templates";
 import type { Mailer } from "@/lib/mail/mailer";
 import { createPatch } from "@/lib/patches/patch-service";
 import { findUserById } from "@/lib/repositories/users-repository";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth } from "@/lib/synths/synth-service";
 import { deleteUserForGood, listUsersForAdminArea } from "@/lib/users/user-admin";
 
@@ -33,10 +34,10 @@ const admin = { id: "admin", role: "admin" as const };
 
 /** Uwe (deactivated) with a private and a public patch, each with a sample, a synth, an unused upload and sign-in data. */
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
-  const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "user-delete-")), mkdtempSync(path.join(tmpdir(), "user-delete-tmp-")));
+  const storage = new AppLocalStorage({ dir: mkdtempSync(path.join(tmpdir(), "user-delete-")) });
   await db.insert(user).values([
     { id: "owner", name: "Olli", email: "owner@example.test", emailVerified: true, role: "owner" },
     { id: "admin", name: "Ada", email: "admin@example.test", emailVerified: true, role: "admin" },
@@ -62,7 +63,7 @@ async function setup() {
   const sent: Array<{ to: { email: string }; content: MailContent }> = [];
   const mailer: Mailer = { send: vi.fn(async (to, content) => void sent.push({ to, content })) };
   const removed = vi.spyOn(storage, "remove");
-  return { db, storage, mailer, sent, removed, privateId: priv.id, publicId: pub.id, unusedPanelId: unused.panel.id, cleanup: () => handle.client.close() };
+  return { db, storage, mailer, sent, removed, privateId: priv.id, publicId: pub.id, unusedPanelId: unused.panel.id, cleanup: () => handle.close() };
 }
 
 // The fixtures use the legacy Proton, which is hidden by default.

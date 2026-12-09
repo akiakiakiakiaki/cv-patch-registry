@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -45,6 +45,28 @@ describe("SetupWizard", () => {
       expect.objectContaining({ body: JSON.stringify({ token: TOKEN, name: "Olga Owner", email: "olga@example.test", password: "olga-password-1", starterPack: true }) }),
     );
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/admin"));
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["a blank name", "   "],
+    ["a zero-width character", "Ol\u200Bga"],
+    ["a control character", "Ol\u0007ga"],
+    ["a name of 41 emoji (82 characters)", "\u{1F3B9}".repeat(41)],
+  ])("does not send %s", async (_case, value) => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn(async () => answer(200, { ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    renderWithLocale(<SetupWizard />);
+    await user.type(screen.getByLabelText(/Setup token/), TOKEN);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), { target: { value } });
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "olga@example.test");
+    await user.type(screen.getByLabelText(/^Password/), "olga-password-1");
+    await user.type(screen.getByLabelText(/Repeat password/), "olga-password-1");
+    await user.click(screen.getByRole("button", { name: "Create owner" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Please check name, email address and password.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });
 

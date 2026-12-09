@@ -2,12 +2,19 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { setUpInstance } from "../helpers/set-up-instance";
 
+// Mails are deferred with after(), which needs a request scope; here they are sent at once.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => Promise<unknown>) => void task(),
+}));
+
 const PASSWORD = "correct-horse-battery";
 const NEW_PASSWORD = "new-horse-battery-2";
 const EMAIL = `reset-${Date.now()}@example.test`;
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   process.env.BETTER_AUTH_SECRET = "test-secret-that-is-long-enough-for-better-auth-0123456789";
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
   process.env.AUTH_REQUIRE_EMAIL_VERIFICATION = "false";
@@ -17,10 +24,10 @@ describe("password reset", () => {
   it("mails a reset link, sets the new password and invalidates the old one", async () => {
     const { getAuth } = await import("@/lib/auth");
     const { ensureDatabase, getDatabase } = await import("@/lib/db/client");
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
-    await ensureDatabase(getDatabase());
-    await setUpInstance(getDatabase().db);
-    const auth = getAuth();
+    const { ConsoleMailProvider } = await import("@mi/mail");
+    await ensureDatabase();
+    await setUpInstance((await getDatabase()).db);
+    const auth = await getAuth();
     await auth.api.signUpEmail({ body: { name: "Reset", email: EMAIL, password: PASSWORD } });
 
     const send = vi.spyOn(ConsoleMailProvider.prototype, "send").mockResolvedValue(undefined);
@@ -47,6 +54,6 @@ describe("password reset", () => {
 
   it("rejects a reused or invalid token", async () => {
     const { getAuth } = await import("@/lib/auth");
-    await expect(getAuth().api.resetPassword({ body: { newPassword: "another-password-1", token: "not-a-token" } })).rejects.toThrow();
+    await expect((await getAuth()).api.resetPassword({ body: { newPassword: "another-password-1", token: "not-a-token" } })).rejects.toThrow();
   });
 });

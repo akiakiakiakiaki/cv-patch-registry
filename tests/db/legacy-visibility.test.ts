@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createDatabase, ensureDatabase, type Database } from "@/lib/db/client";
+import { ensureDatabase, type Database } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { patches, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import {
@@ -23,10 +24,10 @@ const owner = { id: randomUUID() };
 let legacyPatch: string;
 
 beforeEach(async () => {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   db = handle.db;
-  close = () => handle.client.close();
+  close = () => handle.close();
   vi.stubEnv("FEATURE_LEGACY_SYNTHS", "true");
   await db.insert(user).values({ id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true });
   const created = await createPatch(db, owner, { synthSlug: LEGACY, name: "Old", visibility: "public", data: { knobs: { "Tune 1": 3 } } });

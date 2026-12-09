@@ -1,10 +1,10 @@
+import { readJsonLimited } from "@mi/http";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { serverDatabase } from "@/lib/db/server";
 import { invalidJsonResponse } from "@/lib/http/patch-responses";
-import { readJsonLimited } from "@/lib/http/read-json-limited";
-import { rejectCrossOriginMutation } from "@/lib/http/mutation-origin";
+import { rejectCrossOriginMutation } from "@/lib/http/request-guards";
 import { resolveLocale } from "@/i18n/config";
 import { getMailer } from "@/lib/mail/mailer";
 import { getStorage } from "@/lib/storage";
@@ -22,9 +22,11 @@ const changeSchema = z.union([
   z.object({ role: z.enum(["user", "admin"]) }).strict(),
 ]);
 
+const CHANGE_FAILURE_STATUS = { forbidden: 403, "not-found": 404, busy: 503 } as const;
+
 /**
  * Admins only: activates or deactivates an account, marks its email verified, or (owner only, after a recent password
- * check) sets its role.
+ * check) sets its role. 503 "busy" (role only): nothing changed, the request can be repeated.
  */
 export async function PATCH(request: Request, { params }: RouteContext) {
   const originFailure = rejectCrossOriginMutation(request);
@@ -41,7 +43,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   const { id } = await params;
   const result = await changeUser(await serverDatabase(), user, id, body.data);
   if (result.ok) return NextResponse.json(result.change);
-  return NextResponse.json({ error: result.error }, { status: result.error === "forbidden" ? 403 : 404 });
+  return NextResponse.json(
+    { error: result.error },
+    { status: CHANGE_FAILURE_STATUS[result.error], headers: result.error === "busy" ? { "Retry-After": "1" } : undefined },
+  );
 }
 
 const DELETE_FAILURE_STATUS = { forbidden: 403, "not-found": 404, "not-deactivated": 409, "mail-failed": 502 } as const;

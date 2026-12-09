@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { session, user } from "@/lib/db/schema";
 import { canChangeRole, canManageUser, isAdmin } from "@/lib/domain/policy";
 import { findUserById } from "@/lib/repositories/users-repository";
@@ -7,7 +8,7 @@ import { changeUser, listUsersForAdminArea } from "@/lib/users/user-admin";
 
 /** An owner, an admin and two users, one of them with a running session. */
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const accounts = [
@@ -19,7 +20,7 @@ async function setup() {
   await db.insert(user).values(accounts.map((account) => ({ ...account, emailVerified: false })));
   await db.insert(session).values({ id: "s1", token: "t1", userId: "user", expiresAt: new Date(Date.now() + 3_600_000) });
   const actor = (id: string) => ({ id, role: accounts.find((account) => account.id === id)!.role });
-  return { db, actor, cleanup: () => handle.client.close() };
+  return { db, actor, cleanup: () => handle.close() };
 }
 
 describe("user management rules", () => {

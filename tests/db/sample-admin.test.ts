@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { assets, patchSamples, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import { createPatch, deletePatch } from "@/lib/patches/patch-service";
@@ -7,7 +8,7 @@ import { listSampleGroups } from "@/lib/samples/sample-admin";
 
 /** Two sample files on patches of the built-in synth, one owned by each user. */
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const ada = { id: "ada", role: "user" };
@@ -29,7 +30,7 @@ async function setup() {
   const bobsPatch = await patchOf(bob, "Bob's lead");
   await sampleOn(ada, adasPatch, "11111111-1111-4111-8111-111111111111", "Bass take");
   await sampleOn(bob, bobsPatch, "22222222-2222-4222-8222-222222222222", "Lead take");
-  return { db, ada, bob, adasPatch, cleanup: () => handle.client.close() };
+  return { db, ada, bob, adasPatch, cleanup: () => handle.close() };
 }
 
 // The fixtures use the legacy Proton, which is hidden by default.

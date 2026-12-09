@@ -4,10 +4,11 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth, createSynthRevision } from "@/lib/synths/synth-service";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import { categoryStateKey } from "@/lib/domain/switch-categories";
@@ -38,7 +39,7 @@ const IN_PORT = behringerProton.layout.ports.find((port) => port.kind === "in")!
 const OUT_PORT = behringerProton.layout.ports.find((port) => port.kind === "out")!.id;
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const owner = { id: randomUUID() };
@@ -47,8 +48,8 @@ async function setup() {
     { id: owner.id, name: "Owner", email: `${owner.id}@example.test`, emailVerified: true },
     { id: stranger.id, name: "Stranger", email: `${stranger.id}@example.test`, emailVerified: true },
   ]);
-  const storage = new LocalFsStorage(mkdtempSync(path.join(tmpdir(), "patch-up-")), mkdtempSync(path.join(tmpdir(), "patch-tmp-")));
-  return { db, owner, stranger, storage, cleanup: () => handle.client.close() };
+  const storage = new AppLocalStorage({ dir: mkdtempSync(path.join(tmpdir(), "patch-up-")) });
+  return { db, owner, stranger, storage, cleanup: () => handle.close() };
 }
 
 // The fixtures use the legacy Proton, which is hidden by default.

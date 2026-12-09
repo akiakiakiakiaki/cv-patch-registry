@@ -3,12 +3,12 @@
  * given account, and copies every user's Proton patches to it. Without --apply it only prints the plan.
  * Safe to run again: the clone is reused and patches already copied are skipped.
  *
- *   npm run proton:clone -- --owner-email admin@example.com [--panel scripts/assets/behringer-proton-v2-panel.png] [--apply]
+ *   pnpm proton:clone --owner-email admin@example.com [--panel scripts/assets/behringer-proton-v2-panel.png] [--apply]
  */
 import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { user } from "@/lib/db/auth-schema";
-import { closeDatabase, ensureDatabase, getDatabase } from "@/lib/db/client";
+import { ensureDatabase, getDatabase } from "@/lib/db/client";
 import { getStorage } from "@/lib/storage";
 import { cloneLegacyProton } from "@/lib/synths/proton-clone-service";
 
@@ -22,18 +22,18 @@ const panelPath = option("--panel") ?? "scripts/assets/behringer-proton-v2-panel
 const apply = process.argv.includes("--apply");
 
 if (!ownerEmail) {
-  console.error("Usage: npm run proton:clone -- --owner-email <email> [--panel <png>] [--apply]");
+  console.error("Usage: pnpm proton:clone --owner-email <email> [--panel <png>] [--apply]");
   process.exit(1);
 }
 
-const handle = getDatabase();
+const handle = await getDatabase();
 let exitCode = 0;
 try {
   await ensureDatabase(handle);
   const [owner] = await handle.db.select({ id: user.id, email: user.email }).from(user).where(eq(user.email, ownerEmail));
   if (!owner) throw new Error(`No account with e-mail ${ownerEmail}`);
 
-  console.log(`Database: ${handle.provider} · Storage: ${process.env.STORAGE_PROVIDER ?? "local"} · Mode: ${apply ? "APPLY" : "dry run"}`);
+  console.log(`Database: ${handle.provider} · Storage: ${process.env.STORAGE_PROVIDER ?? "(STORAGE_PROVIDER not set)"} · Mode: ${apply ? "APPLY" : "dry run"}`);
   const result = await cloneLegacyProton(
     { db: handle.db, storage: getStorage() },
     { ownerId: owner.id, panelBytes: new Uint8Array(readFileSync(panelPath)), apply },
@@ -61,6 +61,6 @@ try {
   console.error(error instanceof Error ? error.message : error);
   exitCode = 1;
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }
 process.exit(exitCode);
