@@ -2,7 +2,7 @@ import { expect, test } from "./test";
 import { E2E_ACCOUNTS, signedInState } from "./accounts";
 
 test.describe("sign-in limits", () => {
-  test("repeated wrong passwords from one address are slowed down", async ({ page }) => {
+  test("repeated wrong passwords from one address are locked", async ({ page }) => {
     await page.goto("/login");
     // The library locks an address after 5 wrong passwords for 15 minutes, so no test account is used here.
     const email = `locked-${Date.now()}@e2e.test`;
@@ -13,7 +13,7 @@ test.describe("sign-in limits", () => {
       // The form's message; Next.js's empty route announcer is an alert too.
       await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
     }
-    await expect(page.getByText("Too many attempts. Please wait a moment and try again.")).toBeVisible();
+    await expect(page.getByText("Sign-in is locked for up to 15 minutes")).toBeVisible();
   });
 });
 
