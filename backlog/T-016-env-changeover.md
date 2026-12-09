@@ -51,16 +51,16 @@ Columns: Local = developer's env files (`.env.development.local`, `.env.prod-scr
 | `PATCH_DB_PROVIDER` | `DB_DRIVER` | same; always required (`pglite` or `postgres`) | yes | yes | yes |
 | `PATCH_DB_DIR` | `DB_PGLITE_DIR` | same; required with `pglite`, no default | only with PGlite | no | no |
 | `PATCH_DB_POOL_MAX` | `DB_POOL_MAX` | same; optional, default 1 (postgres) | if set today | if set today | if set today |
-| `SUPABASE_SERVICE_ROLE_KEY` | `SUPABASE_SECRET_KEY` | same; the library rejects the old name | check | check | already set (per spec) |
+| `SUPABASE_SERVICE_ROLE_KEY` | `SUPABASE_SECRET_KEY` | same; the old name is no longer read | check | check | already set (per spec) |
 | - | `STORAGE_LOCAL_DIR` | `public/assets/uploads` | only with `STORAGE_PROVIDER=local` | no | no |
 | - | `HTTP_CLIENT_IP_HEADER` | `x-real-ip` on Vercel | required for a local production build; optional in development | **required** | **required** |
 | - | `MAIL_ALLOW_DEV_PROVIDER` | `false` (default) | only for a local production build with console mail | no | no |
 | - | `MI_LIBS_GITHUB_TOKEN` | secret, read-only token (value never written to files) | no | **required** | **required** |
-| `STORAGE_PROVIDER` | unchanged | same; unset = memory outside production, CONFIG_MISSING in production | yes | yes | yes |
+| `STORAGE_PROVIDER` | unchanged | always required (`local` or `supabase`; `memory` only for tests). Unset: `CONFIG_MISSING` in every environment (`src/lib/storage/index.ts`, no library default). | yes | `supabase` (Vercel rejects `local`) | `supabase` |
 | `MAIL_FROM_NAME` | unchanged | not needed: unset gives `CV Patch Registry` (app wrapper in `src/lib/mail/mailer.ts`) | as today | as today | as today |
-| `AUTH_REQUIRE_EMAIL_VERIFICATION` | unchanged | Local: `false` or unset (app default). Preview and Production: **`true`** (explicit) | `false` | `true` | `true` |
+| `AUTH_REQUIRE_EMAIL_VERIFICATION` | unchanged | **check the current value first.** Only `true` and `false` are accepted (any other value: `CONFIG_INVALID`). Unset = off locally (app default), **on** in Preview and Production (library default; on `main` unset meant off). `true` matches spec F-05 for Production; `false` keeps it off where wanted (e.g. Preview). If it is off today, turning it on blocks sign-in for unverified accounts. | `false` or unset | check current value | check current value (`true` matches F-05) |
 | `BETTER_AUTH_SECRET` | unchanged | at least 32 characters (library rejects shorter, `CONFIG_INVALID`); replacing it signs everyone out | yes | yes | yes |
-| `BETTER_AUTH_URL` | unchanged | required locally too; Preview derives it from `VERCEL_URL` when unset | `http://localhost:3000` | as today (derived when unset) | canonical URL |
+| `BETTER_AUTH_URL` | unchanged | required locally too (library). On Preview (`VERCEL_ENV=preview` with `VERCEL_URL`) the value is ignored: it is always derived from `VERCEL_URL` (`src/lib/auth/index.ts`). | `http://localhost:3000` | ignored (derived from `VERCEL_URL`) | canonical URL (used as is) |
 | `MAIL_PROVIDER` | unchanged | required in production (`CONFIG_MISSING`), no default there | as today (default `console`) | yes (`brevo`) | yes (`brevo`) |
 | `MAIL_FROM_ADDRESS` | unchanged | required for `brevo` | if brevo | yes | yes |
 | `BREVO_API_KEY` | unchanged | required with `MAIL_PROVIDER=brevo` | if brevo | yes | yes |
@@ -72,22 +72,33 @@ Columns: Local = developer's env files (`.env.development.local`, `.env.prod-scr
 
 Vercel setting (not a variable): Install Command `bash scripts/vercel-fetch-submodule.sh && pnpm install` (T-004). Not verified by this ticket; the preview build log decides on `ENABLE_EXPERIMENTAL_COREPACK`.
 
-Not read by the app or the library in this setup (optional, spec section 10): `STORAGE_PUBLIC_URL_PREFIX` (library default `/assets/uploads`), `AUTH_TRUSTED_ORIGINS`, `MI_LIBS_REPO_URL`, `MI_LIBS_DIR`. Not set anywhere.
+Read but optional (spec section 10): `STORAGE_PUBLIC_URL_PREFIX` (library default `/assets/uploads`; `playwright.config.ts` sets it empty for the browser tests), `AUTH_TRUSTED_ORIGINS`, `MI_LIBS_REPO_URL`, `MI_LIBS_DIR`. Leave them unset in local files and on Vercel.
+
+**Local file `.env.prod-scripts.local` (for the `*:prod` scripts; not read by this ticket).** Changes against the old file:
+- `PATCH_DB_PROVIDER` → `DB_DRIVER=postgres`
+- `DATABASE_URL`: set (the production database connection string)
+- `PATCH_DB_POOL_MAX` → `DB_POOL_MAX`, only if the old name was set
+- `PATCH_DB_DIR` → delete (not used with postgres)
+- `STORAGE_PROVIDER=supabase`
+- `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET`: set
+- `SUPABASE_SERVICE_ROLE_KEY` → `SUPABASE_SECRET_KEY`
+
+**Order (spec section 10):** add the new variables and the Install Command in Vercel before the first deployment of the branch. Keep the old variables until production is verified (rollback to the previous deployment works); delete them afterwards.
 
 **Removed (delete from Vercel only after production is verified and no branch with the old form is still built):**
 - `PATCH_DB_PROVIDER`, `PATCH_DB_DIR`, `PATCH_DB_POOL_MAX`, `SUPABASE_SERVICE_ROLE_KEY` (old names, see table).
 - `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION` (removed in T-013; the value is read only by the old client form).
 
 **Differences to the spec table (for the developer):**
-1. `AUTH_REQUIRE_EMAIL_VERIFICATION` (listed as unchanged): Preview and Production need the explicit value `true`. The app switches it off only outside production (`src/lib/auth/index.ts`); the library defaults to `true` when unset.
+1. `AUTH_REQUIRE_EMAIL_VERIFICATION` (listed as unchanged): unset now means on in Preview and Production (on `main` it meant off); other values than `true`/`false` stop the start. Check the current value first; see the row above.
 2. `NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION` (listed as unchanged): removed, see above.
 3. `MAIL_FROM_NAME` (listed as "new value if not set today"): no change needed, the app keeps the default `CV Patch Registry`.
 4. `MAIL_PROVIDER` (listed as unchanged): the library requires it explicitly in production; Preview is built as production, so it must be set there too.
-5. `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`: the library enforces the 32-character minimum and requires `BETTER_AUTH_URL` locally (both listed as unchanged).
+5. `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`: the library enforces the 32-character minimum and requires `BETTER_AUTH_URL` locally (both listed as unchanged). `BETTER_AUTH_URL` is ignored on Preview.
 6. `SUPABASE_SECRET_KEY` (Preview "check"): if Preview only has `SUPABASE_SERVICE_ROLE_KEY`, storage fails with `CONFIG_MISSING`; the old name is no longer read.
-7. `MI_LIBS_GITHUB_TOKEN` and `ENABLE_EXPERIMENTAL_COREPACK` are Vercel-only and absent from the spec table's rows (T-004).
+7. The pnpm switch the spec left open is `ENABLE_EXPERIMENTAL_COREPACK`, conditional (see table). `MI_LIBS_GITHUB_TOKEN` is already in spec section 10.
 
-**Old-name search (AC1):** the repo contains the old names only in `spec.md`, `backlog/`, `docs/`, the read-only `libs/mi-common-libs/`, and these files:
+**Old-name search (AC1):** the repo contains the old names only in `spec.md`, `backlog/`, `docs/`, the read-only `libs/mi-common-libs/`, `assumptions.md` (notes that name them), and these files:
 - `src/lib/storage/supabase-storage.ts`: the obsolete storage module, deleted by T-018 (its test `tests/unit/supabase-storage.test.ts` goes with it).
 - `tests/unit/storage-wiring.test.ts`: not an obsolete module. It contains the old name only as negative assertions (a `CONFIG_MISSING` case and a "file does not contain the old name" guard). Kept; see assumptions.md.
 

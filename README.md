@@ -136,7 +136,7 @@ With nvm installed, the hooks use the Node version from `.nvmrc`, also when star
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `BETTER_AUTH_SECRET`                          | Session secret, at least 32 characters. Required.                                                                                    |
 | `BETTER_AUTH_URL`                             | Public base URL, e.g. `http://localhost:3000`. Required locally too; Vercel Preview derives its own address from `VERCEL_URL`, Production needs the canonical URL. |
-| `AUTH_REQUIRE_EMAIL_VERIFICATION`             | `true` blocks sign-in until the address is verified. Unset: off locally, on in production.                                          |
+| `AUTH_REQUIRE_EMAIL_VERIFICATION`             | `true` blocks sign-in until the address is verified; `false` switches it off. Only these two values. Unset: off locally, on in Preview and Production. |
 | `HTTP_CLIENT_IP_HEADER`                       | Request header the hosting sets to the client address (Vercel: `x-real-ip`); sign-in limits and wrong setup tokens are counted per client by it. Required in production (`none`: all clients share one count). |
 | `MAIL_PROVIDER`                               | `console` (default outside production) or `brevo`. Required in production.                                                           |
 | `MAIL_ALLOW_DEV_PROVIDER`                     | `true` lets `console` run in production (staging demos only; mail content may appear in the logs). Default `false`.                 |
@@ -186,7 +186,7 @@ The app talks to outside services through small interfaces, so a service can be 
 | Area | Interface | Included | Selected by | Adding another service |
 | --- | --- | --- | --- | --- |
 | Mail | `MailProvider` from `@mi/mail` (shared library) | `console`, `brevo` | `MAIL_PROVIDER` | A provider in the shared library (`@mi/mail`) and an entry in its provider registry. |
-| Files (panels, samples) | `StorageProvider` from `@mi/storage` (shared library) | `local`, `supabase` | `STORAGE_PROVIDER` | A provider (e.g. for S3 or R2) in the shared library (`@mi/storage`, one case in `createStorage`). |
+| Files (panels, samples) | `StorageProvider` from `@mi/storage` (shared library) | `local`, `supabase` | `STORAGE_PROVIDER` | A provider (e.g. for S3 or R2) in `@mi/storage`, and a case in `src/lib/storage/index.ts` (the app passes its upload types there, so the library's `createStorage` is not used). |
 | Database | Drizzle ORM, one schema and one set of SQL migrations | PGlite, PostgreSQL | `DB_DRIVER` | Any PostgreSQL host (e.g. Neon, Amazon RDS, an own server) needs only its `DATABASE_URL`. |
 
 Sign-in is handled by Better Auth, built in, with accounts and sessions in the app's own database. The app runs on Vercel or on any Node.js server with `next start`.
