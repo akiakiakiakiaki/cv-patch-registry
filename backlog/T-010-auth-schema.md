@@ -2,7 +2,7 @@
 id: T-010
 title: Build the auth tables from @mi/auth/schema without a migration
 type: change
-status: in_progress
+status: done
 epic: E-01
 priority: P1
 complexity: S
