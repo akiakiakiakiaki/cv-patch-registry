@@ -8,12 +8,13 @@ const owner = { id: "account-owner", role: "owner" };
 const member = { id: "account-member", role: "user" };
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values(
+  await (await getDatabase()).db.insert(user).values(
     [owner, member].map((account) => ({ ...account, role: account.role as "user" | "owner", name: account.id, email: `${account.id}@example.test`, emailVerified: true })),
   );
 });

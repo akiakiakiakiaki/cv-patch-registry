@@ -26,14 +26,15 @@ const PASSWORD = "owner-password-1";
 const KEY = "0f1e2d3c-4b5a-4968-8778-6a5b4c3d2e1f.png";
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   storageRoot.dir = mkdtempSync(path.join(tmpdir(), "backup-routes-"));
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { account, user } = await import("@/lib/db/schema");
   const { hashPassword } = await import("better-auth/crypto");
   await serverDatabase();
-  const db = getDatabase().db;
+  const db = (await getDatabase()).db;
   await db.insert(user).values([owner, admin, member].map((entry) => ({ ...entry, emailVerified: true, role: entry.role as "user" | "admin" | "owner" })));
   await db.insert(account).values({ id: "owner-credential", accountId: owner.id, providerId: "credential", userId: owner.id, password: await hashPassword(PASSWORD) });
 });
@@ -123,7 +124,7 @@ describe("backup routes", () => {
     session.user = owner;
     const { MAX_PASSWORD_FAILURES, clearPasswordFailures } = await import("@/lib/auth/password-attempts");
     const { getDatabase } = await import("@/lib/db/client");
-    await clearPasswordFailures(getDatabase().db, owner.id);
+    await clearPasswordFailures((await getDatabase()).db, owner.id);
     const attempt = async (password: string) => (await unlockRoute()).POST(post("http://localhost/x", { password }));
 
     for (let failure = 1; failure < MAX_PASSWORD_FAILURES; failure += 1) expect((await attempt("guessing")).status).toBe(403);
@@ -138,7 +139,7 @@ describe("backup routes", () => {
     expect((await attempt(PASSWORD)).status).toBe(429);
     expect(sent).toHaveLength(1);
 
-    await clearPasswordFailures(getDatabase().db, owner.id);
+    await clearPasswordFailures((await getDatabase()).db, owner.id);
     expect((await attempt(PASSWORD)).status).toBe(200);
   });
 

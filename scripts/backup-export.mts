@@ -9,13 +9,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { backupFileName, packBackup } from "@/lib/backup/backup-format";
 import { exportBackupData } from "@/lib/backup/backup-service";
-import { closeDatabase, getDatabase } from "@/lib/db/client";
+import { getDatabase } from "@/lib/db/client";
 import { getStorage } from "@/lib/storage";
 
 const outIndex = process.argv.indexOf("--out");
 const outDir = outIndex >= 0 ? process.argv[outIndex + 1]! : "backups";
 
-const handle = getDatabase();
+const handle = await getDatabase();
 try {
   const data = await exportBackupData(handle.db);
   const storage = getStorage();
@@ -40,5 +40,5 @@ try {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }

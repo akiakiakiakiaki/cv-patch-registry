@@ -6,10 +6,10 @@
 import { rmSync } from "node:fs";
 import { hashPassword } from "better-auth/crypto";
 import { account, user } from "@/lib/db/auth-schema";
-import { closeDatabase, ensureDatabase, getDatabase } from "@/lib/db/client";
+import { ensureDatabase, getDatabase } from "@/lib/db/client";
 import { E2E_ACCOUNTS, E2E_DATABASE_DIRECTORY } from "../e2e/accounts";
 
-if (process.env.PATCH_DB_PROVIDER !== "pglite" || process.env.PATCH_DB_DIR !== E2E_DATABASE_DIRECTORY) {
+if (process.env.DB_DRIVER !== "pglite" || process.env.DB_PGLITE_DIR !== E2E_DATABASE_DIRECTORY) {
   console.error(`Browser tests run only on the PGlite database ${E2E_DATABASE_DIRECTORY}; start them with pnpm test:e2e.`);
   process.exit(1);
 }
@@ -17,7 +17,7 @@ if (process.env.PATCH_DB_PROVIDER !== "pglite" || process.env.PATCH_DB_DIR !== E
 rmSync(E2E_DATABASE_DIRECTORY, { recursive: true, force: true });
 rmSync(`${E2E_DATABASE_DIRECTORY}.lock`, { force: true });
 
-const handle = getDatabase();
+const handle = await getDatabase();
 try {
   await ensureDatabase(handle);
   for (const person of Object.values(E2E_ACCOUNTS)) {
@@ -32,5 +32,5 @@ try {
   }
   console.log(`Browser test database ready: ${E2E_DATABASE_DIRECTORY}`);
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }

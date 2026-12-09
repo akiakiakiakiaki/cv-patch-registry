@@ -5,17 +5,17 @@ import { ensureDatabase } from "@/lib/db/client";
 export const runtime = "nodejs";
 
 let handler: ReturnType<typeof toNextJsHandler> | undefined;
-function authHandler() {
-  handler ??= toNextJsHandler(getAuth());
+async function authHandler() {
+  handler ??= toNextJsHandler(await getAuth());
   return handler;
 }
 
 export async function GET(request: Request) {
   await ensureDatabase();
-  return authHandler().GET(request);
+  return (await authHandler()).GET(request);
 }
 
 export async function POST(request: Request) {
   await ensureDatabase();
-  return authHandler().POST(request);
+  return (await authHandler()).POST(request);
 }

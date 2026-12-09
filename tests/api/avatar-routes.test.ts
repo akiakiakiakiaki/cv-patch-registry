@@ -27,13 +27,14 @@ function png(size: number): Uint8Array {
 }
 
 beforeAll(async () => {
-  process.env.PATCH_DB_DIR = "memory://";
+  process.env.DB_DRIVER = "pglite";
+  process.env.DB_PGLITE_DIR = "memory://";
   storageRoot.dir = mkdtempSync(path.join(tmpdir(), "avatar-routes-"));
   const { serverDatabase } = await import("@/lib/db/server");
   const { getDatabase } = await import("@/lib/db/client");
   const { user } = await import("@/lib/db/schema");
   await serverDatabase();
-  await getDatabase().db.insert(user).values({ ...pia, role: "user", name: "Pia", email: "pia@example.test", emailVerified: true });
+  await (await getDatabase()).db.insert(user).values({ ...pia, role: "user", name: "Pia", email: "pia@example.test", emailVerified: true });
 });
 
 const ownRoute = () => import("@/app/api/account/avatar/route");
@@ -90,7 +91,7 @@ describe("checking a display name while typing", () => {
 
     const { getDatabase } = await import("@/lib/db/client");
     const { user } = await import("@/lib/db/schema");
-    await getDatabase().db.insert(user).values({ id: "gone", name: "Gone", email: "gone@deleted.invalid", emailVerified: false, deletedAt: new Date() });
+    await (await getDatabase()).db.insert(user).values({ id: "gone", name: "Gone", email: "gone@deleted.invalid", emailVerified: false, deletedAt: new Date() });
     expect(await check("Gone")).toEqual({ available: true });
   });
 });
@@ -107,7 +108,7 @@ describe("privacy settings and the own data over HTTP", () => {
     expect(await (await patch({ showNameOnPublicPatches: false })).json()).toEqual({ showNameOnPublicPatches: false });
     const { findUserById } = await import("@/lib/repositories/users-repository");
     const { getDatabase } = await import("@/lib/db/client");
-    expect(await findUserById(getDatabase().db, pia.id)).toMatchObject({ showNameOnPublicPatches: false, role: "user" });
+    expect(await findUserById((await getDatabase()).db, pia.id)).toMatchObject({ showNameOnPublicPatches: false, role: "user" });
   });
 
   it("download everything stored about the own account as a ZIP", async () => {

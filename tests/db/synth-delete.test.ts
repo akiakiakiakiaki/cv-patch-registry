@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { user } from "@/lib/db/schema";
 import { storePanelUpload } from "@/lib/assets/asset-service";
 import { AppLocalStorage } from "@/lib/storage/app-local-storage";
@@ -23,7 +24,7 @@ const PNG = (() => {
 })();
 
 async function setup() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   const db = handle.db;
   const owner = { id: randomUUID() };
@@ -38,7 +39,7 @@ async function setup() {
   if (!stored.ok) throw new Error("upload failed");
   const created = await createSynth(db, owner, { displayName: "Gone", slug: "gone-synth", panelAssetId: stored.panel.id, controls: [] });
   if (!created.ok) throw new Error("create failed");
-  return { handle, db, owner, stranger, root, panelKey: stored.panel.url.split("/").pop()!, cleanup: () => handle.client.close() };
+  return { handle, db, owner, stranger, root, panelKey: stored.panel.url.split("/").pop()!, cleanup: () => handle.close() };
 }
 
 describe("soft-deleting a user synth", () => {

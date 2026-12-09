@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { closeDatabase, createDatabase } from "@/lib/db/client";
+import { DatabaseLockedError } from "@mi/db";
+import { createTestDatabase } from "../helpers/database";
 
 function freshDirectory(): string {
   return path.join(mkdtempSync(path.join(tmpdir(), "pglite-lock-")), "pglite");
@@ -13,41 +14,40 @@ function freshDirectory(): string {
 describe("database lock", () => {
   it("keeps committed data across a close and reopen", async () => {
     const dir = freshDirectory();
-    const first = createDatabase(dir);
-    await first.client.waitReady;
+    const first = await createTestDatabase(dir);
     await first.db.execute(sql`create table persistence_check (value text not null)`);
     await first.db.execute(sql`insert into persistence_check (value) values ('survives restart')`);
-    await closeDatabase(first);
+    await first.close();
 
-    const reopened = createDatabase(dir);
-    const result = await reopened.db.execute<{ value: string }>(sql`select value from persistence_check`);
+    const reopened = await createTestDatabase(dir);
+    const result = (await reopened.db.execute(sql`select value from persistence_check`)) as unknown as { rows: { value: string }[] };
     expect(result.rows[0]?.value).toBe("survives restart");
-    await closeDatabase(reopened);
+    await reopened.close();
   }, 20_000);
 
   it("refuses a second open while the first one is alive", async () => {
     const dir = freshDirectory();
-    const first = createDatabase(dir);
-    expect(() => createDatabase(dir)).toThrow("wird bereits von Prozess");
-    await closeDatabase(first);
+    const first = await createTestDatabase(dir);
+    await expect(createTestDatabase(dir)).rejects.toBeInstanceOf(DatabaseLockedError);
+    await first.close();
   }, 20_000);
 
   it("releases the lock on close so the directory can be reopened", async () => {
     const dir = freshDirectory();
-    const first = createDatabase(dir);
-    await closeDatabase(first);
+    const first = await createTestDatabase(dir);
+    await first.close();
     expect(existsSync(`${dir}.lock`)).toBe(false);
-    const second = createDatabase(dir);
-    expect((await second.db.execute<{ ok: number }>(sql`select 1 as ok`)).rows[0]?.ok).toBe(1);
-    await closeDatabase(second);
+    const second = await createTestDatabase(dir);
+    expect(((await second.db.execute(sql`select 1 as ok`)) as unknown as { rows: { ok: number }[] }).rows[0]?.ok).toBe(1);
+    await second.close();
   }, 20_000);
 
   it("takes over a lock left behind by a dead process", async () => {
     const dir = freshDirectory();
     writeFileSync(`${dir}.lock`, "999999");
-    const handle = createDatabase(dir);
+    const handle = await createTestDatabase(dir);
     expect(readFileSync(`${dir}.lock`, "utf8")).toBe(String(process.pid));
-    await closeDatabase(handle);
+    await handle.close();
   }, 20_000);
 });
 

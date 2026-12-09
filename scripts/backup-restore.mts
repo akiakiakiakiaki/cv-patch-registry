@@ -7,9 +7,10 @@
  * Another environment: node --env-file=<env file> node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/backup-restore.mts <backup.zip> [--apply]
  */
 import { readFileSync } from "node:fs";
+import { readDbConfig } from "@mi/db";
 import { unpackBackup } from "@/lib/backup/backup-format";
 import { restoreBackupData } from "@/lib/backup/backup-service";
-import { closeDatabase, getDatabase } from "@/lib/db/client";
+import { getDatabase } from "@/lib/db/client";
 import { getStorage } from "@/lib/storage";
 
 const file = process.argv.slice(2).find((argument) => !argument.startsWith("--"));
@@ -20,7 +21,8 @@ if (!file) {
 }
 
 const backup = unpackBackup(new Uint8Array(readFileSync(file)));
-const database = process.env.PATCH_DB_PROVIDER === "postgres" ? new URL(process.env.DATABASE_URL ?? "postgres://unset").host : `PGlite ${process.env.PATCH_DB_DIR ?? ".data/pglite"}`;
+const config = readDbConfig();
+const database = config.driver === "postgres" ? new URL(config.databaseUrl).host : `PGlite ${config.pgliteDir}`;
 console.log(`Backup of ${backup.manifest.createdAt}, database version ${backup.manifest.migrations}`);
 console.log(`Rows: ${Object.entries(backup.manifest.rows).map(([table, count]) => `${table} ${count}`).join(", ")}; files: ${backup.files.size}`);
 console.log(`Target: database ${database}, storage ${process.env.STORAGE_PROVIDER ?? "(STORAGE_PROVIDER not set)"}`);
@@ -29,7 +31,7 @@ if (!apply) {
   process.exit(0);
 }
 
-const handle = getDatabase();
+const handle = await getDatabase();
 try {
   const storage = getStorage();
   for (const [key, bytes] of backup.files) await storage.putAt(key, bytes);
@@ -44,5 +46,5 @@ try {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
-  await closeDatabase(handle);
+  await handle.close();
 }

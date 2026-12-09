@@ -5,13 +5,14 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BACKUP_TABLES, packBackup, unpackBackup } from "@/lib/backup/backup-format";
 import { APP_TABLES, exportBackupData, restoreBackupData } from "@/lib/backup/backup-service";
-import { createDatabase, ensureDatabase } from "@/lib/db/client";
+import { ensureDatabase } from "@/lib/db/client";
+import { createTestDatabase } from "../helpers/database";
 import { session, synths, user } from "@/lib/db/schema";
 import { behringerProton } from "@/lib/instruments/behringer-proton/definition";
 import { createPatch, getPatchView } from "@/lib/patches/patch-service";
 
 async function database() {
-  const handle = createDatabase("memory://");
+  const handle = await createTestDatabase();
   await ensureDatabase(handle);
   return handle;
 }
@@ -50,7 +51,7 @@ describe("the tables a restore rebuilds", () => {
       rows: Array<{ table_name: string }>;
     };
     expect(result.rows.map((row) => row.table_name).sort()).toEqual([...APP_TABLES].sort());
-    await handle.client.close();
+    await handle.close();
   });
 });
 
@@ -65,7 +66,7 @@ describe("backup export", () => {
     expect(manifest.migrations).toBe(JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")).entries.length);
     expect(manifest.files).toEqual([]);
     expect(JSON.stringify(tables)).not.toContain("t1");
-    await handle.client.close();
+    await handle.close();
   });
 });
 
@@ -83,15 +84,14 @@ describe("backup restore", () => {
     expect(await target.db.select().from(session)).toEqual([]);
     expect(await getPatchView(target.db, null, source.patchId)).toMatchObject({ name: "Bass", tags: ["acid"] });
     expect(await exportBackupData(target.db)).toMatchObject({ tables: exported.tables });
-    await source.handle.client.close();
-    await target.client.close();
+    await source.handle.close();
+    await target.close();
   });
 
   it("brings an older backup up to date, with the newer migrations' data updates", async () => {
     // A database from before synth approvals (6 migrations): its synths have no approval yet.
-    const old = createDatabase("memory://");
-    const { migrate } = await import("drizzle-orm/pglite/migrator");
-    await migrate(old.db, { migrationsFolder: olderMigrations(6) });
+    const old = await createTestDatabase("memory://", olderMigrations(6));
+    await old.migrate();
     await old.db.execute(sql`insert into synths (id, owner_id, slug, display_name) values ('s1', null, 'old-synth', 'Old')`);
     const backup = await exportBackupData(old.db);
     expect(backup.manifest.migrations).toBe(6);
@@ -101,8 +101,8 @@ describe("backup restore", () => {
     const [restored] = await target.db.select().from(synths).where(eq(synths.slug, "old-synth"));
     // Migration 0006 ran over the restored rows: the existing synth counts as approved.
     expect(restored?.approvedAt).not.toBeNull();
-    await old.client.close();
-    await target.client.close();
+    await old.close();
+    await target.close();
   });
 
   it("refuses a backup from a newer app and leaves everything as it was", async () => {
@@ -111,7 +111,7 @@ describe("backup restore", () => {
     const result = await restoreBackupData(db, { ...backup, manifest: { ...backup.manifest, migrations: backup.manifest.migrations + 1 } });
     expect(result).toMatchObject({ ok: false, error: "newer-backup" });
     expect((await db.select().from(user)).map((row) => row.id)).toEqual(["ada"]);
-    await handle.client.close();
+    await handle.close();
   });
 
   it("changes nothing when the backup's data does not fit", async () => {
@@ -122,7 +122,7 @@ describe("backup restore", () => {
     await expect(restoreBackupData(db, broken)).rejects.toThrow();
     expect((await db.select().from(user)).map((row) => row.id)).toEqual(["ada"]);
     expect(await db.select().from(session)).toHaveLength(1);
-    await handle.client.close();
+    await handle.close();
   });
 });
 
@@ -136,6 +136,6 @@ describe("backup file", () => {
     expect(() => unpackBackup(new Uint8Array([1, 2, 3]))).toThrow("not-a-zip");
     const withoutFile = packBackup({ manifest: { ...exported.manifest, files: ["k.png"] }, tables: exported.tables, files: new Map() });
     expect(() => unpackBackup(withoutFile)).toThrow("missing-file");
-    await handle.client.close();
+    await handle.close();
   });
 });
