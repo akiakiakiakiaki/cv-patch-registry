@@ -2,7 +2,7 @@
 id: T-008
 title: Use @mi/storage for upload providers and response headers
 type: change
-status: ready
+status: done
 epic: E-01
 priority: P1
 complexity: M

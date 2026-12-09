@@ -9,3 +9,4 @@
 - T-006 @mi/http (origin check, body limits, client address): typecheck, 910 unit tests, 23 e2e, build green; review OK.
 - T-005 @mi/core utilities and name rules incl. Q-001 limit: typecheck, 924 unit tests, 23 e2e, build green; review escalation resolved by the developer.
 - T-007 @mi/mail: typecheck, 927 unit tests, 23 e2e, build green; review OK.
+- T-008 @mi/storage: typecheck, 954 unit tests, e2e (25 passed, 2 skipped on WebKit), build green; review OK. Before deploying: Vercel needs STORAGE_PROVIDER and SUPABASE_SECRET_KEY.
