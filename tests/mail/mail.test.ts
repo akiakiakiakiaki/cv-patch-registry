@@ -1,40 +1,54 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MailConfigError, readMailConfig } from "@/lib/mail/mail-config";
+import { BrevoMailProvider, ConfigError, ConsoleMailProvider, MailDeliveryError, MemoryMailProvider, createMailer, mailEach, readMailConfig } from "@mi/mail";
+import { APP_SENDER_NAME, readAppMailConfig } from "@/lib/mail/mailer";
 import { backupExportedMail, passwordLockedMail, backupRestoredMail, emailVerificationMail, passwordResetMail, synthPendingMail } from "@/lib/mail/mail-templates";
 import { translate } from "@/i18n/messages";
-import { MailDeliveryError } from "@/lib/mail/mail-types";
-import { createMailer } from "@/lib/mail/mailer";
-import { BrevoMailProvider } from "@/lib/mail/providers/brevo-mail-provider";
-import { ConsoleMailProvider } from "@/lib/mail/providers/console-mail-provider";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("mail settings", () => {
   it("prints mails to the console outside production unless configured otherwise", () => {
     const config = readMailConfig({ NODE_ENV: "development" });
     expect(config.provider).toBeInstanceOf(ConsoleMailProvider);
-    expect(config.from).toEqual({ email: "noreply@localhost", name: "CV Patch Registry" });
+    expect(config.from.email).toBe("noreply@localhost");
+  });
+
+  it("keeps the app's sender name when MAIL_FROM_NAME is unset or blank", () => {
+    expect(APP_SENDER_NAME).toBe("CV Patch Registry");
+    expect(readAppMailConfig({ NODE_ENV: "development" }).from).toEqual({ email: "noreply@localhost", name: "CV Patch Registry" });
+    expect(readAppMailConfig({ MAIL_FROM_NAME: "   " }).from.name).toBe("CV Patch Registry");
+    expect(readAppMailConfig({ MAIL_FROM_NAME: "Patches" }).from.name).toBe("Patches");
   });
 
   it("needs a provider in production and everything that provider needs", () => {
-    expect(() => readMailConfig({ NODE_ENV: "production" })).toThrow(MailConfigError);
-    expect(() => readMailConfig({ NODE_ENV: "production", MAIL_PROVIDER: "brevo", MAIL_FROM_ADDRESS: "noreply@example.com" })).toThrow("BREVO_API_KEY is required");
-    expect(() => readMailConfig({ MAIL_PROVIDER: "brevo", BREVO_API_KEY: "k" })).toThrow("MAIL_FROM_ADDRESS is required");
-    expect(() => readMailConfig({ MAIL_PROVIDER: "carrier-pigeon" })).toThrow("Unknown MAIL_PROVIDER: carrier-pigeon (known: console, brevo)");
-    const brevo = readMailConfig({ NODE_ENV: "production", MAIL_PROVIDER: "brevo", BREVO_API_KEY: "k", MAIL_FROM_ADDRESS: "noreply@example.com", MAIL_FROM_NAME: "Patches" });
+    expect(() => readMailConfig({ NODE_ENV: "production" })).toThrow(ConfigError);
+    expect(() => readMailConfig({ NODE_ENV: "production", MAIL_PROVIDER: "brevo", MAIL_FROM_ADDRESS: "noreply@example.com" })).toThrow("BREVO_API_KEY");
+    expect(() => readMailConfig({ MAIL_PROVIDER: "brevo", BREVO_API_KEY: "k" })).toThrow("MAIL_FROM_ADDRESS");
+    expect(() => readMailConfig({ MAIL_PROVIDER: "carrier-pigeon" })).toThrow("MAIL_PROVIDER");
+    const brevo = readAppMailConfig({ NODE_ENV: "production", MAIL_PROVIDER: "brevo", BREVO_API_KEY: "k", MAIL_FROM_ADDRESS: "noreply@example.com", MAIL_FROM_NAME: "Patches" });
     expect(brevo.provider).toBeInstanceOf(BrevoMailProvider);
     expect(brevo.from).toEqual({ email: "noreply@example.com", name: "Patches" });
+  });
+
+  it("refuses console mail in production unless MAIL_ALLOW_DEV_PROVIDER=true", () => {
+    expect(() => readMailConfig({ NODE_ENV: "production", MAIL_PROVIDER: "console" })).toThrow("MAIL_PROVIDER");
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const allowed = readMailConfig({ NODE_ENV: "production", MAIL_PROVIDER: "console", MAIL_ALLOW_DEV_PROVIDER: "true" });
+    expect(allowed.provider).toBeInstanceOf(ConsoleMailProvider);
   });
 });
 
 describe("Brevo", () => {
   const message = { to: { email: "ada@example.test", name: "Ada" }, subject: "Hi", text: "Hello", html: "<p>Hello</p>" };
+  const from = { email: "noreply@example.com", name: "Patches" };
 
   it("sends through the transactional API with the API key", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ messageId: "m1" }), { status: 201 }));
-    vi.stubGlobal("fetch", fetchMock);
-    await new BrevoMailProvider("secret-key").send(message, { email: "noreply@example.com", name: "Patches" });
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ messageId: "m1" }), { status: 201 }));
+    await new BrevoMailProvider("secret-key", { fetch: fetchMock }).send(message, from);
+    const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://api.brevo.com/v3/smtp/email");
     expect(init.headers).toMatchObject({ "api-key": "secret-key", "content-type": "application/json" });
     expect(JSON.parse(String(init.body))).toEqual({
@@ -47,28 +61,38 @@ describe("Brevo", () => {
   });
 
   it("sends attachments base64-encoded", async () => {
-    const fetchMock = vi.fn(async () => new Response("{}", { status: 201 }));
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}", { status: 201 }));
     const attachments = [{ name: "data.zip", content: new TextEncoder().encode("PK") }];
-    await new BrevoMailProvider("secret-key").send({ ...message, attachments }, { email: "noreply@example.com", name: "Patches" });
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    await new BrevoMailProvider("secret-key", { fetch: fetchMock }).send({ ...message, attachments }, from);
+    const [, init] = fetchMock.mock.calls[0]!;
     expect(JSON.parse(String(init.body)).attachment).toEqual([{ name: "data.zip", content: "UEs=" }]);
   });
 
-  it("reports a refused mail with Brevo's answer", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"code":"unauthorized","message":"Key not found"}', { status: 401 })));
-    const sending = new BrevoMailProvider("wrong").send(message, { email: "noreply@example.com", name: "Patches" });
+  it("reports a refused mail with Brevo's code only, never its message", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response('{"code":"unauthorized","message":"Key not found"}', { status: 401 }));
+    const sending = new BrevoMailProvider("wrong", { fetch: fetchMock }).send(message, from);
     await expect(sending).rejects.toBeInstanceOf(MailDeliveryError);
-    await expect(sending).rejects.toThrow("brevo did not accept the mail: status 401");
+    await expect(sending).rejects.toThrow("brevo did not accept the mail: status 401 (code unauthorized)");
   });
 });
 
 describe("mailer", () => {
   it("sends the app's content through the configured provider and sender", async () => {
-    const send = vi.fn(async () => undefined);
-    const mailer = createMailer({ provider: { name: "test", send }, from: { email: "noreply@example.com", name: "Patches" } });
+    const provider = new MemoryMailProvider();
+    const mailer = createMailer({ provider, from: { email: "noreply@example.com", name: "Patches" } });
     await mailer.send({ email: "ada@example.test" }, passwordResetMail("en", "https://app.example/reset"));
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: { email: "ada@example.test" }, subject: "Reset your password" }), { email: "noreply@example.com", name: "Patches" });
+    expect(provider.inbox()).toEqual([
+      expect.objectContaining({ to: { email: "ada@example.test" }, subject: "Reset your password", from: { email: "noreply@example.com", name: "Patches" } }),
+    ]);
+  });
+
+  it("reports each failed recipient and still sends to the others", async () => {
+    const provider = new MemoryMailProvider();
+    const mailer = createMailer({ provider, from: { email: "noreply@example.com", name: "Patches" } });
+    provider.failNext();
+    const result = await mailEach(mailer, [{ email: "first@example.test" }, { email: "second@example.test" }], passwordResetMail("en", "https://x"));
+    expect(result).toEqual({ sent: 1, failed: [{ email: "first@example.test", code: "MAIL_DELIVERY_FAILED" }] });
+    expect(provider.inbox().map((mail) => mail.to.email)).toEqual(["second@example.test"]);
   });
 });
 

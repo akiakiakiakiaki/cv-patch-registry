@@ -44,6 +44,8 @@ export default defineConfig({
       SUPABASE_SECRET_KEY: "",
       SUPABASE_SERVICE_ROLE_KEY: "",
       MAIL_PROVIDER: "console",
+      // `next start` runs as production: console mail is refused there unless this is set (mails stay in the log).
+      MAIL_ALLOW_DEV_PROVIDER: "true",
       BREVO_API_KEY: "",
       BETTER_AUTH_SECRET: "e2e-only-secret-not-used-anywhere-else-0123456789",
       BETTER_AUTH_URL: BASE_URL,

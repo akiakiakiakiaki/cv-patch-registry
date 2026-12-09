@@ -17,7 +17,7 @@ describe("password reset", () => {
   it("mails a reset link, sets the new password and invalidates the old one", async () => {
     const { getAuth } = await import("@/lib/auth");
     const { ensureDatabase, getDatabase } = await import("@/lib/db/client");
-    const { ConsoleMailProvider } = await import("@/lib/mail/providers/console-mail-provider");
+    const { ConsoleMailProvider } = await import("@mi/mail");
     await ensureDatabase(getDatabase());
     await setUpInstance(getDatabase().db);
     const auth = getAuth();

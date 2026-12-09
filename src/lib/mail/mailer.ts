@@ -1,19 +1,20 @@
-import { readMailConfig, type MailConfig } from "@/lib/mail/mail-config";
-import type { MailContent } from "@/lib/mail/mail-templates";
+import { createMailer, readMailConfig, type Mailer, type MailConfig } from "@mi/mail";
 
-/** Sends the app's mails through the configured service (see mail-config); the only way the app sends mail. */
-export interface Mailer {
-  send(to: { email: string; name?: string }, content: MailContent): Promise<void>;
-}
+export type { Mailer } from "@mi/mail";
 
-export function createMailer(config: MailConfig): Mailer {
-  return { send: (to, content) => config.provider.send({ to, ...content }, config.from) };
+/** Sender name when MAIL_FROM_NAME is unset (the library's own default is "No Reply"). */
+export const APP_SENDER_NAME = "CV Patch Registry";
+
+/** The library's mail settings with the app's sender-name default. See .env.example for the variables. */
+export function readAppMailConfig(env: Readonly<Record<string, string | undefined>> = process.env): MailConfig {
+  const config = readMailConfig(env);
+  return { ...config, from: { ...config.from, name: env.MAIL_FROM_NAME?.trim() || APP_SENDER_NAME } };
 }
 
 let instance: Mailer | undefined;
 
 /** The app's mailer, configured on first use, so a missing setting only fails when a mail is due. */
 export function getMailer(): Mailer {
-  instance ??= createMailer(readMailConfig());
+  instance ??= createMailer(readAppMailConfig());
   return instance;
 }

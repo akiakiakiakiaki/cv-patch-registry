@@ -1,8 +1,9 @@
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import type { Database } from "@/lib/db/client";
-import { listActiveOwners, mailEach } from "@/lib/mail/admin-mail";
+import { listActiveOwners } from "@/lib/mail/admin-mail";
 import { backupExportedMail, backupRestoredMail, ownerNewDeviceMail, ownerPasswordMail, passwordLockedMail } from "@/lib/mail/mail-templates";
 import type { Mailer } from "@/lib/mail/mailer";
+import { mailEach } from "@mi/mail";
 
 type Person = { name: string; email: string };
 
@@ -12,7 +13,7 @@ type Person = { name: string; email: string };
  */
 async function tellOwners(owners: readonly Person[], mailer: Mailer, content: Parameters<typeof mailEach>[2], what: string): Promise<void> {
   const { failed } = await mailEach(mailer, owners, content);
-  if (failed > 0) console.error(`[backup] ${what}: ${failed} owner mail(s) failed`);
+  if (failed.length > 0) console.error(`[backup] ${what}: ${failed.length} owner mail(s) failed`);
 }
 
 export async function notifyBackupExported(deps: { db: Database; mailer: Mailer }, actor: Person, at: Date): Promise<void> {
