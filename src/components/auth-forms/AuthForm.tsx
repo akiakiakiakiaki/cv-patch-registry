@@ -23,8 +23,6 @@ import { displayNameProblem, NAME_TAKEN } from "@/lib/users/profile-rules";
 
 export type AuthMode = "login" | "register";
 
-const REQUIRE_EMAIL_VERIFICATION = process.env.NEXT_PUBLIC_AUTH_REQUIRE_EMAIL_VERIFICATION === "true";
-
 /** Below the sign-up button: where the privacy policy is (a notice, no consent asked). */
 function PrivacyNotice() {
   const { t } = useI18n();
@@ -63,7 +61,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     setError(null);
 
     if (mode === "register") {
-      const { error: signUpError } = await authClient.signUp.email({ name: name.trim(), email, password, callbackURL: WELCOME_PATH });
+      const { data, error: signUpError } = await authClient.signUp.email({ name: name.trim(), email, password, callbackURL: WELCOME_PATH });
       setPending(false);
       if (signUpError) {
         setError(t(signUpError.code === NAME_TAKEN ? "account.nameTaken" : signUpError.code === SETUP_REQUIRED ? "setup.pending" : "auth.registerError"));
@@ -71,7 +69,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       }
       // This browser's guest patches move into the new account at its first sign-in here.
       markGuestTransferPending(email);
-      if (REQUIRE_EMAIL_VERIFICATION) {
+      // With verification on, the server answers this status only (no user, no session), also for a known address.
+      if ((data as { status?: unknown } | null)?.status === "verification-sent") {
         setMailSentTo(email);
         return;
       }
