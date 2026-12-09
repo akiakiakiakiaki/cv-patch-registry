@@ -1,6 +1,6 @@
 import { and, eq, lte } from "drizzle-orm";
 import { recordActivity } from "@/lib/activity/activity-log";
-import { attemptsLockedUntil, clearAttemptFailures, MAX_PASSWORD_FAILURES, recordAttemptFailure } from "@/lib/auth/password-attempts";
+import { attemptsFor } from "@/lib/auth/attempts";
 import type { Database } from "@/lib/db/client";
 import { user, verification } from "@/lib/db/schema";
 import { matchesSetupToken, setupTokenState } from "@/lib/setup/setup-token";
@@ -38,8 +38,8 @@ export type SetupFailure =
 const failureKey = (client: string) => `setup-token-failures:${client}`;
 
 /**
- * Checks a token: refused unchecked while the client is locked out (MAX_PASSWORD_FAILURES wrong tokens within
- * LOCK_WINDOW_MS), and closed once an account exists.
+ * Checks a token: refused unchecked while the client is locked out (too many wrong tokens, see attempts), and closed
+ * once an account exists.
  */
 export async function verifySetupToken(
   db: Database,
@@ -49,13 +49,14 @@ export async function verifySetupToken(
 ): Promise<{ ok: true } | SetupFailure> {
   if ((await setupStatus(db, setupToken)) !== "open") return { ok: false, error: "closed" };
   const key = failureKey(input.client);
-  const lockedUntil = await attemptsLockedUntil(db, key, now);
+  const attempts = attemptsFor(db);
+  const lockedUntil = await attempts.attemptsLockedUntil(key, now);
   if (lockedUntil) return { ok: false, error: "locked", retryAt: lockedUntil };
   if (!matchesSetupToken(input.token, setupToken)) {
-    const { failures, windowEndsAt } = await recordAttemptFailure(db, key, now);
-    return failures >= MAX_PASSWORD_FAILURES ? { ok: false, error: "locked", retryAt: windowEndsAt } : { ok: false, error: "wrong-token" };
+    const { failures, windowEndsAt } = await attempts.recordAttemptFailure(key, now);
+    return failures >= attempts.maxFailures ? { ok: false, error: "locked", retryAt: windowEndsAt } : { ok: false, error: "wrong-token" };
   }
-  await clearAttemptFailures(db, key);
+  await attempts.clearAttemptFailures(key);
   return { ok: true };
 }
 
