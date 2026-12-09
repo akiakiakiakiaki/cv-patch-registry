@@ -7,6 +7,11 @@ let currentRequestHeaders = new Headers();
 vi.mock("next/headers", () => ({
   headers: async () => currentRequestHeaders,
 }));
+// Mails are deferred with after(), which needs a request scope; here they are sent at once.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => Promise<unknown>) => void task(),
+}));
 
 type AuthModule = typeof import("@/lib/auth");
 type DbModule = typeof import("@/lib/db/client");
@@ -111,7 +116,6 @@ describe("deactivated accounts", () => {
   it("keep a session that only tells them why, and cannot sign in again until reactivated", async () => {
     const { requireUser } = await import("@/lib/auth/session");
     const { changeUser } = await import("@/lib/users/user-admin");
-    const { ACCOUNT_DISABLED } = authModule;
     const email = uniqueEmail("disabled");
     const signedUp = await (await authModule.getAuth()).api.signUpEmail({ body: { name: "Disabled", email, password: PASSWORD } });
     const response = await (await authModule.getAuth()).api.signInEmail({ body: { email, password: PASSWORD }, asResponse: true });
@@ -127,8 +131,8 @@ describe("deactivated accounts", () => {
     const current = await (await authModule.getAuth()).api.getSession({ headers: currentRequestHeaders });
     expect((current?.user as { disabledAt?: unknown } | undefined)?.disabledAt).toBeTruthy();
     // Better Auth's own endpoints refuse it too, except signing out.
-    await expect((await authModule.getAuth()).api.updateUser({ body: { name: "Renamed" }, headers: currentRequestHeaders })).rejects.toMatchObject({ body: { code: ACCOUNT_DISABLED } });
-    await expect((await authModule.getAuth()).api.signInEmail({ body: { email, password: PASSWORD } })).rejects.toMatchObject({ body: { code: ACCOUNT_DISABLED } });
+    await expect((await authModule.getAuth()).api.updateUser({ body: { name: "Renamed" }, headers: currentRequestHeaders })).rejects.toMatchObject({ body: { code: "ACCOUNT_DISABLED" } });
+    await expect((await authModule.getAuth()).api.signInEmail({ body: { email, password: PASSWORD } })).rejects.toMatchObject({ body: { code: "ACCOUNT_DISABLED" } });
 
     await changeUser(db, admin, signedUp.user.id, { active: true });
     await expect(requireUser()).resolves.toMatchObject({ email });
@@ -145,7 +149,7 @@ describe("Better Auth on PGlite (verification on)", () => {
     const email = uniqueEmail("verify");
 
     await (await authModule.getAuth()).api.signUpEmail({ body: { name: "Verify", email, password: PASSWORD } });
-    expect(sendSpy).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
     const mail = sendSpy.mock.calls[0]![0];
     expect(mail.to.email).toBe(email);
     expect(mail.html).toContain("Confirm email address");

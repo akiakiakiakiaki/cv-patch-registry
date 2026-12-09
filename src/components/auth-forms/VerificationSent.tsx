@@ -10,7 +10,7 @@ import { authClient } from "@/lib/auth/client";
 import { useI18n } from "@/i18n/provider";
 import { WELCOME_PATH } from "@/components/welcome/WelcomeNotice";
 
-/** How long "send again" waits after each mail. The server limits it as well (see rateLimit in lib/auth). */
+/** How long "send again" waits after each mail. The server limits it as well (see rateLimit in @mi/auth). */
 export const RESEND_COOLDOWN_SECONDS = 60;
 
 type ResendState = "idle" | "sending" | "sent" | "failed";

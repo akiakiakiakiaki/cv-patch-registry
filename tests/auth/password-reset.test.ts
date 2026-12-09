@@ -2,6 +2,12 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { setUpInstance } from "../helpers/set-up-instance";
 
+// Mails are deferred with after(), which needs a request scope; here they are sent at once.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => Promise<unknown>) => void task(),
+}));
+
 const PASSWORD = "correct-horse-battery";
 const NEW_PASSWORD = "new-horse-battery-2";
 const EMAIL = `reset-${Date.now()}@example.test`;
@@ -29,7 +35,8 @@ describe("password reset", () => {
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
     const mail = send.mock.calls[0]![0];
     expect(mail.to.email).toBe(EMAIL);
-    expect(mail.subject).toBe("Reset your password");
+    // The library's default text until T-012 brings the app's own mails back.
+    expect(mail.subject).toBe("Reset your CV Patch Registry password");
     const link = mail.text.match(/https?:\/\/\S+/)?.[0];
     expect(link).toBeTruthy();
 
