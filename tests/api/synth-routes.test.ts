@@ -13,8 +13,8 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 
 vi.mock("@/lib/storage", async () => {
-  const { LocalFsStorage } = await import("@/lib/storage/local-fs-storage");
-  const getStorage = () => new LocalFsStorage(storageRoot.dir, storageRoot.dir);
+  const { AppLocalStorage } = await import("@/lib/storage/app-local-storage");
+  const getStorage = () => new AppLocalStorage({ dir: storageRoot.dir });
   return { getStorage, storagePublicUrl: (storageKey: string) => getStorage().publicUrl(storageKey) };
 });
 

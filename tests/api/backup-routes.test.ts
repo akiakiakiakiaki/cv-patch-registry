@@ -13,8 +13,8 @@ vi.mock("@/lib/mail/mailer", () => ({
   getMailer: () => ({ send: async (to: { email: string }, content: MailContent) => void sent.push({ to: to.email, content }) }),
 }));
 vi.mock("@/lib/storage", async () => {
-  const { LocalFsStorage } = await import("@/lib/storage/local-fs-storage");
-  const getStorage = () => new LocalFsStorage(storageRoot.dir, storageRoot.dir);
+  const { AppLocalStorage } = await import("@/lib/storage/app-local-storage");
+  const getStorage = () => new AppLocalStorage({ dir: storageRoot.dir });
   return { getStorage, storagePublicUrl: (key: string) => `/assets/uploads/${key}` };
 });
 

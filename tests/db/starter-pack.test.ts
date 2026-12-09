@@ -9,13 +9,13 @@ import { listPatchesWithSynth } from "@/lib/repositories/patches-repository";
 import { findSynthBySlug } from "@/lib/repositories/synths-repository";
 import { installStarterPack } from "@/lib/setup/starter-pack";
 import starterPatch from "@/lib/setup/starter-pack/misty.json";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 
 async function setup() {
   const handle = createDatabase("memory://");
   await ensureDatabase(handle);
   const uploadRoot = mkdtempSync(path.join(tmpdir(), "starter-up-"));
-  const storage = new LocalFsStorage(uploadRoot, mkdtempSync(path.join(tmpdir(), "starter-tmp-")));
+  const storage = new AppLocalStorage({ dir: uploadRoot });
   await handle.db.insert(user).values({ id: "olga", name: "Olga", email: "olga@example.test", emailVerified: true, role: "owner" });
   return { db: handle.db, storage, uploadRoot, cleanup: () => handle.client.close() };
 }

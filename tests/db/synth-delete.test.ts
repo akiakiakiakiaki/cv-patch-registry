@@ -6,7 +6,7 @@ import path from "node:path";
 import { createDatabase, ensureDatabase } from "@/lib/db/client";
 import { user } from "@/lib/db/schema";
 import { storePanelUpload } from "@/lib/assets/asset-service";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { createSynth, createSynthRevision, getSynthView, listSynthViews } from "@/lib/synths/synth-service";
 import { deleteSynth } from "@/lib/synths/synth-delete";
 import { createPatch, getPatchView, listPublicPatches, updatePatch } from "@/lib/patches/patch-service";
@@ -33,7 +33,7 @@ async function setup() {
     { id: stranger.id, name: "Stranger", email: `${stranger.id}@example.test`, emailVerified: true },
   ]);
   const root = mkdtempSync(path.join(tmpdir(), "del-up-"));
-  const storage = new LocalFsStorage(root, mkdtempSync(path.join(tmpdir(), "del-tmp-")));
+  const storage = new AppLocalStorage({ dir: root });
   const stored = await storePanelUpload({ db, storage }, owner, PNG);
   if (!stored.ok) throw new Error("upload failed");
   const created = await createSynth(db, owner, { displayName: "Gone", slug: "gone-synth", panelAssetId: stored.panel.id, controls: [] });

@@ -18,7 +18,7 @@ import { assets, patches, synths, user } from "@/lib/db/schema";
 import { categoryStateKey } from "@/lib/domain/switch-categories";
 import { attachSample } from "@/lib/patches/sample-service";
 import { createPatch, getPatchView, listOwnPatches } from "@/lib/patches/patch-service";
-import { LocalFsStorage } from "@/lib/storage/local-fs-storage";
+import { AppLocalStorage } from "@/lib/storage/app-local-storage";
 import { cloneLegacyProton, clonePatchId } from "@/lib/synths/proton-clone-service";
 import { getSynthView } from "@/lib/synths/synth-service";
 
@@ -36,7 +36,7 @@ const SMALL_PNG = (() => {
 
 let db: Database;
 let close: () => Promise<void>;
-let storage: LocalFsStorage;
+let storage: AppLocalStorage;
 let uploadRoot: string;
 const admin = { id: randomUUID() };
 const other = { id: randomUUID() };
@@ -55,7 +55,7 @@ beforeEach(async () => {
   db = handle.db;
   close = () => handle.client.close();
   uploadRoot = mkdtempSync(path.join(tmpdir(), "clone-up-"));
-  storage = new LocalFsStorage(uploadRoot, mkdtempSync(path.join(tmpdir(), "clone-tmp-")));
+  storage = new AppLocalStorage({ dir: uploadRoot });
   await db.insert(user).values([
     { id: admin.id, name: "Admin", email: `${admin.id}@example.test`, emailVerified: true },
     { id: other.id, name: "Other", email: `${other.id}@example.test`, emailVerified: true },
