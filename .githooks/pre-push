@@ -1,10 +1,12 @@
 #!/bin/sh
 # Full check before code leaves this computer: typecheck, unit and component tests, the
 # production build and the browser tests against it, on their own throw-away database.
+# Steps already green for exactly the pushed state (same tree hash, see _lib.sh) are skipped.
 # Live tests against real services never run here.
 . "$(git rev-parse --show-toplevel)/.githooks/_lib.sh"
+read_push_trees
+[ -n "$PUSH_TREES" ] || exit 0   # only branch deletions
 run_script lint
 run_script typecheck
-run_script test:run
-run_script build
-run_script test:e2e
+run_unit
+run_e2e

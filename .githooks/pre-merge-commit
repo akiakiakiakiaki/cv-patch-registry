@@ -4,4 +4,4 @@
 . "$(git rev-parse --show-toplevel)/.githooks/_lib.sh"
 run_script lint
 run_script typecheck
-run_script test:run
+run_unit
