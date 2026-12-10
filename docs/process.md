@@ -97,7 +97,9 @@ Additionally **one** review over the whole diff at the end of each epic (finds p
 |---|---|---|
 | `pre-commit` | gitleaks on staged changes, lint, typecheck | fast; no tests, so a commit with a deliberately red test stays possible |
 | `pre-merge-commit` | lint, typecheck, tests | `/build` merges with `--no-ff`: main only gets green code |
-| `pre-push` | lint, typecheck, tests | before anything leaves the machine |
+| `pre-push` | lint, typecheck, tests (projects with browser tests: `run_e2e`, i.e. build + E2E) | before anything leaves the machine |
+
+**Verified states:** a green step is recorded with the git tree hash of the checked files in `.git/kit-verified` (by the hooks and by `scripts/check.mjs`). A hook skips a step that is already green for exactly that state: after `/build` (ticket checks, merge hook) a push usually takes seconds. Any changed or new file gives a new hash and the step runs again. Not covered by the hash: environment values and installed dependencies; after changing those, run `node scripts/check.mjs --force --e2e`. The production build runs only together with the E2E tests (it exists for them; Vercel builds again on deploy). gitleaks always runs.
 
 Live tests against real services never run in hooks. Agents never skip hooks (`--no-verify` is blocked). Hooks are local; server-side protection would be CI.
 
